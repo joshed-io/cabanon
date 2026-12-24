@@ -19,8 +19,8 @@
 //   pnpm build && pnpm start &
 //   PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node scripts/draw-calls.mjs [--stress|--library|--demo|url] [--budget] [--quick]
 //
-// The default is the stress cabin (`?stress`, src/world/samples.ts): 30 rooms,
-// 300 widgets. `--budget` exits 1 when any place goes over BUDGET below, which is
+// The default is ?stressFloors (30 rooms below, 10 above, 400 widgets).
+// Use --single for the original ?stress. `--budget` exits 1 when any place goes over BUDGET below, which is
 // the check that keeps a big cabin cheap; it counts and doesn't time, and takes
 // about a minute and a half. `--quick` measures the hall's start, three of its
 // stops, the yard and every fifth room.
@@ -30,7 +30,8 @@ const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
 const base = process.env.GAME_URL ?? 'http://127.0.0.1:8787';
 const where = flag('--showroom') || flag('--library') ? 'library' : flag('--demo') ? 'demo' : 'stress';
-const url = args.find((a) => /^https?:/.test(a)) ?? `${base}/?${where}&pixels=retro&steady`;
+const multi = where === 'stress' && !args.some(a => /^https?:/.test(a)) && !flag('--single');
+const url = args.find((a) => /^https?:/.test(a)) ?? `${base}/?${multi ? 'stressFloors' : where}&pixels=retro&steady`;
 
 /**
  * The most a frame may ask for, from anywhere in the stress cabin. Draw calls are
@@ -132,90 +133,103 @@ try {
     }
   }
 
-  const rooms = await page.evaluate(() => window.__wc.rooms());
-  const hasYard = await page.evaluate(() => window.__wc.yard() !== null);
-  const hall = await page.evaluate(() => window.__wc.hall());
-
-  // Each place: where to stand first (by going there, or a spot), and the directions to look from it.
-  const around = (n, pitched) => Array.from({ length: n }, (_, k) => ({ turn: (k * 2 * Math.PI) / n, pitch: pitched && k % 2 ? -0.2 : 0 }));
-  const STOPS = 8;
-  const stops = Array.from({ length: STOPS }, (_, i) => ({
-    place: `hall ${i + 1}/${STOPS}`,
-    at: { x: hall.x0 + ((i + 0.5) / STOPS) * (hall.x1 - hall.x0), z: hall.z0 + (hall.z1 - hall.z0) * (i % 2 ? 0.7 : 0.3), yaw: 0 },
-    looks: around(12, true),
-  })).filter((_, i) => !flag('--quick') || i % 3 === 1);
-  const places = [
-    { place: 'hall', go: 'hall', looks: around(12, true) },
-    ...stops,
-    ...(hasYard ? [{ place: 'outside', go: 'outside', looks: around(8) }] : []),
-    ...rooms.filter((_, i) => !flag('--quick') || i % 5 === 0).map((r) => ({ place: r, go: r, looks: around(8) })),
-  ];
-
-  if (flag('--showroom')) {
+  await measureFloor();
+  if (multi) {
     await page.keyboard.press('m');
-    await page.getByRole('button', { name: 'bench', exact: true }).click();
-    await page.keyboard.press('l');
-    await page.waitForFunction(() => window.__wc.state().showroom === 'ready', null, { timeout: 60000 });
-    const room = rooms[await page.evaluate(() => window.__wc.state().zone) - 1];
-    places.splice(0, places.length, { place: room, go: room, looks: around(12, true) });
-  }
-  const rows = [];
-  for (const spec of places) {
-    const { place } = spec;
-    if (spec.go) await page.evaluate((r) => window.__wc.goto(r), spec.go);
-    else await page.evaluate(([x, z, yaw]) => window.__wc.stand(x, z, yaw, 0), [spec.at.x, spec.at.z, spec.at.yaw]);
-    await page.waitForTimeout(timed ? 1500 : 300);
+    await page.getByRole('button', { name: 'Floor 2', exact: true }).click();
+    await page.waitForFunction(() => window.__wc.state().floor === 2);
     await settle();
-    const start = await page.evaluate(() => window.__wc.state().player);
-    let calls = NaN;
-    let max = 0;
-    let worst = { objects: 0, walked: 0, meshes: 0 };
-    for (const { turn, pitch } of spec.looks) {
-      await page.evaluate(([x, z, yaw, p]) => window.__wc.stand(x, z, yaw, p), [start.x, start.z, start.yaw + turn, pitch]);
+    assert.equal(await page.evaluate(() => window.__wc.yard()), null);
+    await measureFloor();
+  }
+
+  async function measureFloor() {
+    console.log('Floor', await page.evaluate(() => window.__wc.state().floor));
+    const rooms = await page.evaluate(() => window.__wc.rooms());
+    const hasYard = await page.evaluate(() => window.__wc.yard() !== null);
+    const hall = await page.evaluate(() => window.__wc.hall());
+
+    // Each place: where to stand first (by going there, or a spot), and the directions to look from it.
+    const around = (n, pitched) => Array.from({ length: n }, (_, k) => ({ turn: (k * 2 * Math.PI) / n, pitch: pitched && k % 2 ? -0.2 : 0 }));
+    const STOPS = 8;
+    const stops = Array.from({ length: STOPS }, (_, i) => ({
+      place: `hall ${i + 1}/${STOPS}`,
+      at: { x: hall.x0 + ((i + 0.5) / STOPS) * (hall.x1 - hall.x0), z: hall.z0 + (hall.z1 - hall.z0) * (i % 2 ? 0.7 : 0.3), yaw: 0 },
+      looks: around(12, true),
+    })).filter((_, i) => !flag('--quick') || i % 3 === 1);
+    const places = [
+      { place: 'hall', go: 'hall', looks: around(12, true) },
+      ...stops,
+      ...(hasYard ? [{ place: 'outside', go: 'outside', looks: around(8) }] : []),
+      ...rooms.filter((_, i) => !flag('--quick') || i % 5 === 0).map((r) => ({ place: r, go: r, looks: around(8) })),
+    ];
+
+    if (flag('--showroom')) {
+      await page.keyboard.press('m');
+      await page.getByRole('button', { name: 'bench', exact: true }).click();
+      await page.keyboard.press('l');
+      await page.waitForFunction(() => window.__wc.state().showroom === 'ready', null, { timeout: 60000 });
+      const room = rooms[await page.evaluate(() => window.__wc.state().zone) - 1];
+      places.splice(0, places.length, { place: room, go: room, looks: around(12, true) });
+    }
+    const rows = [];
+    for (const spec of places) {
+      const { place } = spec;
+      if (spec.go) await page.evaluate((r) => window.__wc.goto(r), spec.go);
+      else await page.evaluate(([x, z, yaw]) => window.__wc.stand(x, z, yaw, 0), [spec.at.x, spec.at.z, spec.at.yaw]);
+      await page.waitForTimeout(timed ? 1500 : 300);
       await settle();
-      const n = await page.evaluate(() => window.__frame);
-      if (Number.isNaN(calls)) calls = n;
-      max = Math.max(max, n);
-      const stats = await page.evaluate(() => window.__wc.stats());
-      if (stats.walked > worst.walked) worst = stats;
-    }
-    await page.evaluate(([x, z, yaw]) => window.__wc.stand(x, z, yaw, 0), [start.x, start.z, start.yaw]);
-    await settle();
-    // Turning slowly for 60 frames: every frame is drawn, and timed.
-    const ms = !timed
-      ? NaN
-      : await page.evaluate(
-          ([x, z, yaw]) =>
-            new Promise((done) => {
-              window.__times = [];
-              let k = 0;
-              const step = () => {
-                window.__wc.stand(x, z, yaw + Math.sin(k / 10) * 0.4, 0);
-                if (++k < 60) requestAnimationFrame(step);
-                else {
-                  const t = [...window.__times].sort((a, b) => a - b);
-                  done(t.length ? t[Math.floor(t.length / 2)] : NaN);
-                }
-              };
-              requestAnimationFrame(step);
-            }),
-          [start.x, start.z, start.yaw],
+      const start = await page.evaluate(() => window.__wc.state().player);
+      let calls = NaN;
+      let max = 0;
+      let worst = { objects: 0, walked: 0, meshes: 0 };
+      for (const { turn, pitch } of spec.looks) {
+        await page.evaluate(([x, z, yaw, p]) => window.__wc.stand(x, z, yaw, p), [start.x, start.z, start.yaw + turn, pitch]);
+        await settle();
+        const n = await page.evaluate(() => window.__frame);
+        if (Number.isNaN(calls)) calls = n;
+        max = Math.max(max, n);
+        const stats = await page.evaluate(() => window.__wc.stats());
+        if (stats.walked > worst.walked) worst = stats;
+      }
+      await page.evaluate(([x, z, yaw]) => window.__wc.stand(x, z, yaw, 0), [start.x, start.z, start.yaw]);
+      await settle();
+      // Turning slowly for 60 frames: every frame is drawn, and timed.
+      const ms = !timed
+        ? NaN
+        : await page.evaluate(
+            ([x, z, yaw]) =>
+              new Promise((done) => {
+                window.__times = [];
+                let k = 0;
+                const step = () => {
+                  window.__wc.stand(x, z, yaw + Math.sin(k / 10) * 0.4, 0);
+                  if (++k < 60) requestAnimationFrame(step);
+                  else {
+                    const t = [...window.__times].sort((a, b) => a - b);
+                    done(t.length ? t[Math.floor(t.length / 2)] : NaN);
+                  }
+                };
+                requestAnimationFrame(step);
+              }),
+            [start.x, start.z, start.yaw],
+          );
+      rows.push({ place, calls, max, ...worst, ms: Math.round(ms * 100) / 100 });
+      if (flag('--budget') && (max > BUDGET.calls || worst.walked > BUDGET.walked)) {
+        failed = true;
+        console.error(
+          `Over budget in ${place}: ${max} draw calls (budget ${BUDGET.calls}), ${worst.walked} objects walked (budget ${BUDGET.walked}).`,
         );
-    rows.push({ place, calls, max, ...worst, ms: Math.round(ms * 100) / 100 });
-    if (flag('--budget') && (max > BUDGET.calls || worst.walked > BUDGET.walked)) {
-      failed = true;
-      console.error(
-        `Over budget in ${place}: ${max} draw calls (budget ${BUDGET.calls}), ${worst.walked} objects walked (budget ${BUDGET.walked}).`,
-      );
+      }
     }
+    const widgets = await page.evaluate(() => window.__wc.widgets().length);
+    console.table(rows);
+    const worst = (k) => Math.max(...rows.map((r) => r[k]));
+    const median = (k) => [...rows.map((r) => r[k])].sort((a, b) => a - b)[Math.floor(rows.length / 2)];
+    console.log(
+      `${rooms.length} rooms, ${widgets} widgets. Worst: ${worst('max')} draw calls, ${worst('walked')} objects walked, ${worst('ms')} ms. Median: ${median('max')} draw calls, ${median('ms')} ms.`,
+    );
   }
-  const widgets = await page.evaluate(() => window.__wc.widgets().length);
-  console.table(rows);
-  const worst = (k) => Math.max(...rows.map((r) => r[k]));
-  const median = (k) => [...rows.map((r) => r[k])].sort((a, b) => a - b)[Math.floor(rows.length / 2)];
-  console.log(
-    `${rooms.length} rooms, ${widgets} widgets. Worst: ${worst('max')} draw calls, ${worst('walked')} objects walked, ${worst('ms')} ms. Median: ${median('max')} draw calls, ${median('ms')} ms.`,
-  );
   if (flag('--budget'))
     console.log(
       failed ? 'Over budget.' : `Within budget: at most ${BUDGET.calls} draw calls and ${BUDGET.walked} objects walked from anywhere.`,

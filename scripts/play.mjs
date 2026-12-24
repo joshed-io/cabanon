@@ -23,7 +23,7 @@ await localGame(async (browser, origin) => {
   const account = mode === 'saved' ? await starter(page, origin) : null;
   const query = account ? 'world=' + account.world : mode;
   await page.goto(origin + '/?' + query + '&pixels=retro&steady');
-  const ready = () => page.waitForFunction(() => window.__wc?.scene() && window.__wc.widgets().length);
+  const ready = () => page.waitForFunction(() => window.__wc?.scene() && window.__wc.hall());
   await ready();
   let piece, dateId, savedItems, clipId, notice, dir, count = 0, uploaded;
   const starts = new Map();
@@ -41,7 +41,7 @@ await localGame(async (browser, origin) => {
     const state = await page.evaluate(() => {
       if (!window.__wc) return { menu: !!document.querySelector('a[href^="?world="]') };
       const { player: { x, z, yaw, pitch }, zone, target, open, mapOpen, catalogue, hand } = window.__wc.state();
-      return { showroom: window.__wc.state().showroom, audio: window.__wc.audio(), pose: [x, z, yaw, pitch].map(n => +n.toFixed(3)), zone, target, open, mapOpen, catalogue,
+      return { floor: window.__wc.state().floor, showroom: window.__wc.state().showroom, audio: window.__wc.audio(), pose: [x, z, yaw, pitch].map(n => +n.toFixed(3)), zone, target, open, mapOpen, catalogue,
         aimed: document.querySelector('.crosshair')?.dataset.on, carrying: !!hand, issue: window.__wc.state().issue, reason: hand && window.__wc.state().reason, locked: !!document.pointerLockElement, dialog: document.querySelector('dialog[open]')?.innerText.slice(0, 120) };
     });
     console.log(action, JSON.stringify(state));
@@ -325,6 +325,13 @@ await localGame(async (browser, origin) => {
         });
         if (setup || value === 'edge') await page.evaluate(id => window.__wc.face(id, 3), notice);
         console.log('Notice', value, width);
+        break;
+      }
+      case 'upstairs': {
+        assert(account);
+        const { landing } = await account.mcp('create_room', { name: 'Loft', floor: 2, sound: 'bells' });
+        await account.mcp('update_room', { id: landing.id, sound: 'harp' });
+        await page.waitForFunction(() => window.__wc.state().floors === 2, null, { timeout: 60000 });
         break;
       }
       case 'extend':

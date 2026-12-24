@@ -54,7 +54,7 @@ Optional **Settings → Doorbell** sends signed hints about player edits to your
 | Mouse | Look, after clicking the view or pressing `Q`. `Q` or `Esc` frees the mouse; `Q` again takes it back, where the browser allows it (otherwise click the view). |
 | `E`, `Enter`, click | Use what the centre square is on: it must be on the thing itself (or within 5 cm of it), with nothing in front, and within 3.6 m. `E` again closes it. Tab moves into its text field, where letters are text. |
 | `F` | Full screen on and off (or the Full screen button at the top). `Esc` also leaves it. |
-| `M` | The map. Choose a room by button or on the floor plan. Choose a flagged piece below the plan to stand in front of it. |
+| `M` | The map. Choose any floor’s landing or room by button, or click the current floor plan. Choose a flagged piece below the plan to stand in front of it. |
 | `B` | Browse the catalogue by content shape and pick something to carry. |
 | `G` | Lift the piece under the gold square. Press G again to set it down on the 10 cm grid. A red footprint means the spot is blocked. |
 | `+` / `−`, `R` | Resize by 10 percentage points or turn a floor piece clockwise by 90°. |
@@ -73,7 +73,7 @@ Read [pages and dialogs](docs/ui.md) for shared controls and keyboard behavior. 
 - The account pages in src/App.tsx load src/Walk.tsx and three.js only on entry. The scene uses React Three Fiber, generated textures, baked boxes and doorway visibility. Read [the world format](docs/world-format.md) and [adding a kind](docs/adding-a-widget.md).
 - Node and the Worker share server/api.mjs and server/world. SQLite and D1 use the same numbered migrations. Migration 0005 drops the retired games, saved state and memory tables. Existing accounts keep their original password derivation and independent worlds.
 - Run `pnpm build` and `pnpm test`. With Playwright and Chromium available, run `node scripts/reload-check.mjs` after building. It starts an isolated server, checks sign-up and token issuance, edits a running world over MCP, reads back a tick and verifies the player's position and resume. It also checks player building actions through MCP. Set PLAYWRIGHT_MODULE to the path of Playwright's index.mjs if installed separately.
-- With the built server running, `node scripts/draw-calls.mjs --budget` checks the 30-room, 300-thing stress world at spawn, eight hall stops, outside and in every room. Add `--carry` to take a piece through every stop. It also checks that the fog and background looking down the hall at spawn stay dark, even within the daylight transition by the front door. It samples both sides of the sill and the middle of the doorway facing in and out to catch sudden fog changes. Limits are 100 draw calls and 800 objects walked per frame.
+- With the built server running, `node scripts/draw-calls.mjs --budget` checks both floors of `?stressFloors` (30 rooms and 300 things below, 10 rooms and 100 things above, or use `--single` for the original `?stress`) at spawn, eight hall stops, outside and in every room. Add `--carry` to take a piece through every stop. It also checks that the fog and background looking down the hall at spawn stay dark, even within the daylight transition by the front door. It samples both sides of the sill and the middle of the doorway facing in and out to catch sudden fog changes. Limits are 100 draw calls and 800 objects walked per frame.
 - The ship workflow checks pushes. On main it applies migrations and deploys the cabanon Worker with the existing D1 binding. Its separate budget job measures the stress world.
 
 ## Playtest a change locally
@@ -96,6 +96,17 @@ The first checks movement, turning and pointer release and return around the map
 - In saved mode, `pnpm play saved q notice:short shot notice:room shot notice:long shot notice:near shot notice:edge shot` writes to one local Study sign over MCP. The first three keep the same viewpoint. The last two test a nearby clock and a wall edge. Each waits for the text and footprint via `window.__wc.writing(id)`. Open with E, then use `click:Edit Control+a type:Welcome Enter type:everyone Control+Enter shot Escape shot`.
 - `shot` saves a PNG under ignored `shots/`. `reload` refreshes the page. `events` reads recent edits in saved mode. In saved mode, `leave` presses Escape and waits for the menu, and `resume` re-enters the world in Retro. Use `arrange` to expand the actions in a widget dialog. Each step reports the pose (x, z, yaw, pitch), target, crosshair, carry status and placement reason, pointer lock and panel state. Check these alongside the picture. Retro with fixed resolution is for functional checks. Judge Smooth on real hardware.
 In saved mode, `painting` uploads a yellow sun on blue over MCP, hangs it in the study and faces it after the live update.
+
+## Floors
+
+Press M to travel between floors, including with a piece in hand. The yard is on Floor 1. Only the current floor is drawn. Resume remembers the floor and spot. See [Floors in MCP](docs/mcp.md#floors) to add a landing.
+
+The saved playtest step `upstairs` creates Loft over MCP and sets its landing sound. The printed state includes `floor`. This walk uses the map, hangs a note on the landing, opens it, reloads upstairs and moves the note downstairs. The demo walk crosses the front door both ways.
+
+```sh
+pnpm play saved q upstairs m shot "click:Floor 2" listen:harp shot m click:Loft listen:bells shot m "click:Floor 2" b type:note ArrowDown Enter g events stand:15:16:-1.571:0 approach:w e shot Escape reload shot q g m click:Study g events shot m click:Hall shot
+pnpm play demo q shot door:room-0 walk:w:3.5 shot door:yard walk:w:4 shot walk:s:5 shot
+```
 
 ## Photo cards
 
