@@ -128,6 +128,10 @@ export const tools = {
   add_lines: tool('Append distinct feed lines, keeping the latest 100.', { id, lines: arr(line, 100, 1) }, ['id', 'lines']),
   update_thing: tool('Change title, flag, world-wide ref or a compatible kind in place. For a date look switching between desk and wall include place.', { id, ...details, place }, ['id']),
   move_thing: tool('Move or resize a thing. Supply its new place and optionally a frame look.', { id, place, look: str() }, ['id', 'place']),
+  hang_wall: tool('Arrange and resize paintings or galleries on one indoor wall, all or none.', {
+    room: id, surface: one(walls), things: arr(id, 400, 1),
+    density: one(['airy','dense']), gap: num(0,40), seed: int(0,4294967295)
+  }, ['room','surface','things']),
   delete_thing: tool('Permanently delete a thing.', { id }, ['id']),
   upsert_things: tool(
     'Match by world-wide ref. Only content changes on existing things. Supply kind for new refs.',
@@ -146,6 +150,7 @@ export const guide = {
   styles,
 
   rules: [
+    'Upload with start_upload and PUT, then upsert_things paintings with fresh refs and no place (12 per batch, allow staging space). Use get_world to match refs to ids. Call hang_wall with room, surface and things (distinct painting/gallery ids). It resizes around fixed pieces and doorways, all or none. Defaults are density dense, gap 0.05 m beyond frame clearance, seed 1. Use airy for a single row at 1.5 m.',
     "Painting and gallery use the first picture. Fit it inside 1.3 × 1.15 m at its aspect ratio (default 4:3), multiply by 0.92 as in the original drawing, add 0.1888 m on each axis for wood and 3 cm clearance per side, then multiply by size (0.25–6). A new picture keeps its centre and shrinks if hemmed in. PUT returns measured width and height in pixels. Read photo on get_world things or pictures entries in get_thing content. Give public URLs both width and height or neither. Example upsert_things({\"things\":[{\"ref\":\"portrait\",\"kind\":\"painting\",\"place\":{\"room\":\"study\",\"surface\":\"back\",\"x\":2,\"y\":1.5},\"content\":{\"pictures\":[{\"url\":\"https://example.org/portrait.jpg\",\"width\":400,\"height\":800}]}},{\"ref\":\"square\",\"kind\":\"painting\",\"place\":{\"room\":\"study\",\"surface\":\"back\",\"x\":2.9823,\"y\":1.5},\"content\":{\"pictures\":[{\"url\":\"https://example.org/square.jpg\",\"width\":600,\"height\":600}]}},{\"ref\":\"wide\",\"kind\":\"painting\",\"place\":{\"room\":\"study\",\"surface\":\"back\",\"x\":4.2981,\"y\":1.5},\"content\":{\"pictures\":[{\"url\":\"https://example.org/wide.jpg\",\"width\":800,\"height\":400}]}}]})",
     'Door stands on a wall outside the yard (y = 1.15 × size). Opening a new floor pairs foyer doors. Use another door id or ref as to, stored by id. Example upsert_things({"things":[{"ref":"a","kind":"door","place":{"room":"hall"},"content":{"to":"b"}},{"ref":"b","kind":"door","place":{"room":"study"},"content":{"to":"a"}}]}).',
     'Card has a fixed 1.2 × 1.5 m face. Example: {"kind":"card","title":"Pancakes","content":{"text":"**Serves two**","url":"https://example.org/photo.jpg","link":"https://example.org/recipe"}}. Any words kind takes one optional picture (uploaded id) or url, never both. Only card shows it on the wall.',

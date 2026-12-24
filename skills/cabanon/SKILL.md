@@ -65,3 +65,11 @@ Choose a top-level `look` for `painting`, `gallery` or desk `frame` with `create
 For each wall axis add the following metres before multiplying by size, including 3 cm of clearance per side. Wood (default) adds 0.1888, stepped gilt 0.38, black or white with a mount 0.46, oak 0.24 and none (dark-edged board) 0.072. The worked row uses wood.
 
 Painting and gallery use the first picture. Fit it inside 1.3 × 1.15 m at its aspect ratio (default 4:3), multiply by 0.92 as in the original drawing, add 0.1888 m on each axis for wood and 3 cm clearance per side, then multiply by size (0.25–6). A new picture keeps its centre and shrinks if hemmed in. PUT returns measured width and height in pixels. Read photo on get_world things or pictures entries in get_thing content. Give public URLs both width and height or neither. See [the worked row](../../docs/mcp.md#hanging-photos).
+
+## Hang a wall
+
+1. Call `start_upload` for each picture, PUT its bytes and keep the returned picture id.
+2. Send `upsert_things` with fresh refs, for example `{"things":[{"ref":"coast/sun","kind":"painting","look":"oak","content":{"pictures":[{"picture":"uploaded-id"}]}}]}`. Replace the example id. Omit places to stage up to 12 at a time in the Study (or hall if absent). Allow free wall space there or supply a staging room. Existing refs replace content. Read `get_world` to match refs to ids.
+3. Call `hang_wall` with the actual ids, for example `{"room":"study","surface":"back","things":["id-a","id-b"],"density":"dense","gap":0.05,"seed":1}`. It moves and resizes those paintings and galleries together. Other pieces and doorway bays stay clear. Use an indoor wall, including `end` in a hall. The yard has no wall.
+
+The example shows the defaults. Dense puts large works near the middle at eye level and fills around them. Airy (`"density":"airy"`) keeps a single row at 1.5 m. Both reserve 60 cm at the bottom. Gap is extra metres beyond the frames’ clearance. Seed is an unsigned 32-bit integer. Keep the same id order and seed to repeat a hang. Automatic sizing stops at 45%. A refusal moves nothing. Try fewer pictures, less gap or another seed. Success returns `moved` ids and `seq`, with one `thing.moved` event per actual move. Check places and events after the write.

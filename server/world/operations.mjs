@@ -1,6 +1,7 @@
+import { hangWall } from '../../shared/hang.mjs';
 import { measured, pictureSizes } from '../dimensions.mjs';
 import { resolveSound, sounds, soundChoices } from '../../shared/sounds.mjs';
-import { spaces, nearest, epsilon, wallBoxes } from '../../shared/space.mjs';
+import { photoBox, spaces, nearest, epsilon, wallBoxes } from '../../shared/space.mjs';
 import { randomId } from '../crypto.mjs';
 import { entryDate } from '../../shared/dates.mjs';
 import { framed, frameLooks, signLooks, kinds, shapeOf } from '../../shared/kinds.mjs';
@@ -134,7 +135,7 @@ async function run(db, actor, name, args, origin, now) {
   // Only placement needs the short text samples. Keep get_world and stored
   // metadata free of content, including during a batch of upserts.
   const samples = new Map();
-  if (['get_world', 'create_room', 'update_room', 'create_thing', 'move_thing', 'update_thing', 'upsert_things'].includes(name)) {
+  if (['get_world', 'create_room', 'update_room', 'create_thing', 'move_thing', 'hang_wall', 'update_thing', 'upsert_things'].includes(name)) {
     const rows = await db.all("SELECT id, json_extract(content, '$.pictures[0]') AS photo, substr(json_extract(content, '$.text'), 1, 512) AS sample, json_array_length(content, '$.items') AS itemCount FROM things WHERE @scope AND content IS NOT NULL");
     const sizes = rows.some(r => r.photo) ? await pictureSizes(db) : new Map();
     for (const row of rows) {
@@ -337,6 +338,50 @@ async function run(db, actor, name, args, origin, now) {
       } else result[(await replace(t, item.content)) ? 'changed' : 'untouched'].push(ref);
     }
     return finish(result);
+  }
+  if (name === 'hang_wall') {
+    const { surface } = a;
+    const room = plan.get(a.room);
+    check(room && room.kind !== 'yard' && (room.kind === 'hall' ? surface !== 'back' : surface !== 'end'),
+      'Choose an indoor wall in this world');
+    const ids = new Set(a.things);
+    check(ids.size === a.things.length, 'Send distinct ids');
+    const pictures = a.things.map(id => {
+      const t = things.find(t => t.id === id);
+      check(t && ['painting','gallery'].includes(t.kind), 'Choose painting or gallery ids in this world');
+      return {id, look:t.look, ...samples.get(id)?.photo};
+    });
+    const fixed = occupied().filter(t => !ids.has(t.id) && t.place.room === room.id && t.place.surface === surface);
+    const boxes = wallBoxes(room,fixed);
+    const depth = room.len ?? room.depth;
+    const wall = {
+      left: surface === 'right' ? 2*(room.depth-depth) : 0,
+      width: 2*(['left','right'].includes(surface) ? depth : room.width),
+      height: room.height ?? 3,
+      doors: room.doors.filter(([side])=>side===surface).map(([,x])=>x),
+      pieces: fixed.map(t => {
+        const [width,height] = boxes.get(t.id) ?? kinds[t.kind].footprint;
+        return {...t.place,width:width*t.place.size,height:height*t.place.size};
+      })
+    };
+    const {placed,unplaced} = hangWall(wall,pictures,a);
+    check(!unplaced.length, 'No space for ' + unplaced.join(', '), 409);
+    // Check exact centres with the same collision test as move_thing.
+    // Reuse measured boxes and include each new piece in the next check.
+    const moved = [];
+    for (const {id,x,y,size} of placed) {
+      const t = things.find(t => t.id === id);
+      const place = {room:room.id,surface,x,y,size,turn:0};
+      const dims = photoBox(t.kind,{pictures:[samples.get(id)?.photo]},t.look);
+      check(nearest(room,fixed,t.kind,place,undefined,boxes,dims),'No space for '+id,409);
+      fixed.push({...t,place});
+      boxes.set(id,dims);
+      if (equal(t.place,place)) continue;
+      moved.push(id);
+      change('thing.moved',{thing:id},['place'],'UPDATE things SET data=? WHERE world=? AND id=?',
+        json({...t,place}),w.id,id);
+    }
+    return finish({moved});
   }
   if (name === 'create_thing') return finish(await create(a));
   const old = things.find((t) => t.id === id);

@@ -175,6 +175,7 @@ it('exposes just the shared tools and rejects retired fields', async () => {
     'add_lines',
     'update_thing',
     'move_thing',
+    'hang_wall',
     'delete_thing',
     'upsert_things',
     'list_events',
@@ -754,4 +755,31 @@ it('validates frames per kind and commits carry and finish in one operation', as
     await play('move_thing',move);
     expect(await call('get_thing',{id})).toEqual(saved);
   }
+});
+
+it('hangs one wall atomically and leaves the fixed sign and other worlds alone', async () => {
+  const sign = await call('create_thing',{kind:'sign',place:{room:'study',surface:'back',x:4,y:1.5}});
+  const things = Array.from({length:8},(_,i)=>({ref:'print-'+i,kind:i?'painting':'gallery',
+    look:i%2?'wood':'oak',content:{pictures:[{url:'https://example.org/a.jpg',width:200+i*50,height:500}]}}));
+  await call('upsert_things',{things});
+  const before = await call('get_world');
+  const ids = before.things.filter(t=>t.ref).map(t=>t.id);
+  const a = {room:'study',surface:'back',things:ids};
+  const other = await session('/api/worlds',{name:'Other'});
+  const b = await session('/api/worlds/'+other.id+'/tokens',{name:'b'});
+  await call('hang_wall',a,b.token,/in this world/);
+  await call('hang_wall',{...a,things:[...ids,sign.id]},token,/painting/);
+  await call('hang_wall',{...a,surface:'end'},token,/indoor/);
+  await call('hang_wall',{...a,room:'yard'},token,/indoor/);
+  await call('hang_wall',{...a,gap:20},token,/No space/);
+  expect(await call('get_world')).toEqual(before);
+  const {moved,seq} = await call('hang_wall',a);
+  expect(moved).toHaveLength(8);
+  expect(await play('hang_wall',a)).toEqual({moved:[],seq});
+  expect((await call('list_events',{after:before.seq})).events.map(e=>[e.type,e.thing,e.actor]))
+    .toEqual(moved.map(id=>['thing.moved',id,'home']));
+  await call('hang_wall',{...a,density:'airy'});
+  expect((await call('get_thing',{id:sign.id})).place).toEqual(sign.place);
+  for(const t of (await call('get_world')).things.filter(t=>t.ref))
+    expect(t.place).toMatchObject({room:'study',surface:'back',y:1.5});
 });

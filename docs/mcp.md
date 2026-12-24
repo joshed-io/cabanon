@@ -4,7 +4,7 @@ The server identifies itself as `cabanon`. Each bearer token opens one world. Us
 
 ## Connect
 
-Use Streamable HTTP with `Authorization: Bearer <token>` on every MCP request. Keep the token in a secret store. The player and every token can read and change the entire world through the same 16 operations. The last write wins. Only a signed-in owner can issue and revoke keys. A token never grants access to the owner's account or other worlds.
+Use Streamable HTTP with `Authorization: Bearer <token>` on every MCP request. Keep the token in a secret store. The player and every token can read and change the entire world through the same 17 operations. The last write wins. Only a signed-in owner can issue and revoke keys. A token never grants access to the owner's account or other worlds.
 
 The dependency-free handler in `server/world/mcp.mjs` uses the JSON response option of [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) on Node and Workers. One POST per message, no server-initiated requests, sessions or SSE. Send Accept for both JSON and event streams. Current clients send protocol version and client capabilities in request metadata with matching version, method and tool name headers. Use `server/discover` for capabilities. Clients using [2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports), 2025-06-18 or 2025-03-26 can initialize and send notifications/initialized. Tool results include structuredContent and JSON text.
 
@@ -167,3 +167,11 @@ The catalogue has 45 choices. The Library and MCP still accept all 48 kinds, inc
 - Use `flashcards` with `{"prompt":"Recall","cards":[{"id":"lake","front":"The lake","back":"Le lac"}]}`. Turning a card doesn't write an answer. Use quiz for a question on a stand and choice for options on a wall.
 - A jar, progress bar or gauge takes number content. Read it first, keep the label, maximum and unit and send the new value with `set_content`. The player’s buttons do the same.
 - Timer content is `{"minutes":12}`. Use whole minutes from 1 to 1440. An unconfigured timer defaults to five. Only the duration persists. A running or paused session keeps its original length until reset or completion.
+
+## Hang a wall
+
+1. Call `start_upload` for each picture, PUT its bytes and keep the returned picture id.
+2. Send `upsert_things` with fresh refs, for example `{"things":[{"ref":"coast/sun","kind":"painting","look":"oak","content":{"pictures":[{"picture":"uploaded-id"}]}}]}`. Replace the example id. Omit places to stage up to 12 at a time in the Study (or hall if absent). Allow free wall space there or supply a staging room. Existing refs replace content. Read `get_world` to match refs to ids.
+3. Call `hang_wall` with the actual ids, for example `{"room":"study","surface":"back","things":["id-a","id-b"],"density":"dense","gap":0.05,"seed":1}`. It moves and resizes those paintings and galleries together. Other pieces and doorway bays stay clear. Use an indoor wall, including `end` in a hall. The yard has no wall.
+
+The example shows the defaults. Dense puts large works near the middle at eye level and fills around them. Airy (`"density":"airy"`) keeps a single row at 1.5 m. Both reserve 60 cm at the bottom. Gap is extra metres beyond the frames’ clearance. Seed is an unsigned 32-bit integer. Keep the same id order and seed to repeat a hang. Automatic sizing stops at 45%. A refusal moves nothing. Try fewer pictures, less gap or another seed. Success returns `moved` ids and `seq`, with one `thing.moved` event per actual move. Check places and events after the write.
