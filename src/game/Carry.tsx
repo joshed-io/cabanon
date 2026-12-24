@@ -7,7 +7,7 @@ import { explain } from '../account/api';
 import type { Source } from '../source/types';
 import { aimPlace } from '../world/build';
 import type { Layout } from '../world/layout';
-import type { Widget } from '../world/schema';
+import type { Thing, Widget } from '../world/schema';
 import { playEffect } from './audio';
 import { game, ghost, paused, useGame } from './store';
 
@@ -58,7 +58,7 @@ export async function drop(source: Source) {
 
 // A translucent footprint and a triangular front edge. They stay legible
 // over the original and over an obstruction, including when both coincide.
-export function Carry({ layout }: { layout: Layout }) {
+export function Carry({ layout, things }: { layout: Layout; things: Thing[] }) {
   const hand = useGame((s) => s.hand);
   const root = useRef<Group>(null);
   const tint = useRef<MeshBasicMaterial>(null);
@@ -66,7 +66,7 @@ export function Carry({ layout }: { layout: Layout }) {
   useFrame(({ camera }) => {
     if (!hand || !root.current) return;
     const current = hand.id && (kinds[hand.kind]!.shape === 'words' || sheet(hand.kind))
-      ? layout.placements.find(p => p.widget.id === hand.id)?.widget : undefined;
+      ? things.find(t => t.id === hand.id) : undefined;
     const hit = !paused() ? aimPlace(layout, camera.position, camera.getWorldDirection(direction),
       current ? { ...hand, content: current.content } : hand) : null;
     if (game.get().issue && JSON.stringify(ghost.hit?.place) !== JSON.stringify(hit?.place)) game.set({ issue: '' });

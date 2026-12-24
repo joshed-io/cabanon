@@ -90,6 +90,7 @@ export type Layout = {
   spawn: { x: number; z: number; yaw: number };
 
   /** The hall's cells: from `cx0`, `len` long, and `rows` wide from `cz0`. */
+  hallId: string;
   hallName: string;
   yardName: string;
   hall: { cx0: number; cz0: number; len: number; rows: number };
@@ -330,6 +331,7 @@ function buildHouse(world: World): Layout {
     // Just inside the west end of the hall, looking down it (east is -yaw: forward is -z at yaw 0).
     spawn: { x: cellCentre(1), z: (hallRow + HALL_W / 2) * CELL, yaw: -Math.PI / 2 },
 
+    hallId: world.hall.id,
     hallName: world.hall.name,
     yardName: world.outside?.room.name ?? 'Yard',
     hall: { cx0: 1, cz0: hallRow, len: hallLen, rows: HALL_W },

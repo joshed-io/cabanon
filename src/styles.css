@@ -232,6 +232,7 @@ button.danger { border-color: var(--bad); color: var(--bad); }
 .panel [aria-pressed] { text-align: left; }
 .panel [aria-pressed=true] { border-color: var(--gold); color: var(--gold); }
 .picker { display: grid; gap: var(--lg); grid-template-columns: minmax(0,1fr); }
+.panel.map h4 { margin: 1rem 0 0; font-size: var(--small); }
 .destinations { display: flex; gap: var(--sm); flex-wrap: wrap; margin-top: var(--sm); }
 .destinations button { font-size: var(--small); }
 .arrange [role=group] { flex-basis: 100%; border-top: 1px solid var(--edge); }

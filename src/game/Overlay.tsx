@@ -119,7 +119,7 @@ export function Modal() {
 }
 
 /** The floor plan from above, and what needs attention. Click a room to go to its door, or a flagged widget to stand in front of it. */
-export function MapOverlay() {
+export function MapOverlay({ travel }: { travel: (trip: { landing: string; room: string }) => void }) {
   const { layout, world } = useGameContext();
   const open = useGame((s) => s.mapOpen);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -249,13 +249,22 @@ export function MapOverlay() {
     <Dialog className="map" label="Map" context="Map" title={world.name} shortcut="M" onClose={() => game.set({ mapOpen: false })}>
       <section>
         <h3>Go to a room</h3>
-        <div className="destinations">
-          {[0, ...layout.plans.map((_, i) => i + 1), ...(layout.yard ? [layout.yard.zone] : [])].map((zone) => (
-            <button key={zone} onClick={() => visit(zone)}>
-              {zoneName(layout, zone)}
-            </button>
-          ))}
-        </div>
+        {world.destinations.map(rooms => {
+          const hall = rooms[0]!;
+          const here = hall.id === world.hall.id;
+          return <div key={hall.id}>
+            {world.destinations.length > 1 && <h4>Floor {hall.floor ?? 1}{here && ' · You are here'}</h4>}
+            <div className="destinations">
+              {rooms.map((room, zone) => (
+                <button key={room.id} onClick={() => {
+                  if (here) return visit(zone);
+                  travel({ landing: hall.id, room: room.id });
+                  game.set({ mapOpen: false, target: null });
+                }}>{room.name}</button>
+              ))}
+            </div>
+          </div>;
+        })}
       </section>
       <canvas
         ref={canvas}

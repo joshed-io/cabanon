@@ -5,7 +5,7 @@ export type User = { email: string };
 /** Where a game was left. A log of actions will sit beside it, not in it. */
 export type SavedState = {
   v: 1;
-  /** 'hall', or the id of the room in the level. */
+  floor?: number;
   room: string;
   /** The room's name when it was saved, for the list of games. */
   roomName?: string;

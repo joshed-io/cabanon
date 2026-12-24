@@ -92,13 +92,13 @@ function exhibit(shape: Shape, kind: string, full: boolean): Content {
 }
 export function sampleWorld(id: string): Snapshot {
   const library = id === 'library',
-    stress = id === 'stress';
+    stress = id === 'stress' || id === 'stressFloors';
   const names = Object.keys(kinds);
   const interactive = names.filter((k) => kinds[k]!.shape || ['clock', 'timer'].includes(k));
   const rooms: RoomRow[] = [],
     things: Thing[] = [];
   function room(id: string, name: string, kind = 'room') {
-    rooms.push({ id, name, kind, order: rooms.length, style: styles[rooms.length % styles.length]!, width: 4, depth: 4, note: '' });
+    rooms.push({ floor: 1, id, name, kind, order: rooms.length, style: styles[rooms.length % styles.length]!, width: 4, depth: 4, note: '' });
   }
   function add(room: string, kind: string, n: number) {
     const { shape, surfaces } = kinds[kind]!;
@@ -138,6 +138,17 @@ export function sampleWorld(id: string): Snapshot {
         ? Array.from({ length: 10 }, (_, n) => interactive[(10 * i + n) % interactive.length]!)
         : demo[i]!;
     group.forEach((k, n) => add(r, k, library ? 1 : n));
+  }
+  if (id === 'stressFloors') {
+    // Keep the ground stress test identical. Add ten full rooms above it.
+    room('landing', 'Floor 2', 'hall');
+    rooms.at(-1)!.floor = 2;
+    for (let i = 0; i < 10; i++) {
+      const r = 'upper-' + i;
+      room(r, 'Room ' + (31 + i));
+      rooms.at(-1)!.floor = 2;
+      for (let n = 0; n < 10; n++) add(r, interactive[(10 * i + n) % interactive.length]!, n);
+    }
   }
   // Keep the original numbered destinations. Flank each example with two extremes.
   if (library)

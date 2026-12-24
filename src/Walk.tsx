@@ -70,20 +70,35 @@ export default function Walk({ id, sample }: { id?: string; sample?: string }) {
       document.removeEventListener('visibilitychange', tick);
     };
   }, [id]);
-  const cache = useMemo(() => new WeakMap(), []);
-  const world = useMemo(() => (data ? project(data, cache) : null), [data, cache]);
-  const params = new URLSearchParams(location.search);
-  const asked = params.get('pixels');
-  const pixels = data?.settings.pixels || loadSettings().pixels;
-  const saved = data?.settings.last_place ?? null;
-  const save = useSaving(id ?? null, world, pixels, saved);
-  if (!world)
+  if (!data)
     return (
       <main className="start">
         {error || 'Opening the world…'}
         <a href="/">Worlds</a>
       </main>
     );
+  return <ActiveFloor data={data} id={id} source={source} error={error} />;
+}
+
+function ActiveFloor({ data, id, source, error }: { data: Snapshot; id?: string; source: Source; error: string }) {
+  const cache = useMemo(() => new WeakMap(), []);
+  const saved = data.settings.last_place;
+  // A floor may be deleted and recreated between polls. Follow the landing id.
+  const [trip, travel] = useState(() => {
+    const room = data.rooms.find(r => r.id === saved?.room && (r.floor ?? 1) === (saved?.floor ?? 1));
+    const hall = data.rooms.find(r => r.kind === 'hall' && (r.floor ?? 1) === (room?.floor ?? 1));
+    return { landing: hall?.id ?? 'hall', room: room?.id ?? 'hall' };
+  });
+  const landing = data.rooms.find(r => r.id === trip.landing);
+  useEffect(() => {
+    if (!landing) travel({ landing: 'hall', room: 'hall' });
+  }, [landing]);
+  const floor = landing?.floor ?? 1;
+  const world = useMemo(() => project(data, cache, floor), [data, cache, floor]);
+  const params = new URLSearchParams(location.search);
+  const asked = params.get('pixels');
+  const pixels = data.settings.pixels || loadSettings().pixels;
+  const save = useSaving(id ?? null, world, pixels, saved);
   return (
     <>
       <Game
@@ -92,6 +107,8 @@ export default function Walk({ id, sample }: { id?: string; sample?: string }) {
         world={world}
         pixels={isPixelMode(asked) ? asked : pixels}
         start={startFrom(saved)}
+        destination={landing ? trip.room : 'hall'}
+        travel={travel}
         steady={params.has('steady')}
         onExit={() => {
           save();

@@ -38,7 +38,7 @@ export type Content = {
 };
 export type Place = { room: string; surface: string; x: number; y: number; size: number; turn: number };
 export type Thing = { look?: string; id: string; kind: string; place: Place; title: string; flag: boolean; content: Content | null };
-export type RoomRow = { sound?: string; volume?: number; id: string; name: string; kind: string; style: string; width: number; depth: number; order: number; note: string };
+export type RoomRow = { floor?: number; sound?: string; volume?: number; id: string; name: string; kind: string; style: string; width: number; depth: number; order: number; note: string };
 export type Snapshot = {
   name: string;
   id: string;
@@ -51,7 +51,7 @@ export type DecorType = 'window' | 'bookshelf' | 'bench' | 'tree' | 'rock' | 'fl
 export type Decor = { type: DecorType; colour?: string };
 export type Widget<B extends object = object> = Thing & { label: string; type: string; shape: Shape | null; decor?: DecorType } & B;
 export type Room = Omit<RoomRow, 'style'> & { style: Style; widgets: Widget[] };
-export type World = { name: string; hall: Room; rooms: Room[]; outside?: Outside; structure: string; architecture: string };
+export type World = { destinations: RoomRow[][]; things: Thing[]; name: string; hall: Room; rooms: Room[]; outside?: Outside; structure: string; architecture: string };
 export const attentionOf = (w: Widget) => (w.flag ? true : null);
 export function imageUrl(id: string, p: { picture?: string; url?: string }) {
   return p.picture ? '/api/worlds/' + id + '/pictures/' + encodeURIComponent(p.picture) : p.url;
@@ -102,11 +102,16 @@ export function asWidget(t: Thing, id: string): Widget {
     decor: !shape && !['clock', 'timer', 'table'].includes(type) ? (type as DecorType) : undefined,
   };
 }
-export function project(s: Snapshot, cache: WeakMap<Thing, Widget> = new WeakMap()): World {
-  const rooms = s.rooms.map((row) => ({
+export function project(s: Snapshot, cache: WeakMap<Thing, Widget> = new WeakMap(), floor = 1): World {
+  const destinations = s.rooms.filter(r => r.kind === 'hall')
+    .sort((a,b) => (a.floor ?? 1) - (b.floor ?? 1))
+    .map(h => [h, ...s.rooms.filter(r => r.kind !== 'hall' && r.kind !== 'yard' && (r.floor ?? 1) === (h.floor ?? 1))]);
+  const rows = s.rooms.filter(r => (r.floor ?? 1) === floor);
+  const things = s.things.filter(t => rows.some(r => r.id === t.place.room));
+  const rooms = rows.map((row) => ({
     ...row,
     style: resolveStyle(row.style, 'cabin'),
-    widgets: s.things
+    widgets: things
       .filter((t) => t.place.room === row.id)
       .map((t) => {
         if (!cache.has(t)) cache.set(t, asWidget(t, s.id));
@@ -119,13 +124,19 @@ export function project(s: Snapshot, cache: WeakMap<Thing, Widget> = new WeakMap
     s.settings.yard && yard
       ? { room: yard, style: resolveOutsideStyle({}, hall.style), sky: s.settings.time === 'auto' ? 'clock' : s.settings.time }
       : undefined;
+  if (s.settings.yard) {
+    const garden = s.rooms.find(r => r.kind === 'yard');
+    if (garden) destinations[0]!.push(garden);
+  }
   return {
     name: s.name,
+    destinations,
+    things: s.things,
     hall,
     outside,
     rooms: rooms.filter((r) => r !== hall && r !== yard),
     // A sound edit should never rebuild the floor, geometry and lighting.
-    architecture: JSON.stringify([s.rooms.map(({ sound, volume, ...physical }) => physical), s.settings.yard, s.settings.time]),
-    structure: JSON.stringify([s.things.map((t) => [t.id, t.kind, t.place, sheet(t.kind) ? clipTier(t.content?.items?.length) : faceTier(t.content?.text)])]),
+    architecture: JSON.stringify([rows.map(({ sound, volume, ...physical }) => physical), s.settings.yard, s.settings.time]),
+    structure: JSON.stringify([things.map((t) => [t.id, t.kind, t.place, sheet(t.kind) ? clipTier(t.content?.items?.length) : faceTier(t.content?.text)])]),
   };
 }

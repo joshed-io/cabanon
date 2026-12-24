@@ -1,6 +1,6 @@
 import { actionKey, interact } from './actions';
 import { useGameContext } from './context';
-import { useEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { EYE_H, carryOver, slide, zoneAt, type Layout, type Placement } from '../world/layout';
@@ -55,7 +55,7 @@ const typing = (e: KeyboardEvent): boolean => {
 /** Where a game opens, given its layout: a saved spot, or null for the hall's start. */
 export type StartAt = (layout: Layout) => { x: number; z: number; yaw: number; pitch: number } | null;
 
-export function Player({ layout, start, onExit }: { layout: Layout; start?: StartAt; onExit: () => void }) {
+export function Player({ layout, start, destination, onExit }: { layout: Layout; destination?: string; start?: StartAt; onExit: () => void }) {
   const exit = useRef(onExit);
   exit.current = onExit;
   const { source } = useGameContext();
@@ -78,9 +78,16 @@ export function Player({ layout, start, onExit }: { layout: Layout; start?: Star
   // A new layout keeps the player where they were in their room, when that room is still there;
   // otherwise they start again at the door.
   const before = useRef<Layout | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const prev = before.current;
     before.current = layout;
+    if (prev && prev.hallId !== layout.hallId) {
+      const entry = layout.plans.find(p => p.room.id === destination)?.entry ??
+        (destination === 'yard' ? layout.yard?.entry : undefined) ?? layout.spawn;
+      Object.assign(player, entry, { pitch: 0 });
+      game.set({ zone: zoneAt(layout, entry.x, entry.z), target: null });
+      return;
+    }
     const fresh = player.x === 0 && player.z === 0;
     const kept = prev && prev !== layout && !fresh ? carryOver(prev, layout, player) : null;
     // A saved game opens where it was left. (Fresh again on React's second run in development, so not tied to `prev`.)

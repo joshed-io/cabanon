@@ -31,6 +31,7 @@ export function whereNow(world: World, pixels: PixelMode | undefined): SavedStat
   return {
     v: 1,
     room: room.id,
+    floor: room.floor ?? 1,
     roomName: room.name,
     x: round(player.x, 0.01),
     z: round(player.z, 0.01),
@@ -49,8 +50,8 @@ export function startFrom(saved: SavedState | null): StartAt | undefined {
   return (layout) => {
     // The yard, when the level still has one; a room of that name only when it hasn't.
     const yard = saved.room === OUTSIDE ? layout.yard : undefined;
-    const plan = saved.room === 'hall' || yard ? null : layout.plans.find((p) => p.room.id === saved.room);
-    const zone = saved.room === 'hall' ? 0 : yard ? yard.zone : (plan?.zone ?? -1);
+    const plan = saved.room === layout.hallId || yard ? null : layout.plans.find((p) => p.room.id === saved.room);
+    const zone = saved.room === layout.hallId ? 0 : yard ? yard.zone : (plan?.zone ?? -1);
     if (zone < 0) return null;
     if (zoneAt(layout, saved.x, saved.z) === zone && !blocked(layout, saved.x, saved.z)) {
       return { x: saved.x, z: saved.z, yaw: saved.yaw, pitch: saved.pitch };

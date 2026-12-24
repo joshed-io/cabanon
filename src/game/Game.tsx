@@ -174,7 +174,7 @@ function sceneStats(): { objects: number; walked: number; meshes: number } {
 }
 
 /** Handles for a test, or a curious person in the console: go somewhere, open something. */
-function installDebug(layout: Layout): () => void {
+function installDebug(layout: Layout, world: World): () => void {
   const api = {
     stats: sceneStats,
     /** Turns the culling of rooms off and on again (rooms.tsx): the picture should be the same either way. */
@@ -214,10 +214,10 @@ function installDebug(layout: Layout): () => void {
     },
     widgets: () => layout.placements.map((p) => p.widget.id),
     props: () => layout.props.map((p) => p.key),
-    state: () => ({ ...game.get(), target: game.get().target?.id ?? null, open: game.get().open?.id ?? null, player: { ...player } }),
+    state: () => ({ floor: world.hall.floor ?? 1, floors: world.destinations.length, ...game.get(), target: game.get().target?.id ?? null, open: game.get().open?.id ?? null, player: { ...player } }),
     goto(roomId: string): boolean {
       const to =
-        roomId === 'hall'
+        roomId === 'hall' || roomId === layout.hallId
           ? layout.spawn
           : roomId === 'outside' && layout.yard
             ? layout.yard.entry
@@ -266,6 +266,8 @@ export function Game({
   pixels,
   steady = false,
   start,
+  destination,
+  travel,
   savedWorldId,
   onExit,
 }: {
@@ -274,6 +276,8 @@ export function Game({
   pixels: PixelMode;
   steady?: boolean;
   start?: StartAt;
+  destination?: string;
+  travel: (trip: { landing: string; room: string }) => void;
   savedWorldId?: string;
   onExit: () => void;
 }) {
@@ -293,9 +297,9 @@ export function Game({
   }, [base, world]);
   useEffect(() => {
     const { open, hand } = game.get();
-    if (hand?.id && !layout.placements.some((p) => p.widget.id === hand.id && p.widget.kind === hand.kind)) game.set({ hand: null });
+    if (hand?.id && !world.things.some(t => t.id === hand.id && t.kind === hand.kind)) game.set({ hand: null });
     if (open) game.set({ open: layout.placements.find((p) => p.widget.id === open.id)?.widget ?? null });
-  }, [layout]);
+  }, [layout, world.things]);
   const soundOpen = useGame(s => s.soundOpen);
   const { prefs, change, error } = useSound(savedWorldId, world, layout);
   const [ease, setEase] = useState(0);
@@ -311,7 +315,7 @@ export function Game({
   setTextureDetail(smooth ? 4 : 1);
   const ctx = useMemo(() => ({ source, world, layout }), [source, world, layout]);
 
-  useEffect(() => installDebug(layout), [layout]);
+  useEffect(() => installDebug(layout, world), [layout, world]);
   // Leaving the game leaves nothing behind for the next one.
   useEffect(
     () => () => {
@@ -334,14 +338,14 @@ export function Game({
           camera={{ fov: 72, near: 0.05, far: 90 }}
         >
           <Scene layout={layout} source={source} depth={smooth} />
-          <Player onExit={onExit} layout={layout} start={start} />
-          <Carry layout={layout} />
+          <Player destination={destination} onExit={onExit} layout={layout} start={start} />
+          <Carry things={world.things} layout={layout} />
           <Pace />
           <Probe />
           {!PIXELS[pixels] && !steady && <FrameGuard onSlow={() => setEase((e) => Math.min(e + 1, EASE.length - 1))} />}
         </Canvas>
         <Hud onExit={onExit} />
-        <MapOverlay />
+        <MapOverlay travel={travel} />
         <Modal />
         <Catalogue />
         {soundOpen && (
