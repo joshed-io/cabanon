@@ -53,6 +53,7 @@ Optional **Settings → Doorbell** sends signed hints about player edits to your
 | `W` `A` `S` `D`, arrows | Move. Left and right arrows turn. `Shift` runs. |
 | Mouse | Look, after clicking the view or pressing `Q`. `Q` or `Esc` frees the mouse; `Q` again takes it back, where the browser allows it (otherwise click the view). |
 | `E`, `Enter`, click | Use what the centre square is on: it must be on the thing itself (or within 5 cm of it), with nothing in front, and within 3.6 m. `E` again closes it. Tab moves into its text field, where letters are text. |
+| `P` | Pair or arrange a door. E or click travels through it, even while carrying. |
 | `F` | Full screen on and off (or the Full screen button at the top). `Esc` also leaves it. |
 | `M` | The map. Choose any floor’s landing or room by button, or click the current floor plan. Choose a flagged piece below the plan to stand in front of it. |
 | `B` | Browse the catalogue by content shape and pick something to carry. |
@@ -98,6 +99,16 @@ The first checks movement, turning and pointer release and return around the map
 In saved mode, `painting` uploads a yellow sun on blue over MCP, hangs it in the study and faces it after the live update.
 
 ## Floors
+
+Opening a new floor adds a pair of doors by the foyer entrances. In an existing world, use B → Door and G to place one on each wall you want to connect. Aim at one, press E and choose the other by floor and room. Use P to change a connection. Deleting one leaves its partner shut.
+
+The play step `through` presses E and waits for the step and fade. `through:click` clicks with the pointer captured. In saved mode `foyer` adds a door and card in the hall and `finddoor:study` faces the first door in Study.
+
+```sh
+pnpm play saved q upstairs stand:17:24:0:0 approach:w shot through shot stand:3:15:0:0 shot through:click shot stand:20:23:0:0 e shot Escape g stand:17:23:0:0 through g events reload shot
+pnpm play saved q foyer see:card e shot Escape g Escape m click:Study b type:door ArrowDown Enter g events finddoor:study e shot "click:Floor 1 · Hall · Shortcut" Escape shot through see:door through finddoor:study p arrange click:Delete… "click:Confirm delete" see:door e shot
+pnpm play library q exhibit:door:empty shot exhibit:door:typical shot through exhibit:door:full shot through:click
+```
 
 Press M to travel between floors, including with a piece in hand. The yard is on Floor 1. Only the current floor is drawn. Resume remembers the floor and spot. See [Floors in MCP](docs/mcp.md#floors) to add a landing.
 

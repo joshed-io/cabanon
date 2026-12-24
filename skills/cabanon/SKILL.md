@@ -17,6 +17,8 @@ Use the authorized Streamable HTTP connection at the installation's `/mcp`. The 
 
 Each floor has a separate passage. Use `create_room({"name":"Loft","floor":2})` to open the next floor (1–10, no gaps). The new landing counts toward the 50 rooms. Use its returned `landing.id` or look up the hall on that floor. Only the ground hall has id `hall`.
 
+Opening a floor also adds two linked foyer doors. Keep space on the lower foyer walls and two free thing slots. Move or delete doors before removing a landing. For existing floors use [wall doors](../../docs/mcp.md#wall-doors). A door stands indoors on a wall, y = 1.15 × size. Set content.to to another door id or ref. Use pair:true on set_content for a two-way link.
+
 Give a room one purpose. Place a short cue where it can be seen from the entrance and put longer reading in a panel. Leave clear paths, especially across doorways. The server protects each doorway and its first metre of floor. Inspect the longer approach. Use the full hall with left x or floor y measured from the entrance. Right x is twice hall.depth minus that distance. Use end for its far wall and back only outside the hall. A room id alone in `place` lets the server choose a free spot once. Leave the player's position, size, turn, look and room intact unless asked to rearrange them.
 
 Choose a stable, namespaced ref. Match it across the entire world. Keep the mapping to the thing id so a deleted or renamed piece stays gone on the next refresh. Resolve collisions with another writer before editing. For example, after checking the study exists and this ref is new, call `upsert_things` with
@@ -47,7 +49,7 @@ Card reserves 1.2 × 1.5 m times size. A short title leaves a square centre crop
 
 ## Signs, study and counters
 
-The catalogue has 44 choices. The Library and MCP still accept all 47 kinds, including `poster`, `chalkboard` and `journal`. For a banner use `create_thing({"kind":"sign","look":"banner","content":{"text":"Welcome"}})`. Use `update_thing` with the id, kind `sign` and a top-level `look` of `plaque`, `banner`, `chalk` or `neon`. The finish survives a whole text replacement. An existing ref in a batch receives only content.
+The catalogue has 45 choices. The Library and MCP still accept all 48 kinds, including `poster`, `chalkboard` and `journal`. For a banner use `create_thing({"kind":"sign","look":"banner","content":{"text":"Welcome"}})`. Use `update_thing` with the id, kind `sign` and a top-level `look` of `plaque`, `banner`, `chalk` or `neon`. The finish survives a whole text replacement. An existing ref in a batch receives only content.
 
 - A tray counts unfinished items. Patch an individual tick by id with `update_items`. Documents count pages. A gallery shows the first picture and the total.
 - Use `flashcards` with `{"prompt":"Recall","cards":[{"id":"lake","front":"The lake","back":"Le lac"}]}`. Turning a card doesn't write an answer. Use quiz for a question on a stand and choice for options on a wall.

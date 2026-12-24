@@ -12,6 +12,12 @@ Each thing has its own id, optional unique ref, title, flag, kind, content and p
 
 `floor` is an integer from 1 through 10. Old rows read as Floor 1. Each floor has its own passage, order and door clearances. For example, `create_room({"name":"Loft","floor":2})` creates a 4 × 4 landing named Floor 2 when first needed. It has kind `hall` and a new id returned as `landing.id`. Use that id for its places. Only Floor 1 has a yard and a reserved front entrance. The map lists every floor and draws the current one. Saved places include the floor number and room id.
 
+## Wall doors
+
+A `door` stands on any supported indoor wall. Its 1.2 × 2.3 m footprint scales with size. Set y to 1.15 × size, or omit both coordinates for automatic placement. Opening a floor creates a reciprocal pair by the two foyer entrances, trying left, right and front in order. A full foyer or insufficient capacity refuses the whole operation. Existing floors stay as they are.
+
+E or click travels to the door in `content.to`, facing into its room one metre from the face. Obstacles trigger a search in 5 cm rings. Walking into a door has no effect. P opens pairing and Arrange. A missing destination leaves a shut door with the same panel on E. M still reaches every floor. See [pairing by ref](mcp.md#wall-doors).
+
 ## Hall coordinates
 
 Use the hall id for that floor all the way down its passage. Left wall x and floor y measure distance from the entrance. Right wall x is twice the hall's stored depth in cells minus that distance, so x becomes negative in the passage. The hall-only `end` surface is the real far wall. Its x runs from the left as you look down the hall. It follows that wall as the hall grows or shrinks. The former `hall/back` plane is open. Old pieces there keep their posts until moved. Old pieces across openings remain visible and can be lifted with G.
@@ -29,6 +35,7 @@ For the exact length and openings, use `spaces(get_world.rooms)` in [shared/spac
 | question | Prompt, options, cards and answer | Choose, answer or turn a card |
 | series | Label and dated numeric points | Read the series |
 | number | Label, value, optional maximum and unit | Set or change by one |
+| door | Optional to, another door id or ref | Travel or pair |
 | duration | Whole minutes from 1 to 1440 | Set, start, pause or reset |
 | pictures | Uploaded picture ids or HTTPS images with captions | View pictures |
 

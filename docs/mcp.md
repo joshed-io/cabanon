@@ -54,6 +54,21 @@ Every room in `get_world` has a whole-number `floor` from 1 to 10. Floor 1 is th
 
 Creating or moving an ordinary room can open the next floor, without gaps. Its landing and the room change commit together, with separate events by the same actor. A move via `update_room` appends to the destination order even if you supply an order. Both passages must still fit their pieces. Halls and yard refuse floor changes. Rename a landing or change its size, style or sound by id. Delete a landing only when it is the top one, empty and alone on its floor. All rooms, including the yard and every hall, share the limit of 50.
 
+## Wall doors
+
+Opening a floor with `create_room` or `update_room` creates two ordinary doors by the foyer entrances in that transaction. Allow two free things and wall space below. Existing floors get no backfill. Move or delete the named pieces before removing a landing.
+
+For an existing pair of rooms use `upsert_things` with fresh refs and the actual room ids, for example
+
+```json
+{"things":[
+  {"ref":"hall-shortcut","kind":"door","place":{"room":"hall","surface":"left"},"content":{"to":"study-shortcut"}},
+  {"ref":"study-shortcut","kind":"door","place":{"room":"study"},"content":{"to":"hall-shortcut"}}
+]}
+```
+
+A door accepts another door's id or ref in this world, including a forward ref in the batch. The stored value is its id. A move keeps the link. Deleting the target closes the passage. Reusing its ref cannot redirect the old link. For a one-way change send `set_content` with `id` and `content: {"to":"other-ref"}`. Add top-level `pair:true` to change both ends together as the panel does. Other doors keep their own destinations. Use `{}` as content to close just one side.
+
 ## Edit one entry
 
 A tick is the item's `done` field. A question holds an optional string `answer` (an option id or free text). Writing a whole list or question with `set_content` replaces everything in it, including earlier ticks and answers.
@@ -122,7 +137,7 @@ Card reserves 1.2 × 1.5 m times size. A short title leaves a square centre crop
 
 ## Signs, study and counters
 
-The catalogue has 44 choices. The Library and MCP still accept all 47 kinds, including `poster`, `chalkboard` and `journal`. For a banner use `create_thing({"kind":"sign","look":"banner","content":{"text":"Welcome"}})`. Use `update_thing` with the id, kind `sign` and a top-level `look` of `plaque`, `banner`, `chalk` or `neon`. The finish survives a whole text replacement. An existing ref in a batch receives only content.
+The catalogue has 45 choices. The Library and MCP still accept all 48 kinds, including `poster`, `chalkboard` and `journal`. For a banner use `create_thing({"kind":"sign","look":"banner","content":{"text":"Welcome"}})`. Use `update_thing` with the id, kind `sign` and a top-level `look` of `plaque`, `banner`, `chalk` or `neon`. The finish survives a whole text replacement. An existing ref in a batch receives only content.
 
 - A tray counts unfinished items. Patch an individual tick by id with `update_items`. Documents count pages. A gallery shows the first picture and the total.
 - Use `flashcards` with `{"prompt":"Recall","cards":[{"id":"lake","front":"The lake","back":"Le lac"}]}`. Turning a card doesn't write an answer. Use quiz for a question on a stand and choice for options on a wall.
