@@ -12,7 +12,7 @@ pnpm build
 pnpm start
 ```
 
-Open `http://127.0.0.1:8787`. Try `/?demo` or `/?library` without signing in. Create an account to keep your own hall, study, yard and welcome sign. SQLite creates and migrates `.data/game.db` on startup. Stop with Ctrl+C. Restart with `pnpm start` from the same checkout. Keep the entire data directory private and backed up while the server is stopped. Set `DATA_DIR` to an absolute path for persistent storage across releases.
+Open `http://127.0.0.1:8787`. Try `/?demo`, `/?gallery` or `/?library` without signing in. Create an account to keep your own hall, study, yard and welcome sign. SQLite creates and migrates `.data/game.db` on startup. Stop with Ctrl+C. Restart with `pnpm start` from the same checkout. Keep the entire data directory private and backed up while the server is stopped. Set `DATA_DIR` to an absolute path for persistent storage across releases.
 
 `HOST` and `PORT` override the listen address. Keep the default loopback binding for local use. For remote use terminate HTTPS at a reverse proxy, preserve the original Host and set `SECURE_COOKIES=1`. Signups are open. Restrict access at the proxy for a private installation. Protect outbound networking too if enabling webhooks in a private network.
 
@@ -213,3 +213,17 @@ node scripts/draw-calls.mjs --gallery --budget
 ```
 
 With a built server running, the last command measures `?stressGallery`, one 6 × 4 cell room with 60 distinct generated studies. It estimates unique scene canvas texture memory as RGBA8 plus mipmaps after all 60 load. It excludes CPU copies and driver overhead.
+
+## Gallery
+
+Open [Gallery](https://cabanon.joshed.workers.dev/?gallery) from the start page. M lists The Salon, The Cabinet and The Long Room. Each room uses the same [wall planner](shared/hang.mjs) as [hang_wall](docs/mcp.md#hang-a-wall). The sample leaves the prints clear of nameplates. Open a print with E to see its title. [Credits](public/gallery/credits.md) cover all 90 original prints.
+
+`loaded:N` waits for N loaded pictures across rooms visited. In local saved play, `salon:dense` uploads eight JPEGs, stages the paintings automatically and arranges them around a sign. `salon:airy` reuses them in one row. With one in hand, `above` aims just above the sign.
+
+```sh
+pnpm play gallery q door:salon walk:w:3.5 loaded:60 shot stand:16:9:0:0.21 shot stand:20:6:1.571:0.16 shot stand:12:6:-1.571:0.16 shot stand:16:5:0:0.68 shot door:cabinet walk:w:3.5 loaded:77 shot stand:13:22.6:3.142:0 shot stand:10.6:25:-1.571:0 shot stand:15.4:25:1.571:0 shot pitch:0.29 shot door:long walk:w:3.5 loaded:90 shot stand:26:22.4:3.142:0 shot stand:28:25:-1.571:0 shot stand:24:25:1.571:0 shot pitch:0.33 shot
+pnpm play saved q salon:dense loaded:8 shot salon:airy loaded:8 shot see:art0 g above shot g places goto:study shot
+node scripts/draw-calls.mjs --salon --budget
+```
+
+With a built server running, the last command measures the doorway, centre and perimeter, including upward views. The default two-floor budget runs it too. Timings are milliseconds from entry to the first frame with blank faces, first loaded print and all 60. The canvas estimate counts RGBA8 and mipmaps, excluding driver overhead and CPU copies.

@@ -29,7 +29,7 @@ import assert from 'node:assert/strict';
 const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
 const base = process.env.GAME_URL ?? 'http://127.0.0.1:8787';
-const where = flag('--showroom') || flag('--library') ? 'library' : flag('--demo') ? 'demo' : flag('--gallery') ? 'stressGallery' : 'stress';
+const where = flag('--salon') ? 'gallery' : flag('--showroom') || flag('--library') ? 'library' : flag('--demo') ? 'demo' : flag('--gallery') ? 'stressGallery' : 'stress';
 const multi = where === 'stress' && !args.some(a => /^https?:/.test(a)) && !flag('--single');
 const url = args.find((a) => /^https?:/.test(a)) ?? `${base}/?${multi ? 'stressFloors' : where}&pixels=retro&steady`;
 
@@ -133,6 +133,7 @@ try {
     }
   }
 
+  let salon = where === 'gallery';
   await measureFloor();
   if (multi) {
     await page.keyboard.press('m');
@@ -141,6 +142,13 @@ try {
     await settle();
     assert.equal(await page.evaluate(() => window.__wc.yard()), null);
     await measureFloor();
+    if (flag('--budget')) {
+      salon = true;
+      await page.goto(base+'/?gallery&pixels=retro&steady');
+      await page.waitForFunction(()=>window.__wc?.scene(),null,{timeout:90000});
+      await settle();
+      await measureFloor();
+    }
   }
 
   async function measureFloor() {
@@ -164,6 +172,33 @@ try {
       ...rooms.filter((_, i) => !flag('--quick') || i % 5 === 0).map((r) => ({ place: r, go: r, looks: around(8) })),
     ];
 
+    if (salon) {
+      // The room shell must draw even while every print is still pending.
+      const timing = await page.evaluate(()=>new Promise((resolve,reject)=>{
+        const start = performance.now(), initial = window.__frames;
+        window.__wc.goto('salon');
+        let shell, first;
+        function sample() {
+          let count=0, blanks=0;
+          window.__wc.scene().traverse(o=>{
+            if(o.name==='wall-photo') count++;
+            if(o.name==='empty-photo') blanks++;
+          });
+          const elapsed=Math.round(performance.now()-start);
+          if(window.__frames>initial && window.__wc.state().zone===1 && blanks>=60 && !count) shell ??= elapsed;
+          if(count) first ??= elapsed;
+          if(count===60) return resolve({shell,first,all:elapsed,frames:window.__frames-initial});
+          if(elapsed>60000) return reject(Error('Salon did not load'));
+          requestAnimationFrame(sample);
+        }
+        sample();
+      }));
+      console.log('Salon load (ms)', timing);
+      assert(timing.shell!==undefined, 'Expected a frame with empty prints');
+      places.splice(0,places.length,{place:'Salon doorway',go:'salon',looks:around(8)});
+      for(const [x,z] of [[16,6],[11,8],[11,3],[16,3],[21,3],[21,8]])
+        places.push({place:'Salon '+x+','+z,at:{x,z,yaw:0},looks:around(8).map(l=>({...l,pitch:.35}))});
+    }
     if (flag('--showroom')) {
       await page.keyboard.press('m');
       await page.getByRole('button', { name: 'bench', exact: true }).click();
@@ -179,7 +214,7 @@ try {
       else await page.evaluate(([x, z, yaw]) => window.__wc.stand(x, z, yaw, 0), [spec.at.x, spec.at.z, spec.at.yaw]);
       await page.waitForTimeout(timed ? 1500 : 300);
       await settle();
-      if (where === 'stressGallery' && spec.go === 'salon') {
+      if ((salon || where === 'stressGallery') && spec.go === 'salon') {
         await page.waitForFunction(() => {
           const maps = new Set();
           window.__wc.scene().traverse(o => {

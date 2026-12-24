@@ -7,7 +7,7 @@ import { createInterface } from 'node:readline';
 import { localGame, starter } from './local-game.mjs';
 
 const [mode = 'demo', ...steps] = process.argv.slice(2);
-assert(['demo', 'library', 'stress', 'stressGallery', 'saved'].includes(mode), 'Choose demo, library, stress, stressGallery or saved');
+assert(['demo', 'gallery', 'library', 'stress', 'stressGallery', 'saved'].includes(mode), 'Choose demo, gallery, library, stress, stressGallery or saved');
 await localGame(async (browser, origin) => {
   const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
   page.setDefaultTimeout(15000);
@@ -65,12 +65,12 @@ await localGame(async (browser, origin) => {
         break;
       }
       case 'loaded': {
-        assert.equal(mode, 'stressGallery');
-        await page.waitForFunction(() => {
+        assert(['gallery','saved','stressGallery'].includes(mode));
+        await page.waitForFunction(n => {
           let count = 0;
           window.__wc.scene().traverse(o => { if (o.name === 'wall-photo') count++; });
-          return count === 60;
-        }, null, {timeout: 240000});
+          return count === n;
+        }, Number(value ?? 60), {timeout: 60000});
         break;
       }
       case 'frames': {
@@ -98,6 +98,47 @@ await localGame(async (browser, origin) => {
         const {look,place} = await account.mcp('get_thing',{id});
         assert.equal(look,amount);
         console.log(value,look,place);
+        break;
+      }
+      case 'salon': {
+        assert(account);
+        if (!fixtures.has('study-sign')) {
+          const sign = await account.mcp('create_thing',{kind:'sign',title:'Collection',
+            place:{room:'study',surface:'back',x:1,y:1.5},content:{text:'Along the coast'}});
+          fixtures.set('study-sign',sign.id);
+          const things=[];
+          for (let i=0;i<8;i++) {
+            const {url,picture}=await account.mcp('start_upload');
+            assert.equal(new URL(url).origin,origin);
+            const upload=await fetch(url,{method:'PUT',headers:{'Content-Type':'image/jpeg'},
+              body:readFileSync('public/gallery/'+i+'.jpg')});
+            assert.equal(upload.status,201);
+            things.push({ref:'art'+i,kind:'painting',title:'Study '+i,content:{pictures:[{picture}]}});
+          }
+          await account.mcp('upsert_things',{things});
+          for(const t of (await account.mcp('get_world')).things) if(t.ref) fixtures.set(t.ref,t.id);
+        }
+        const things=Array.from({length:8},(_,i)=>fixtures.get('art'+i));
+        const result=await account.mcp('hang_wall',{room:'study',surface:'back',things,density:value});
+        assert.equal(result.moved.length,8);
+        const {place}=await account.mcp('get_thing',{id:things[0]});
+        await page.waitForFunction(([id,x])=>{
+          const wc=window.__wc;
+          wc.face(id,2);
+          const expected=wc.state().player.x;
+          wc.face(x.sign,2);
+          return wc.widgets().includes(id) && Math.abs(expected-wc.state().player.x-x.offset)<.02;
+        },[things[0],{sign:fixtures.get('study-sign'),offset:place.x-1}],{timeout:30000});
+        await page.evaluate(()=>window.__wc.goto('study'));
+        break;
+      }
+      case 'above': {
+        await page.evaluate(id=>{
+          const wc=window.__wc;
+          wc.face(id,2);
+          const {x,z}=wc.state().player;
+          wc.stand(x,z,0,Math.atan2(1.2,2));
+        },fixtures.get('study-sign'));
         break;
       }
       case 'photos': {
