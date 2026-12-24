@@ -35,7 +35,7 @@ Read back changed things and follow events again from the last processed cursor,
 
 Read `get_guide.sounds` for built-in names and descriptions. Use `update_room({"id":"study","sound":"harp"})` with any room id from `get_world`, including the entire hall or yard. Use `none` for silence. Defaults are `keys` in rooms, `piano` in the hall and `birds` in the yard. Old values `room`, `hall` and `yard` still resolve to those sounds. V in the walk edits the same field. The personal volume slider and mute stay private.
 
-For a custom sound, call `start_upload({"type":"sound"})`. Keep both the returned `sound` id and one-use URL private until the upload succeeds. Check the URL belongs to the installation and PUT raw MP3 bytes (at most 5,000,000) with Content-Type audio/mpeg within 15 minutes, without credentials. After HTTP 201 use `update_room({"id":"study","sound":"<returned id>","volume":0.7})` with the actual room id from `get_world`. Optional volume ranges from 0 to 1. Pictures and sounds share 300 slots per world including active reservations. Reads require a world token or the owner's session and are privately cacheable.
+For a custom sound, call `start_upload({"type":"sound"})`. Keep both the returned `sound` id and one-use URL private until the upload succeeds. Check the URL belongs to the installation and PUT raw MP3 bytes (at most 5,000,000) with Content-Type audio/mpeg within 15 minutes, without credentials. After HTTP 201 use `update_room({"id":"study","sound":"<returned id>","volume":0.7})` with the actual room id from `get_world`. Optional volume ranges from 0 to 1. Pictures, sounds and videos share 300 slots per world including active reservations. Reads require a world token or the owner's session and are privately cacheable.
 
 Use checklist for tasks and list for plain lines. A board item with explicit done is a task. Omit done for a notice. Leave up to 2.1 × 2.1 m around a clipboard or list centre at size one. A sign with words does not show its title. Use the slate title for the question and text for the answer.
 
@@ -49,7 +49,7 @@ Card reserves 1.2 × 1.5 m times size. A short title leaves a square centre crop
 
 ## Signs, study and counters
 
-The catalogue has 45 choices. The Library and MCP still accept all 48 kinds, including `poster`, `chalkboard` and `journal`. For a banner use `create_thing({"kind":"sign","look":"banner","content":{"text":"Welcome"}})`. Use `update_thing` with the id, kind `sign` and a top-level `look` of `plaque`, `banner`, `chalk` or `neon`. The finish survives a whole text replacement. An existing ref in a batch receives only content.
+The catalogue has 46 choices. The Library and MCP still accept all 49 kinds, including `poster`, `chalkboard` and `journal`. For a banner use `create_thing({"kind":"sign","look":"banner","content":{"text":"Welcome"}})`. Use `update_thing` with the id, kind `sign` and a top-level `look` of `plaque`, `banner`, `chalk` or `neon`. The finish survives a whole text replacement. An existing ref in a batch receives only content.
 
 - A tray counts unfinished items. Patch an individual tick by id with `update_items`. Documents count pages. A gallery shows the first picture and the total.
 - Use `flashcards` with `{"prompt":"Recall","cards":[{"id":"lake","front":"The lake","back":"Le lac"}]}`. Turning a card doesn't write an answer. Use quiz for a question on a stand and choice for options on a wall.
@@ -73,3 +73,20 @@ Painting and gallery use the first picture. Fit it inside 1.3 × 1.15 m at its a
 3. Call `hang_wall` with the actual ids, for example `{"room":"study","surface":"back","things":["id-a","id-b"],"density":"dense","gap":0.05,"seed":1}`. It moves and resizes those paintings and galleries together. Other pieces and doorway bays stay clear. Use an indoor wall, including `end` in a hall. The yard has no wall.
 
 The example shows the defaults. Dense puts large works near the middle at eye level and fills around them. Airy (`"density":"airy"`) keeps a single row at 1.5 m. Both reserve 60 cm at the bottom. Gap is extra metres beyond the frames’ clearance. Seed is an unsigned 32-bit integer. Keep the same id order and seed to repeat a hang. Automatic sizing stops at 45%. A refusal moves nothing. Try fewer pictures, less gap or another seed. Success returns `moved` ids and `seq`, with one `thing.moved` event per actual move. Check places and events after the write.
+
+## Video on the wall
+
+Use `start_upload({"type":"video"})`. Check the private URL belongs to this installation. PUT raw bytes once within 15 minutes without credentials, with Content-Length and matching Content-Type `video/mp4` (H.264, AAC) or `video/webm` (VP9, Opus). Maximum 25,000,000 bytes. After HTTP 201 use the returned video id. The server checks signatures, not codecs. Reads need the owner's session or a world token and support a single byte range.
+
+```json
+{"kind":"video","look":"oak","content":{"video":"<uploaded id>","mode":"play","width":1280,"height":720,"caption":"Evening","poster":"<uploaded picture id>"}}
+```
+
+Supply exactly one source. For a direct public HTTPS file with CORS replace `video` in content with `url`. Omit the optional poster for the first frame. Caption is optional. Give both displayed pixel dimensions (after rotation) or the frame defaults to 16:9. The wall box, spacing, size and six finishes follow paintings. Decode cost follows the file, even in Retro. Prefer 720p or smaller and check the output size.
+
+```sh
+ffmpeg -i input.mov -t 8 -vf scale=-2:720 -an -c:v libx264 -pix_fmt yuv420p -movflags +faststart loop.mp4
+ffmpeg -i input.mov -vf scale=-2:720 -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart film.mp4
+```
+
+Default `loop` is silent. The nearest six loops run in the current room and others show their first frame. With `play`, E or click plays or pauses one film with sound. The room quiets while the film plays. Ending restores the poster and leaving stops playback. P opens native controls, caption, mode and Arrange. Use `set_content` with the full content to change mode remotely. Uploads come through MCP.

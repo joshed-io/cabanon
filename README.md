@@ -202,7 +202,7 @@ pnpm play library q frames:row:6 shot frames:row:3.8 shot frames:wood shot frame
 pnpm play saved q photos door:study walk:w:2 see:square g c c c c c hang:3.8:1.5 shot g finish:square:none shot e arrange "click:Change look" shot click:gilt finish:square:gilt shot see:desk shot e arrange "click:Change look" click:black finish:desk:black see:desk shot see:label e arrange "click:Change look" "click:Sign · neon" finish:label:neon see:label shot b type:painting ArrowDown Enter shot Escape
 ```
 
-[Painting and gallery](docs/world-format.md#hanging-photos) take their shape from the first picture. The preview shows the width and height in metres. Pictures and sounds share 300 slots. A 60-photo room uses 60 of the 400 thing slots.
+[Painting and gallery](docs/world-format.md#hanging-photos) take their shape from the first picture. The preview shows the width and height in metres. Pictures, sounds and videos share 300 slots. A 60-photo room uses 60 of the 400 thing slots.
 
 `photos` uploads three PNGs and stages a sign and desk frame in a disposable Study. `see:ref` faces one. `hang:x:y` and `ground:x:y` aim at the back wall or floor in study metres. With a piece in hand, `resize:n` sends n repeated plus presses (negative for minus); with empty hands it is the room-height step above. `swap` replaces the portrait and waits for the narrower fit. In stressGallery, `loaded` waits for all 60 faces. Replay with
 
@@ -227,3 +227,17 @@ node scripts/draw-calls.mjs --salon --budget
 ```
 
 With a built server running, the last command measures the doorway, centre and perimeter, including upward views. The default two-floor budget runs it too. Timings are milliseconds from entry to the first frame with blank faces, first loaded print and all 60. The canvas estimate counts RGBA8 and mipmaps, excluding driver overhead and CPU copies.
+
+## Video on the wall
+
+Choose **video** on the Library map. The middle sunset loops silently. On the right, E or click plays and pauses the film. On the left, E opens the missing file's panel. P opens the large player, mode, caption and Arrange. Upload files through MCP. See [video on the wall](docs/mcp.md#video-on-the-wall) for file limits, aspect ratios and FFmpeg commands.
+
+The local fixture is an eight-second 320×180 VP9/Opus WebM generated with FFmpeg using a moving sun, waves and a quiet 440 Hz test tone. In saved play, `videos` uploads two copies and a neighbouring painting. `mode:ref:play` replaces content over MCP. `screen:ref:loop|playing|paused|poster` waits for the corresponding playback and mixer state. `screen:all:away` checks teardown. `six` hangs seven loops and counts WebGL draws. `screen:all:six` requires all seven in view, six muted and moving and one still at zero. Inspect `__wc.videos()` and `__wc.audio().film`.
+
+```sh
+# Optional for slow software renderers. Keep the viewport, reduce pixel density and use software compositing.
+export PLAY_SOFTWARE=1
+pnpm play saved q videos door:study walk:w:3 see:loop screen:loop:loop shot see:film screen:film:poster e screen:film:playing e screen:film:paused e screen:film:poster goto:study walk:s:4 screen:all:away walk:w:4 see:loop screen:loop:loop screen:film:poster mode:loop:play p 'click:Silent loop' Escape screen:loop:loop see:still e shot Escape
+pnpm play saved q six goto:study screen:all:six shot
+pnpm play library q exhibit:video:empty shot e shot Escape exhibit:video:full p shot Escape exhibit:video:typical shot
+```

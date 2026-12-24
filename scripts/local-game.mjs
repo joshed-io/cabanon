@@ -25,7 +25,8 @@ export async function localGame(run) {
     ]);
     const origin = line.match(/^Cabanon on (http:\/\/127\.0\.0\.1:\d+),/)?.[1];
     assert(origin, 'Missing local server address');
-    browser = await chromium.launch();
+    browser = await chromium.launch(process.env.PLAY_SOFTWARE === '1'
+      ? {args:['--disable-gpu-compositing','--disable-gpu-vsync']} : {});
     await run(browser, origin);
   } finally {
     server.kill();

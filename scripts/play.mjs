@@ -9,8 +9,22 @@ import { localGame, starter } from './local-game.mjs';
 const [mode = 'demo', ...steps] = process.argv.slice(2);
 assert(['demo', 'gallery', 'library', 'stress', 'stressGallery', 'saved'].includes(mode), 'Choose demo, gallery, library, stress, stressGallery or saved');
 await localGame(async (browser, origin) => {
-  const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
+  const page = await browser.newPage({ deviceScaleFactor:process.env.PLAY_SOFTWARE === '1' ? .35 : 1, viewport: { width: 900, height: 600 } });
   page.setDefaultTimeout(15000);
+  if (steps.includes('six')) await page.addInitScript(() => {
+    const proto = WebGL2RenderingContext.prototype;
+    let calls = 0;
+    for (const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']) {
+      const draw = proto[name];
+      proto[name] = function(...args) { calls++; return draw.apply(this,args); };
+    }
+    const raf = window.requestAnimationFrame;
+    window.requestAnimationFrame = cb => raf(t => {
+      const before = calls;
+      cb(t);
+      if (calls > before) window.draws = calls - before;
+    });
+  });
   const errors = [];
   const loops = new Map();
   page.on('request', r => {
@@ -41,7 +55,7 @@ await localGame(async (browser, origin) => {
     const state = await page.evaluate(() => {
       if (!window.__wc) return { menu: !!document.querySelector('a[href^="?world="]') };
       const { player: { x, z, yaw, pitch }, zone, target, open, mapOpen, catalogue, hand } = window.__wc.state();
-      return { height: window.__wc.state().height, floor: window.__wc.state().floor, showroom: window.__wc.state().showroom, audio: window.__wc.audio(), pose: [x, z, yaw, pitch].map(n => +n.toFixed(3)), zone, target, open, mapOpen, catalogue,
+      return { videos:window.__wc.videos(), draws:window.draws, height: window.__wc.state().height, floor: window.__wc.state().floor, showroom: window.__wc.state().showroom, audio: window.__wc.audio(), pose: [x, z, yaw, pitch].map(n => +n.toFixed(3)), zone, target, open, mapOpen, catalogue,
         aimed: document.querySelector('.crosshair')?.dataset.on, frame: hand?.look, carrying: !!hand, dimensions: hand && window.__wc.state().dimensions, issue: window.__wc.state().issue, reason: hand && window.__wc.state().reason, locked: !!document.pointerLockElement, dialog: document.querySelector('dialog[open]')?.innerText.slice(0, 120) };
     });
     console.log(action, JSON.stringify(state));
@@ -139,6 +153,51 @@ await localGame(async (browser, origin) => {
           const {x,z}=wc.state().player;
           wc.stand(x,z,0,Math.atan2(1.2,2));
         },fixtures.get('study-sign'));
+        break;
+      }
+      case 'videos':
+      case 'six': {
+        assert(account);
+        const things = [];
+        const many = cmd === 'six';
+        for (let n=0; n<(many ? 7 : 2); n++) {
+          const {url, video} = await account.mcp('start_upload',{type:'video'});
+          const response = await fetch(url,{method:'PUT',headers:{'Content-Type':'video/webm'},body:readFileSync('public/demo/sunset.webm')});
+          assert.equal(response.status,201);
+          const ref = many ? 'loop'+n : n ? 'film' : 'loop';
+          const place = {room:'study',surface:'back',x:many ? 1.6+n*.8 : 2+n*2,y:1.55,size:many ? .48 : 1};
+          things.push({ref,kind:'video',title:ref,look:n%2 ? 'gilt':'oak',place,
+            content:{video,mode:ref === 'film' ? 'play':'loop',width:320,height:180,caption:'Sun over the water'}});
+        }
+        if (!many) {
+          const {url,picture} = await account.mcp('start_upload');
+          const response = await fetch(url,{method:'PUT',headers:{'Content-Type':'image/jpeg'},body:readFileSync('public/demo/images/berries.jpg')});
+          assert.equal(response.status,201);
+          things.push({ref:'still',kind:'painting',title:'Berries',place:{room:'study',surface:'back',x:6,y:1.55},content:{pictures:[{picture}]}});
+        }
+        await account.mcp('upsert_things',{things});
+        for (const t of (await account.mcp('get_world')).things) if (t.ref) fixtures.set(t.ref,t.id);
+        await page.waitForFunction(id => window.__wc.widgets().includes(id),fixtures.get(things[0].ref),{timeout:60000});
+        break;
+      }
+      case 'mode': {
+        const id = fixtures.get(value);
+        const {content} = await account.mcp('get_thing',{id});
+        await account.mcp('set_content',{id,content:{...content,mode:amount}});
+        await page.waitForFunction(([id,m])=>window.__wc.videos().some(v=>v.id===id && v.mode===m),[id,amount],{timeout:60000});
+        break;
+      }
+      case 'screen': {
+        await page.waitForFunction(([id,test])=>{
+          const wc=window.__wc, all=wc.videos(), v=all.find(v=>v.id===id);
+          if(test==='away') return !all.length && !wc.audio().film;
+          if(test==='six') return all.length===7 && all.every(v=>v.ready && v.muted && v.visible) &&
+            all.filter(v=>v.playing && v.time>0).length===6 && all.some(v=>!v.playing && v.time===0);
+          if(!v?.ready) return false;
+          if(test==='loop') return v.playing && v.time>0 && v.muted;
+          if(test==='playing') return v.playing && v.time>0 && wc.audio().film===id && wc.audio().master<.36;
+          return !v.playing && !wc.audio().film && (test==='paused' ? v.time>0 : v.time===0);
+        },[fixtures.get(value) ?? value,amount],{timeout:30000});
         break;
       }
       case 'photos': {

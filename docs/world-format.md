@@ -39,6 +39,7 @@ For the exact length and openings, use `spaces(get_world.rooms)` in [shared/spac
 | number | Label, value, optional maximum and unit | Set or change by one |
 | door | Optional to, another door id or ref | Travel or pair |
 | duration | Whole minutes from 1 to 1440 | Set, start, pause or reset |
+| video | MP4 or WebM, optional still and caption | Silent loop or play on demand |
 | pictures | Uploaded picture ids or HTTPS images with captions | View pictures |
 
 Give public image servers permission to serve cross-origin requests for the 3D texture, or upload the bytes instead. The clock follows local time. Timers default to five minutes. The length persists and a countdown runs only in the current tab. Furniture and decor carry no content.
@@ -92,3 +93,20 @@ Before the player's scale, signs, posters, chalkboards and slates use 1.4 × 1, 
 A checklist or a plain list grows from 1.5 × 1.3 to 2.1 × 2.1 m at size one using the same clearance checks as signs. A sign, poster or chalkboard letters its words alone and shows its title only while it has no words. Its clipboard counts ticks and strikes out finished rows. Plain lists have no ticks. On a board, set `done: false` for a new task and omit done for a notice. A slate uses its title as the question and its text as the current answer.
 
 A dated item has id, text and date (YYYY-MM-DD). Detail and link are optional. Timeline also supports years and year-months. The date field wins. Old entries can start the detail or text with a date, including punctuation after it. Upcoming leaves past dates off the wall. Calendar shows the next date on a desk. Month marks the month of the next date, falling back to the last recorded month. Old series months still read point t and retain the series dialog. A change to or from a desk requires an explicit move in [update_thing](mcp.md#dated-entries). The four list looks preserve all entries, including past events, in date order in the dialog.
+
+## Video on the wall
+
+Use `start_upload({"type":"video"})`. Check the private URL belongs to this installation. PUT raw bytes once within 15 minutes without credentials, with Content-Length and matching Content-Type `video/mp4` (H.264, AAC) or `video/webm` (VP9, Opus). Maximum 25,000,000 bytes. After HTTP 201 use the returned video id. The server checks signatures, not codecs. Reads need the owner's session or a world token and support a single byte range.
+
+```json
+{"kind":"video","look":"oak","content":{"video":"<uploaded id>","mode":"play","width":1280,"height":720,"caption":"Evening","poster":"<uploaded picture id>"}}
+```
+
+Supply exactly one source. For a direct public HTTPS file with CORS replace `video` in content with `url`. Omit the optional poster for the first frame. Caption is optional. Give both displayed pixel dimensions (after rotation) or the frame defaults to 16:9. The wall box, spacing, size and six finishes follow paintings. Decode cost follows the file, even in Retro. Prefer 720p or smaller and check the output size.
+
+```sh
+ffmpeg -i input.mov -t 8 -vf scale=-2:720 -an -c:v libx264 -pix_fmt yuv420p -movflags +faststart loop.mp4
+ffmpeg -i input.mov -vf scale=-2:720 -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart film.mp4
+```
+
+Default `loop` is silent. The nearest six loops run in the current room and others show their first frame. With `play`, E or click plays or pauses one film with sound. The room quiets while the film plays. Ending restores the poster and leaving stops playback. P opens native controls, caption, mode and Arrange. Use `set_content` with the full content to change mode remotely. Uploads come through MCP.
