@@ -9,7 +9,7 @@ export const DOOR_H = 2.3;
 export const EYE_H = 1.6;
 export const PLAYER_R = 0.32;
 /** The top of the house's outer walls, where the roof starts: a little above the ceilings inside. */
-export const EAVE_H = WALL_H + 0.4;
+const EAVE_MARGIN = 0.4;
 /** The underside of the porch roof at its outer edge. */
 export const PORCH_H = 2.7;
 /** A tabletop in metres, scaled with the thing it carries. */
@@ -70,6 +70,7 @@ export type Obstacle = { x: number; z: number; r: number };
 export type Table = { key: string; zone: number; x: number; z: number; rotY: number; size: number; wide: boolean };
 export type Frame = { boxes?: Map<string, Dimensions>; room: Space; x0: number; z0: number; angle: number };
 export type Layout = {
+  ceilings: number[];
   frames: Frame[];
   cols: number;
   rows: number;
@@ -104,6 +105,7 @@ export const GROUND = { none: 0, grass: 1, path: 2, porch: 3 } as const;
 export type Yard = {
   /** The yard's zone: one past the last room. */
   zone: number;
+  eave: number;
   style: OutsideStyle;
   sky: SkyName;
   /** For each cell, `GROUND`: 0 where it isn't outside. */
@@ -263,6 +265,7 @@ export function buildLayout(world: World, plan = planHouse(world)): Layout {
   return l;
 }
 function buildHouse(world: World): Layout {
+  const ceilings = [world.hall, ...world.rooms].map(r => (r.height ?? 3) + 0.2);
   const HALL_W = world.hall.width;
   const plan = spaces([world.hall, ...world.rooms]);
   const sized = world.rooms.map(room => {
@@ -311,12 +314,13 @@ function buildHouse(world: World): Layout {
       w: s.w,
       d: s.d,
       door: { cx: doorCx, cz: doorRow },
-      sign: facePose(hallFace, DOOR_H + (WALL_H - DOOR_H) / 2, 0.03),
+      sign: facePose(hallFace, DOOR_H + (Math.min(WALL_H, ceilings[0]!) - DOOR_H) / 2, 0.03),
       entry: { x: cellCentre(doorCx), z: cellCentre(inside), yaw: s.side === 'north' ? 0 : Math.PI },
     });
   });
   return {
     frames: [],
+    ceilings,
     cols,
     rows,
     floor,
@@ -440,6 +444,7 @@ function yardGrid(house: Layout, outside: Outside, m: Margins): Layout {
   const yardStyle: Style = { ...l.styles[0]!, accent: outside.style.groundColour };
   const yard: Yard = {
     zone: yardZone,
+    eave: Math.max(...house.ceilings) + EAVE_MARGIN,
     style: outside.style,
     sky: outside.sky,
     ground,

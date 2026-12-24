@@ -4,21 +4,21 @@ import { roomAt, roomSound } from './audio';
 import { useGameContext } from './context';
 import { useGame } from './store';
 
-export function RoomSound() {
+export function RoomSound({ saved }: { saved: boolean }) {
   const { source, world, layout } = useGameContext();
   const room = roomAt(world, layout, useGame(s => s.zone));
   const [saving, save] = useState(false);
-  const [error, fail] = useState(false);
+  const [error, fail] = useState('');
   if (!room) return null;
   const current = roomSound(room);
   const uploaded = current !== 'none' && !Object.hasOwn(sounds, current);
-  async function choose(id: string, sound: string) {
+  async function choose(id: string, fields: { sound: string } | { height: number }) {
     save(true);
-    fail(false);
+    fail('');
     try {
-      await source.write('update_room', { id, sound });
-    } catch {
-      fail(true);
+      await source.write('update_room', { id, ...fields });
+    } catch (e) {
+      fail(e instanceof Error ? e.message : 'Couldn’t change the room.');
     } finally {
       save(false);
     }
@@ -27,13 +27,21 @@ export function RoomSound() {
     <>
       <label htmlFor="room-sound">Music · {room.name}</label>
       <select id="room-sound" value={current} disabled={saving}
-        onChange={e => void choose(room.id, e.currentTarget.value)}>
+        onChange={e => void choose(room.id, { sound: e.currentTarget.value })}>
         {uploaded && <option value={current}>Uploaded MP3</option>}
         {Object.keys(sounds).map(id => <option key={id} value={id}>{id}</option>)}
         <option value="none">none</option>
       </select>
       <small className="muted">{uploaded ? 'Changing this replaces the assigned MP3.' : sounds[current] ?? 'Silence'}</small>
-      {error && <span role="alert">Couldn’t change the music. Try again.</span>}
+      {saved && room.kind !== 'yard' && <>
+        <label htmlFor="room-height">Wall height · {room.name}</label>
+        <select id="room-height" value={room.height ?? 3} disabled={saving}
+          onChange={e => void choose(room.id, { height: Number(e.currentTarget.value) })}>
+          {Array.from({ length: 55 }, (_, i) => (26 + i) / 10).map(h =>
+            <option key={h} value={h}>{h.toFixed(1)} m</option>)}
+        </select>
+      </>}
+      {error && <span role="alert">{error}</span>}
     </>
   );
 }

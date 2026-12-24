@@ -214,7 +214,7 @@ function installDebug(layout: Layout, world: World): () => void {
     },
     widgets: () => layout.placements.map((p) => p.widget.id),
     props: () => layout.props.map((p) => p.key),
-    state: () => ({ floor: world.hall.floor ?? 1, floors: world.destinations.length, ...game.get(), target: game.get().target?.id ?? null, open: game.get().open?.id ?? null, player: { ...player } }),
+    state: () => ({ height: layout.frames[game.get().zone]?.room.height, floor: world.hall.floor ?? 1, floors: world.destinations.length, ...game.get(), target: game.get().target?.id ?? null, open: game.get().open?.id ?? null, player: { ...player } }),
     goto(roomId: string): boolean {
       const to =
         roomId === 'hall' || roomId === layout.hallId
@@ -375,7 +375,7 @@ export function Game({
                   {prefs.muted ? 'Unmute' : 'Mute'}
                 </button>
                 <small className="muted">Ambience is softer while a panel is open.</small>
-                <RoomSound />
+                <RoomSound saved={!!savedWorldId} />
                 {error && <span role="alert">Couldn’t sync sound settings. Change them to retry.</span>}
               </div>
             ) : 'Loading…'}

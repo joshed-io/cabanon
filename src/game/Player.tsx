@@ -265,7 +265,8 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
         if (last.layout !== layout) scene.updateMatrixWorld();
         camera.updateMatrixWorld();
         raycaster.setFromCamera(centre, camera);
-        const id = pick(raycaster, scene, interactables, (wid) => byId.get(wid)?.zone === zone);
+        const id = pick(raycaster, scene, interactables, (wid) => byId.get(wid)?.zone === zone,
+          (wid) => byId.get(wid)?.mount === 'wall');
         aimed.current = { view, layout, frames: 0, id };
       }
       const id = aimed.current.id;

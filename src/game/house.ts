@@ -1,4 +1,4 @@
-import { CELL, DOOR_H, EAVE_H, GROUND, PORCH_H, type Layout, type Yard } from '../world/layout';
+import { CELL, DOOR_H, GROUND, PORCH_H, type Layout, type Yard } from '../world/layout';
 import { Mesher, linear, type V3 } from './mesher';
 
 // The outside of the house as geometry: the ground, the path, the porch, the
@@ -26,7 +26,7 @@ const GROUND_REACH = 180;
 
 export function roofRidge(yard: Yard): number {
   const depth = (yard.house.z1 - yard.house.z0) * CELL;
-  return EAVE_H + Math.min(ROOF.max, (depth / 2) * ROOF.pitch);
+  return yard.eave + Math.min(ROOF.max, (depth / 2) * ROOF.pitch);
 }
 
 export function buildOutside(layout: Layout): OutsidePieces | null {
@@ -95,7 +95,7 @@ export function buildOutside(layout: Layout): OutsidePieces | null {
   for (const post of yard.posts) out.plain.box([post.x, PORCH_H / 2, post.z], [0.16, PORCH_H, 0.16], trim);
   out.plain.box([pX0 + 0.15, PORCH_H + 0.07, (pZ0 + pZ1) / 2], [0.18, 0.14, pZ1 - pZ0], trim);
   const low = PORCH_H + 0.14;
-  const high = Math.min(EAVE_H - 0.1, low + (X0 - pX0) * 0.22);
+  const high = Math.min(yard.eave - 0.1, low + (X0 - pX0) * 0.22);
   const ov = 0.35;
   const slope: V3 = norm([-(high - low), X0 - pX0 + ov, 0]);
   const run = Math.hypot(X0 - pX0 + ov, high - low) / CELL;
@@ -141,15 +141,15 @@ export function buildOutside(layout: Layout): OutsidePieces | null {
           [
             [side.a[0], bottom, side.a[1]],
             [side.b[0], bottom, side.b[1]],
-            [side.b[0], EAVE_H, side.b[1]],
-            [side.a[0], EAVE_H, side.a[1]],
+            [side.b[0], yard.eave, side.b[1]],
+            [side.a[0], yard.eave, side.a[1]],
           ],
           side.n,
           [
             [u0, v(bottom)],
             [u1, v(bottom)],
-            [u1, v(EAVE_H)],
-            [u0, v(EAVE_H)],
+            [u1, v(yard.eave)],
+            [u0, v(yard.eave)],
           ],
         );
       }
@@ -165,29 +165,29 @@ export function buildOutside(layout: Layout): OutsidePieces | null {
   ] as const) {
     out.walls.tri(
       [
-        [x, EAVE_H, Z0],
-        [x, EAVE_H, Z1],
+        [x, yard.eave, Z0],
+        [x, yard.eave, Z1],
         [x, ridge, zm],
       ],
       [nx, 0, 0],
       [
-        [Z0 / CELL, EAVE_H / 3.2],
-        [Z1 / CELL, EAVE_H / 3.2],
+        [Z0 / CELL, yard.eave / 3.2],
+        [Z1 / CELL, yard.eave / 3.2],
         [zm / CELL, ridge / 3.2],
       ],
     );
   }
   const o = ROOF.overhang;
-  const drop = o * ((ridge - EAVE_H) / (zm - Z0));
-  const len = Math.hypot(zm - Z0 + o, ridge - EAVE_H + drop) / CELL;
+  const drop = o * ((ridge - yard.eave) / (zm - Z0));
+  const len = Math.hypot(zm - Z0 + o, ridge - yard.eave + drop) / CELL;
   const along = (X1 - X0 + 2 * o) / CELL;
   for (const side of [-1, 1] as const) {
     const ze = side < 0 ? Z0 - o : Z1 + o;
-    const n = norm([0, zm - Z0, side * (ridge - EAVE_H)]);
+    const n = norm([0, zm - Z0, side * (ridge - yard.eave)]);
     out.roof.quad(
       [
-        [X0 - o, EAVE_H - drop, ze],
-        [X1 + o, EAVE_H - drop, ze],
+        [X0 - o, yard.eave - drop, ze],
+        [X1 + o, yard.eave - drop, ze],
         [X1 + o, ridge, zm],
         [X0 - o, ridge, zm],
       ],
@@ -204,7 +204,7 @@ export function buildOutside(layout: Layout): OutsidePieces | null {
   out.plain.box([(X0 + X1) / 2, ridge + 0.04, zm], [X1 - X0 + 2 * o, 0.12, 0.22], linear(s.roofColour, -0.08));
   const chX = X1 - Math.min(4, (X1 - X0) * 0.2);
   const chZ = Z0 + (zm - Z0) * 0.55;
-  const chY = EAVE_H + (chZ - Z0) * ((ridge - EAVE_H) / (zm - Z0));
+  const chY = yard.eave + (chZ - Z0) * ((ridge - yard.eave) / (zm - Z0));
   out.plain.box([chX, (chY + ridge + 1.2) / 2, chZ], [1.0, ridge + 1.2 - chY + 0.6, 1.0], linear('#7e4a38'));
   out.plain.box([chX, ridge + 1.25, chZ], [1.16, 0.14, 1.16], linear('#5e5650'));
 

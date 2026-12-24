@@ -54,7 +54,7 @@ export function buildSurfaces(layout: Layout): Surface[] {
   const heightAt = (cx: number, cz: number): number => {
     if (cx < 0 || cz < 0 || cx >= cols || cz >= rows) return 0;
     const i = cz * cols + cx;
-    return outside?.[i] ? Infinity : !floor[i] ? 0 : door[i] ? DOOR_H : WALL_H;
+    return outside?.[i] ? Infinity : !floor[i] ? 0 : door[i] ? DOOR_H : layout.ceilings[zone[i]!]!;
   };
 
   for (let cz = 0; cz < rows; cz++) {
@@ -82,15 +82,19 @@ export function buildSurfaces(layout: Layout): Surface[] {
       for (const side of sides) {
         const low = heightAt(side.nx, side.nz);
         if (low >= h) continue;
-        // v runs once from floor to ceiling, so a wall's painted skirting stays at the floor.
-        const v0 = low / WALL_H;
-        const v1 = h / WALL_H;
-        pushQuad(
-          surface(style, 'wall'),
-          [[side.a[0], low, side.a[1]], [side.b[0], low, side.b[1]], [side.b[0], h, side.b[1]], [side.a[0], h, side.a[1]]],
-          [[0, v0], [1, v0], [1, v1], [0, v1]],
-          side.n,
-        );
+        // Repeat at the original scale, skipping the painted skirting above the first course.
+        for (let bottom = low; bottom < h;) {
+          const v0 = bottom >= WALL_H ? 0.08 : bottom / WALL_H;
+          const top = Math.min(h, bottom + (1 - v0) * WALL_H);
+          const v1 = v0 + (top - bottom) / WALL_H;
+          pushQuad(
+            surface(style, 'wall'),
+            [[side.a[0], bottom, side.a[1]], [side.b[0], bottom, side.b[1]], [side.b[0], top, side.b[1]], [side.a[0], top, side.a[1]]],
+            [[0, v0], [1, v0], [1, v1], [0, v1]],
+            side.n,
+          );
+          bottom = top;
+        }
       }
     }
   }

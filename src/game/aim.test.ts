@@ -110,3 +110,16 @@ describe('the centre square picks what is used', () => {
     expect(c.z).toBeCloseTo(-2.98);
   });
 });
+
+it('projects wall reach onto the floor while preserving occlusion and ordinary reach', () => {
+  const { s, widgets, widget, mesh } = scene();
+  const top: [number, number, number] = [0, 7, -3];
+  widget('high', [1, 1, 0.05], top);
+  const from = (z: number) => aim(s, [0, 1.6, z], top);
+  const wall = (z: number) => pick(from(z), s, widgets, undefined, () => true);
+  expect(wall(0)).toBe('high');
+  expect(wall(2)).toBeNull();
+  expect(pick(from(0), s, widgets)).toBeNull();
+  mesh([2, 1, 0.2], [0, 4.3, -1.5], s);
+  expect(wall(0)).toBeNull();
+});

@@ -85,27 +85,35 @@ function drawnHits(raycaster: THREE.Raycaster, root: THREE.Object3D): THREE.Inte
  * widgets' objects by id; `usable` says whether a widget can be used from here
  * (the player's room). The ray's `far` is the reach.
  */
-export function pick(raycaster: THREE.Raycaster, scene: THREE.Object3D, widgets: Iterable<[string, THREE.Object3D]>, usable: (id: string) => boolean = () => true): string | null {
+export function pick(raycaster: THREE.Raycaster, scene: THREE.Object3D, widgets: Iterable<[string, THREE.Object3D]>, usable: (id: string) => boolean = () => true, wall?: (id: string) => boolean): string | null {
   const far = raycaster.far;
   const origin = raycaster.ray.origin;
+  // A wall target uses the horizontal projection of the sight line. Keep
+  // the full ray for occlusion, including anything beyond ordinary reach.
+  const { x, z } = raycaster.ray.direction;
+  const wallFar = wall ? far / Math.max(0.01, Math.hypot(x, z)) : far;
+  const reach = (id: string) => wall?.(id) ? wallFar : far;
 
   // Each usable widget the line passes within the margin of, and how far along. When none are close,
   // the scene may still contain furniture baked into a shared mesh.
   const near: Array<{ id: string; d: number }> = [];
   for (const [id, root] of widgets) {
     if (!usable(id)) continue;
-    if (root.getWorldPosition(at).distanceTo(origin) > far + 3) continue;
+    if (root.getWorldPosition(at).distanceTo(origin) > reach(id) + 3) continue;
     let d = Infinity;
     eachPiece(root, (b) => {
       b.expandByScalar(AIM_MARGIN);
       if (raycaster.ray.intersectBox(b, point)) d = Math.min(d, point.distanceTo(origin));
     });
-    if (d <= far) near.push({ id, d });
+    if (d <= reach(id)) near.push({ id, d });
   }
 
 
   let first: THREE.Intersection | undefined;
-  for (const hit of drawnHits(raycaster, scene)) {
+  raycaster.far = wallFar;
+  const hits = drawnHits(raycaster, scene);
+  raycaster.far = far;
+  for (const hit of hits) {
     if (aimable(hit.object)) {
       first = hit;
       break;
@@ -114,11 +122,11 @@ export function pick(raycaster: THREE.Raycaster, scene: THREE.Object3D, widgets:
   if (first) {
     const id = widgetOf(first.object) ?? OWNERS.get(first.object)?.[Math.floor((first.faceIndex ?? -1)/12)];
     // On it: that's the one. A widget from another room seen through a door is in the way, not offered.
-    if (id) return usable(id) ? id : null;
+    if (id) return usable(id) && first.distance <= reach(id) ? id : null;
   }
 
   // Not on any widget: the nearest one the line passes within the margin of, before anything drawn.
-  const limit = first ? first.distance : far;
+  const limit = first ? first.distance : wallFar;
   let best: { id: string; d: number } | null = null;
   for (const c of near) if (c.d <= limit && (!best || c.d < best.d)) best = c;
   return best?.id ?? null;

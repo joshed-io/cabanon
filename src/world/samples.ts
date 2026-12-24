@@ -147,6 +147,7 @@ export function sampleWorld(id: string): Snapshot {
     for (let i = 0; i < 10; i++) {
       const r = 'upper-' + i;
       room(r, 'Room ' + (31 + i));
+      if (i === 0) rooms.at(-1)!.height = 8;
       rooms.at(-1)!.floor = 2;
       for (let n = 0; n < 10; n++) add(r, interactive[(10 * i + n) % interactive.length]!, n);
     }

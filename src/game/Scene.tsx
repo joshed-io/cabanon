@@ -71,6 +71,7 @@ type LampSpec = {
   reach: number;
   power: number;
   color: string;
+  top?: number;
   y?: number;
   kind?: 'ceiling' | 'porch' | 'post';
 };
@@ -103,9 +104,14 @@ export const GLOW: [number, number, number] = [2.6, 1.8, 0.8];
 function Lamps({ layout, depth, phase }: { layout: Layout; depth: boolean; phase: Phase }) {
   const lamps = useMemo(() => {
     const out: LampSpec[] = [];
+    const ceilingLamp = (zone: number) => {
+      const top = layout.ceilings[zone]!;
+      return { top, y: LAMP_Y + (top - WALL_H) * 0.6 };
+    };
     for (const p of layout.plans) {
       const light = LIGHT[p.room.style.light];
       out.push({
+        ...ceilingLamp(p.zone),
         key: `room-${p.zone}`,
         x: (p.x0 + p.w / 2) * CELL,
         z: (p.z0 + p.d / 2) * CELL,
@@ -119,6 +125,7 @@ function Lamps({ layout, depth, phase }: { layout: Layout; depth: boolean; phase
     const z = (hall.cz0 + hall.rows / 2) * CELL;
     for (let cx = hall.cx0 + 1; cx < hall.cx0 + hall.len; cx += 3)
       out.push({
+        ...ceilingLamp(0),
         key: `hall-${cx}`,
         x: cellCentre(cx),
         z,
@@ -195,7 +202,7 @@ function Lamps({ layout, depth, phase }: { layout: Layout; depth: boolean; phase
       <Bake>
         {lamps.map((l) => {
           const post = l.kind === 'post';
-          const top = post ? POST_H + 0.2 : l.kind === 'porch' ? PORCH_H + 0.1 : WALL_H;
+          const top = post ? POST_H + 0.2 : l.kind === 'porch' ? PORCH_H + 0.1 : l.top!;
           const lit = depth && (!l.kind || l.kind === 'ceiling' || phase !== 'day');
           return (
             <group key={l.key} position={[l.x, 0, l.z]}>

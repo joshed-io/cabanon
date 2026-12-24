@@ -106,3 +106,19 @@ test('clipboard grows with tasks, but a clock keeps its space', () => {
   s.things.push({...clip,kind:'clock',id:'clock',content:null,place:{...clip.place,x:5.1}});
   expect(face()).toEqual([1.5,1.3]);
 });
+
+test('both sides of a low threshold close and the carry ghost reaches a tall wall', () => {
+  const s = sampleWorld('demo');
+  s.rooms.find(r => r.kind === 'hall')!.height = 2.6;
+  s.rooms.find(r => r.name === 'Study')!.height = 8;
+  const l = buildLayout(project(s));
+  expect(l.ceilings[0]).toBeCloseTo(2.8);
+  expect(l.ceilings[1]).toBeCloseTo(8.2);
+  expect(l.yard!.eave).toBeCloseTo(8.6);
+  expect(l.plans[0]!.sign.y).toBeCloseTo(2.55);
+  const f = l.frames[1]!;
+  const hand = { kind: 'sign', size: 1, turn: 0 };
+  const at = (y: number) => preview(f, { x: f.x0 + 4, z: f.z0 - 5, y: 1.6 }, { x: 0, z: -3, y: y - 1.6 }, hand);
+  expect(at(7.5)?.reason).toBe('');
+  expect(at(7.6)?.reason).toBeTruthy();
+});

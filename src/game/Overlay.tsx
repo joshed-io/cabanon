@@ -258,7 +258,7 @@ export function MapOverlay({ travel }: { travel: (trip: { landing: string; room:
             {world.destinations.length > 1 && <h4>Floor {hall.floor ?? 1}{here && ' · You are here'}</h4>}
             <div className="destinations">
               {rooms.map((room, zone) => (
-                <button key={room.id} onClick={() => {
+                <button key={room.id} title={room.kind === 'yard' ? undefined : 'Wall height ' + (room.height ?? 3) + ' m'} onClick={() => {
                   if (here) return visit(zone);
                   travel({ landing: hall.id, room: room.id });
                   game.set({ mapOpen: false, target: null });
