@@ -18,7 +18,9 @@ export function RoomSound({ saved }: { saved: boolean }) {
     try {
       await source.write('update_room', { id, ...fields });
     } catch (e) {
-      fail(e instanceof Error ? e.message : 'Couldn’t change the room.');
+      // The server's refusal names an id and a place for agents. Say it in a player's words.
+      const blocked = 'height' in fields && e instanceof Error && e.message.startsWith('Move thing');
+      fail(blocked ? 'A piece on these walls reaches above ' + fields.height.toFixed(1) + ' m. Move it lower first.' : 'Couldn’t change the room. Try again.');
     } finally {
       save(false);
     }
