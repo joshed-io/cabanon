@@ -116,12 +116,13 @@ await localGame(async (browser, origin) => {
       }
       case 'salon': {
         assert(account);
+        const count = Number(amount ?? 8);
         if (!fixtures.has('study-sign')) {
           const sign = await account.mcp('create_thing',{kind:'sign',title:'Collection',
             place:{room:'study',surface:'back',x:1,y:1.5},content:{text:'Along the coast'}});
           fixtures.set('study-sign',sign.id);
           const things=[];
-          for (let i=0;i<8;i++) {
+          for (let i=0;i<count;i++) {
             const {url,picture}=await account.mcp('start_upload');
             assert.equal(new URL(url).origin,origin);
             const upload=await fetch(url,{method:'PUT',headers:{'Content-Type':'image/jpeg'},
@@ -132,9 +133,9 @@ await localGame(async (browser, origin) => {
           await account.mcp('upsert_things',{things});
           for(const t of (await account.mcp('get_world')).things) if(t.ref) fixtures.set(t.ref,t.id);
         }
-        const things=Array.from({length:8},(_,i)=>fixtures.get('art'+i));
+        const things=Array.from({length:count},(_,i)=>fixtures.get('art'+i));
         const result=await account.mcp('hang_wall',{room:'study',surface:'back',things,density:value});
-        assert.equal(result.moved.length,8);
+        assert.equal(result.moved.length,count);
         const {place}=await account.mcp('get_thing',{id:things[0]});
         await page.waitForFunction(([id,x])=>{
           const wc=window.__wc;
@@ -282,7 +283,7 @@ await localGame(async (browser, origin) => {
       case 'see': {
         const id = fixtures.get(value);
         assert(id);
-        await page.waitForFunction(([id,desk]) => window.__wc.face(id, id === desk ? .8 : 1.8) && window.__wc.state().target === id, [id, fixtures.get('desk')]);
+        await page.waitForFunction(([id,d]) => window.__wc.face(id,d) && window.__wc.state().target === id, [id, Number(amount ?? (id === fixtures.get('desk') ? .8 : 1.8))]);
         if (value === 'url' || value === 'upload') await waitPhoto(id);
         break;
       }

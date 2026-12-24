@@ -216,9 +216,9 @@ With a built server running, the last command measures `?stressGallery`, one 6 Ã
 
 ## Gallery
 
-Open [Gallery](https://cabanon.joshed.workers.dev/?gallery) from the start page. M lists The Salon, The Cabinet and The Long Room. Each room uses the same [wall planner](shared/hang.mjs) as [hang_wall](docs/mcp.md#hang-a-wall). The sample leaves the prints clear of nameplates. Open a print with E to see its title. [Credits](public/gallery/credits.md) cover all 90 original prints.
+Open [Gallery](https://cabanon.joshed.workers.dev/?gallery) from the start page. M lists The Salon, The Cabinet and The Long Room. Each room uses the same [wall planner](shared/hang.mjs) as [hang_wall](docs/mcp.md#hang-a-wall). Wall pictures and videos show their nameplates within 3.6 m horizontally, including the top row. The same rule applies in saved worlds. Open a print with E to see its title. [Credits](public/gallery/credits.md) cover all 90 original prints.
 
-`loaded:N` waits for N loaded pictures across rooms visited. In local saved play, `salon:dense` uploads eight JPEGs, stages the paintings automatically and arranges them around a sign. `salon:airy` reuses them in one row. With one in hand, `above` aims just above the sign.
+`loaded:N` waits for N loaded pictures across rooms visited. In local saved play, `salon:dense` uploads eight JPEGs, stages the paintings automatically and arranges them around a sign. `salon:airy` reuses them in one row. Use `salon:dense:12` to hang twelve instead and `see:art0:1` to face the first from one metre. With one in hand, `above` aims just above the sign.
 
 ```sh
 pnpm play gallery q door:salon walk:w:3.5 loaded:60 shot stand:16:9:0:0.21 shot stand:20:6:1.571:0.16 shot stand:12:6:-1.571:0.16 shot stand:16:5:0:0.68 shot door:cabinet walk:w:3.5 loaded:77 shot stand:13:22.6:3.142:0 shot stand:10.6:25:-1.571:0 shot stand:15.4:25:1.571:0 shot pitch:0.29 shot door:long walk:w:3.5 loaded:90 shot stand:26:22.4:3.142:0 shot stand:28:25:-1.571:0 shot stand:24:25:1.571:0 shot pitch:0.33 shot
