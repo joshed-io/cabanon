@@ -695,3 +695,18 @@ it('adds distinct foyer routes for the next floor, without filling existing floo
   const ends = await Promise.all(middle.map(t=>call('get_thing',{id:t.id})));
   expect(ends.map(t=>doors.find(d=>d.id===t.content.to).place.room).sort()).toEqual(['hall',three.landing.id].sort());
 });
+
+it('uses indoor wall metres for both writers and refuses to strand a high piece', async () => {
+  const { rooms } = await call('get_world');
+  expect(rooms.find(r => r.id === 'study').height).toBe(3);
+  for (const height of [2.5, 3.01, 8.1]) await call('create_room', {name:'Bad', height}, token, /height/);
+  await call('update_room', {id:'yard', height:4}, token, /yard/);
+  await play('update_room', {id:'hall', height:2.6});
+  const {id, landing} = await call('create_room', {name:'Salon', floor:2, height:8});
+  await call('update_room', {id:landing.id, height:5.7});
+  const low = await call('create_thing', {kind:'sign', place:{room:id, surface:'back'}});
+  expect(low.place.y).toBe(1.5);
+  const high = await play('create_thing', {kind:'sign', place:{room:id, surface:'back', x:4, y:7.5}});
+  await call('update_room', {id, height:7.9}, token, new RegExp(high.id));
+  expect((await call('get_world')).rooms.find(r => r.id === id).height).toBe(8);
+});

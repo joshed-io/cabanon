@@ -99,7 +99,11 @@ async function run(db, actor, name, args, origin, now) {
     await db.commit(w.seq, changes);
     return { ...result, seq: w.seq + changes.length };
   }
-  const rooms = (await db.all('SELECT data FROM rooms WHERE @scope')).map(row => ({ floor: 1, ...decode(row) })).sort(roomOrder);
+  const rooms = (await db.all('SELECT data FROM rooms WHERE @scope')).map(row => {
+    const room = { floor: 1, ...decode(row) };
+    if (room.kind !== 'yard') room.height ??= 3;
+    return room;
+  }).sort(roomOrder);
   const things = (await db.all('SELECT data FROM things WHERE @scope')).map(decode);
   const roomFor = (id) => rooms.find((r) => r.id === id);
   if (name === 'get_world') return { ...w, settings: JSON.parse(w.settings), rooms, things };
@@ -171,7 +175,7 @@ async function run(db, actor, name, args, origin, now) {
     check(floor <= top + 1, 'Create Floor ' + (top + 1) + ' first');
     check(rooms.length + Number(adding) + Number(floor > top) <= 50, 'Remove an empty room first (50 maximum)');
     if (floor <= top) return {};
-    const landing = { id: randomId(), name: 'Floor ' + floor, floor, kind: 'hall', style: 'cabin', order: 0, width: 4, depth: 4, note: '' };
+    const landing = { id: randomId(), name: 'Floor ' + floor, floor, kind: 'hall', style: 'cabin', order: 0, width: 4, depth: 4, height: 3, note: '' };
     rooms.push(landing);
     insert(landing);
     return { landing };
@@ -180,7 +184,7 @@ async function run(db, actor, name, args, origin, now) {
   if (name === 'create_room') {
     const floor = a.floor ?? 1;
     const added = destination(floor, true);
-    const room = { id: randomId(), kind: 'room', style: 'cabin', floor, order: appendOrder(floor), width: 4, depth: 4, note: '', ...a };
+    const room = { id: randomId(), kind: 'room', style: 'cabin', floor, order: appendOrder(floor), width: 4, depth: 4, height: 3, note: '', ...a };
     checkPlan([...rooms, room]);
     insert(room);
     await linkFloor(added.landing, [...rooms, room]);
@@ -200,11 +204,12 @@ async function run(db, actor, name, args, origin, now) {
     }
     check(!special(old) || !a.kind, 'Keep the hall and yard kinds');
     check(!special(old) || a.floor === undefined, 'Keep halls and yard on their floor');
+    check(old.kind !== 'yard' || a.height === undefined, 'The yard has no wall height');
     const r = { ...old, ...a };
     const moving = r.floor !== old.floor;
     const added = moving ? destination(r.floor, false) : {};
     if (moving) r.order = appendOrder(r.floor);
-    if (moving || r.width !== old.width || r.depth !== old.depth || r.order !== old.order) checkPlan(rooms.map(row => row === old ? r : row));
+    if (moving || r.height !== old.height || r.width !== old.width || r.depth !== old.depth || r.order !== old.order) checkPlan(rooms.map(row => row === old ? r : row));
     const keys = Object.keys(r).filter((k) => old[k] !== r[k]);
     if (keys.length)
       change('room.updated', { room: id }, keys, 'UPDATE rooms SET data=? WHERE world=? AND id=?', json(r), w.id, id);

@@ -43,7 +43,7 @@ function openings(room, p, w, h) {
   const width = 2 * room.width;
   const result = [];
   for (const [wall, x] of room.doors ?? []) {
-    if (p.surface === wall) result.push([x-w, x+2+w, -h, 3+h]);
+    if (p.surface === wall) result.push([x-w, x+2+w, -h, (room.height ?? 3)+h]);
     if (p.surface !== 'floor') continue;
     if (wall === 'front') result.push([width-x-2-w, width-x+w, -h, 1+h]);
     if (wall === 'left') result.push([-w, 1+w, x-h, x+2+h]);
@@ -71,11 +71,12 @@ export function nearest(room, things, kind, p, skip, boxes, dims) {
   const depth = room.len ?? room.depth;
   const min = p.surface === 'right' ? 2 * (room.depth - depth) : 0;
   const width = 2 * (['left', 'right'].includes(p.surface) ? depth : room.width);
-  const height = floor ? 2 * depth : kind === 'door' ? Math.min(3, 2.3 * p.size) : 3;
+  const wall = room.height ?? 3;
+  const height = floor ? 2 * depth : kind === 'door' ? Math.min(wall, 2.3 * p.size) : wall;
   const [w, h] = halves(kind, p, dims);
   if (w * 2 > width || h * 2 > height) return;
   const x0 = p.x ?? min + width / 2,
-    y0 = p.y ?? height / 2;
+    y0 = p.y ?? (floor ? height / 2 : 1.5);
   const blocks = openings(room, p, w, h);
   for (const t of things) {
     const q = t.place;

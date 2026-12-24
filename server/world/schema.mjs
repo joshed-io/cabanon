@@ -63,6 +63,7 @@ export function parse(s, v, path = 'arguments') {
   if (s.enum && !s.enum.includes(v)) bad();
   if (typeof v === 'number')
     check(v >= s.minimum && v <= s.maximum, path + ' must be between ' + s.minimum + ' and ' + s.maximum);
+  if (s.multipleOf === 0.1) check(Number.isInteger(v * 10), path + ' needs steps of 0.1 m');
   if (typeof v === 'string') {
     check(!v.includes('\0'), path + ' cannot contain NUL');
     if (s.minLength !== undefined)
@@ -90,6 +91,7 @@ const room = {
   style: one(styles),
   width: int(2, 20),
   depth: int(2, 20),
+  height: { ...num(2.6, 8), multipleOf: 0.1 },
   order: int(0, 10000),
 };
 const place = obj({ room: id, surface: one([...walls, 'floor']), x: num(), y: num(), size: num(0.25, 3), turn: int(0, 3) }, [
@@ -105,7 +107,7 @@ export const tools = {
   get_guide: tool('Start here for kinds, footprints, content schemas and placement rules.'),
   get_world: tool('Find rooms, thing ids, world-wide refs and the current event cursor.'),
   get_thing: tool('Read a thing with its place and full content.', { id }, ['id']),
-  create_room: tool('Add a fixed room. Dimensions in 2 m cells, default 4 by 4.', room, ['name']),
+  create_room: tool('Add a fixed room. Width and depth in 2 m cells, default 4 by 4. Height in metres, default 3.', room, ['name']),
   update_room: tool('Change room details without displacing its things. Sound (including hall and yard): ' + soundChoices, { id, ...room }, ['id']),
   delete_room: tool('Remove an empty ordinary room or an empty top landing with no rooms.', { id }, ['id']),
   create_thing: tool(
@@ -150,7 +152,7 @@ export const guide = {
     'Timer content is {minutes:12} for twelve minutes. Without content it defaults to five. Only the duration is shared. Tray ticks use update_items. Flashcards use question.cards.',
     'start_upload({type:"sound"}): PUT MP3 to the private url with Content-Type audio/mpeg. After 201 use update_room with id, sound (returned id, a name from sounds or none) and optional volume 0–1. Pictures and sounds share 100 slots.',
     'Check existing refs before writing. Each ref is unique across this world.',
-    'Place centres in metres. Walls are 3 m high. On floor y runs away from door, turn is clockwise quarter turns. Supply both x and y or neither.',
+    'Place centres in metres. Indoor wall height 2.6–8 m in 0.1 m steps, default 3. Set height on rooms and halls with update_room. Example create_room({"name":"Salon","kind":"gallery","width":6,"depth":4,"height":6}). Automatic wall placement prefers 1.5 m. On floor y runs away from door, turn is clockwise quarter turns. Supply both x and y or neither.',
     'Floors 1–10, 50 rooms total including halls and yard. create_room({name:"Loft",floor:2}) adds the next floor if needed and returns its new hall as landing. Default floor 1. No gaps. update_room with a different floor appends an ordinary room there and can also create the next floor. Only delete an empty top landing after removing its rooms.',
     'Use the id of the hall on that floor from get_world. Each passage starts afresh. Landing coordinates match the ground hall.',
     'Hall only: use end for the far wall (follows it as rooms change), never back. Left x and floor y are metres from the entrance. Right x = 2 * hall.depth minus distance from entrance, negative in the passage. Elsewhere use back, never end.',
