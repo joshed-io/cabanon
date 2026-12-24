@@ -60,6 +60,7 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
   exit.current = onExit;
   const { source, world } = useGameContext();
   const { camera, gl, scene } = useThree();
+  const freePointer = useRef<{x: number; y: number} | null>(null);
   const keys = useRef(new Set<string>());
   const raycaster = useMemo(() => {
     const r = new THREE.Raycaster();
@@ -177,7 +178,16 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
     // the locked centre as mouse movement. Compare event times, since a slow frame can delay delivery.
     let lockedAt = -Infinity;
     const move = (e: MouseEvent) => {
-      if (document.pointerLockElement !== canvas || !game.get().locked || paused() || e.timeStamp - lockedAt < 60) return;
+      if (document.pointerLockElement !== canvas) {
+        freePointer.current = { x: e.clientX, y: e.clientY };
+        return;
+      }
+      // A slow frame can deliver the warp to (0,0) well after lock.
+      // Ignore only a first delta that exactly reverses the free cursor.
+      const last = freePointer.current;
+      freePointer.current = null;
+      if (last && e.movementX === -last.x && e.movementY === -last.y) return;
+      if (!game.get().locked || paused() || e.timeStamp - lockedAt < 60) return;
       player.yaw -= e.movementX * LOOK;
       player.pitch = Math.max(-1.35, Math.min(1.35, player.pitch - e.movementY * LOOK));
     };
