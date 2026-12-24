@@ -3,7 +3,7 @@ import { stage } from '../files.mjs';
 import { randomId } from '../crypto.mjs';
 import { check } from './schema.mjs';
 
-const cap = category => category === 'sound' ? 5_000_000 : 1_000_000;
+const cap = category => category === 'video' ? 25_000_000 : category === 'sound' ? 5_000_000 : 1_000_000;
 const lifetime = 900000;
 export async function reserve(db, origin, now, category = 'picture') {
   const picture = randomId();
@@ -16,7 +16,7 @@ export async function reserve(db, origin, now, category = 'picture') {
     picture,
     now, category,
   );
-  check(row, 'Picture limit shared with sounds (300 files per world)', 409);
+  check(row, 'Picture limit shared with sounds and videos (300 files per world)', 409);
   const url = origin + '/api/worlds/' + db.id + '/pictures/' + picture;
   return { [category]: picture, url, max_bytes: cap(category), expires: now + lifetime };
 }
@@ -36,12 +36,26 @@ export async function reservationOwner(db, world, id, now) {
 
 export async function picture(db, id, req, now, json, raw, files) {
   if (req.method === 'GET') {
-    const row = await db.first('SELECT mime,bytes,object_key FROM pictures WHERE @scope AND id=?', id);
+    const row = await db.first('SELECT mime,bytes,size,object_key FROM pictures WHERE @scope AND id=?', id);
     check(row?.mime, 'Picture not found', 404);
-    const body = row.bytes ? new Uint8Array(row.bytes) : (await files.get(row.object_key))?.body;
+    const size = row.size ?? row.bytes.byteLength;
+    const match = /^bytes=(\d*)-(\d*)$/i.exec(req.headers.get('range') ?? '');
+    let range;
+    if (match && (match[1] || match[2])) {
+      const offset = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+      const end = match[1] && match[2] ? Math.min(size - 1, Number(match[2])) : size - 1;
+      if (end < offset) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size } });
+      range = { offset, length: end - offset + 1 };
+    }
+    const body = row.bytes ? new Uint8Array(row.bytes).subarray(range?.offset, range && range.offset + range.length)
+      : (await files.get(row.object_key, range))?.body;
     check(body, 'File unavailable', 503);
     return new Response(body, {
+      status: range ? 206 : 200,
       headers: {
+        'Accept-Ranges': 'bytes',
+        'Content-Length': String(range?.length ?? size),
+        ...(range && { 'Content-Range': `bytes ${range.offset}-${range.offset + range.length - 1}/${size}` }),
         'Content-Type': row.mime,
         'Cache-Control': 'private, max-age=86400, immutable',
         'X-Content-Type-Options': 'nosniff',
@@ -58,6 +72,7 @@ export async function picture(db, id, req, now, json, raw, files) {
   const limit = 'Send at most ' + MAX + ' bytes';
   const length = Number(req.headers.get('content-length'));
   check(req.body && length >= 0 && length <= MAX, limit, 413);
+  check(category !== 'video' || length > 0, 'Send Content-Length for video', 411);
   const chunks = [];
   let size = 0;
   const reader = req.body.getReader();
@@ -91,7 +106,9 @@ export async function picture(db, id, req, now, json, raw, files) {
   const mp3 = size >= 4 && ((head.startsWith('ID3') && size >= 10 && prefix[3] >= 2 && prefix[3] <= 4) ||
     (prefix[0] === 255 && (prefix[1] & 0xe6) === 0xe2 && (prefix[1] & 24) !== 8 &&
       (prefix[2] & 0xf0) !== 0xf0 && (prefix[2] & 12) !== 12));
-  const type = category === 'sound' ? (mp3 ? 'audio/mpeg' : null) : mime;
+  const video = size < 12 ? null : head.slice(4,8) === 'ftyp' ? 'video/mp4'
+    : head.startsWith('\x1a\x45\xdf\xa3') ? 'video/webm' : null;
+  const type = category === 'video' ? video : category === 'sound' ? (mp3 ? 'audio/mpeg' : null) : mime;
   check(type && type === req.headers.get('content-type'), 'Send the reserved file type with matching Content-Type', 415);
   // HTTP fixes the length for normal PUTs. Chunked clients are bounded
   // above and buffered because R2 needs a known length.

@@ -46,6 +46,15 @@ async function validated(db, kind, value) {
       check(date && (kind === 'timeline' || date.length === 10), kind + ' entry ' + entry.id + ' needs a valid date (YYYY-MM-DD)');
     }
   }
+  if (shape === 'video') {
+    check(!!data.video !== !!data.url, 'Give exactly one of video or url');
+    check((data.width == null) === (data.height == null), 'Supply width and height together');
+    if (data.video) check(await db.first("SELECT id FROM pictures WHERE @scope AND id=? AND mime LIKE 'video/%'", data.video),
+      'Use an uploaded video from this world', 404);
+    if (data.poster) check(await db.first("SELECT id FROM pictures WHERE @scope AND id=? AND mime LIKE 'image/%'", data.poster),
+      'Use an uploaded picture for the poster', 404);
+    data.mode ??= 'loop';
+  }
   if (shape === 'pictures' || (shape === 'words' && (data.picture || data.url))) {
     const ids = [];
     for (const item of data.pictures ?? [data]) {
@@ -136,7 +145,7 @@ async function run(db, actor, name, args, origin, now) {
   // metadata free of content, including during a batch of upserts.
   const samples = new Map();
   if (['get_world', 'create_room', 'update_room', 'create_thing', 'move_thing', 'hang_wall', 'update_thing', 'upsert_things'].includes(name)) {
-    const rows = await db.all("SELECT id, json_extract(content, '$.pictures[0]') AS photo, substr(json_extract(content, '$.text'), 1, 512) AS sample, json_array_length(content, '$.items') AS itemCount FROM things WHERE @scope AND content IS NOT NULL");
+    const rows = await db.all("SELECT id, coalesce(json_extract(content, '$.pictures[0]'), CASE WHEN json_extract(content,'$.width') IS NOT NULL THEN json_object('width',json_extract(content,'$.width'),'height',json_extract(content,'$.height')) END) AS photo, substr(json_extract(content, '$.text'), 1, 512) AS sample, json_array_length(content, '$.items') AS itemCount FROM things WHERE @scope AND content IS NOT NULL");
     const sizes = rows.some(r => r.photo) ? await pictureSizes(db) : new Map();
     for (const row of rows) {
       const photo = JSON.parse(row.photo);
@@ -154,7 +163,7 @@ async function run(db, actor, name, args, origin, now) {
   const occupied = () => things.map(t => {
     const row = samples.get(t.id);
     if (!row) return t;
-    return { ...t, itemCount: row.itemCount, content: { pictures: [row.photo], text: row.sample ?? '' } };
+    return { ...t, itemCount: row.itemCount, content: t.kind === 'video' ? row.photo : { pictures: [row.photo], text: row.sample ?? '' } };
   });
   // A pre-existing unsupported piece can stay until its owner lifts it.
   // Don't let a new door or a shorter passage strand another one.
@@ -282,7 +291,7 @@ async function run(db, actor, name, args, origin, now) {
       place: locate(place ? plan.get(place.room) : (plan.get('study') ?? plan.get('hall')), occupied(), kind, place ?? {}, undefined, content, item.look),
     };
     things.push(t);
-    if (content) samples.set(t.id, {photo:content.pictures?.[0], sample:content.text, itemCount:content.items?.length});
+    if (content) samples.set(t.id, {photo:t.kind === 'video' ? content : content.pictures?.[0], sample:content.text, itemCount:content.items?.length});
     change(
       'thing.created',
       { thing: t.id, room: t.place.room },
@@ -299,12 +308,13 @@ async function run(db, actor, name, args, origin, now) {
     const content = await contentFor(t.kind, t.id, value);
     const old = row ?? (await read(t.id));
     check(old, 'Read the world again', 409);
-    samples.set(t.id, {photo:content.pictures?.[0], sample:content.text, itemCount:content.items?.length});
+    samples.set(t.id, {photo:t.kind === 'video' ? content : content.pictures?.[0], sample:content.text, itemCount:content.items?.length});
     const stored = storedContent(content);
     if (stored === old.content) return false;
-    if (content.pictures) {
-      const prior = JSON.parse(old.content)?.pictures?.[0];
-      const first = JSON.parse(stored).pictures[0];
+    if (content.pictures || t.kind === 'video') {
+      const previous = JSON.parse(old.content);
+      const prior = t.kind === 'video' ? previous : previous?.pictures?.[0];
+      const first = t.kind === 'video' ? content : JSON.parse(stored).pictures[0];
       if (prior?.picture !== first?.picture || prior?.url !== first?.url ||
           prior?.width !== first?.width || prior?.height !== first?.height) {
         t.photoOrder = w.seq + changes.length + 1;
@@ -470,7 +480,7 @@ async function run(db, actor, name, args, origin, now) {
     default:
       check(false, 'Unknown operation');
   }
-  if (['painting','gallery'].includes(t.kind) && (old.look ?? 'wood') !== (t.look ?? 'wood'))
+  if (['painting','gallery','video'].includes(t.kind) && (old.look ?? 'wood') !== (t.look ?? 'wood'))
     t.photoOrder = w.seq + changes.length + 1;
   const fields = Object.keys({ ...old, ...t }).filter((k) => !equal(t[k], old[k]));
   if (fields.length) change(type, { thing: id }, fields, 'UPDATE things SET data=? WHERE world=? AND id=?', json(t), w.id, id);

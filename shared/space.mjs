@@ -15,9 +15,9 @@ export function trim(look) {
   }
 }
 export function photoBox(kind, content, look) {
-  if (kind !== 'painting' && kind !== 'gallery') return;
-  const first = content?.pictures?.[0];
-  const aspect = first?.width && first.height ? first.width / first.height : 4/3;
+  if (kind !== 'painting' && kind !== 'gallery' && kind !== 'video') return;
+  const first = kind === 'video' ? content : content?.pictures?.[0];
+  const aspect = first?.width && first.height ? first.width / first.height : kind === 'video' ? 16/9 : 4/3;
   const width = Math.min(1.3, 1.15 * aspect) * photoScale;
   const border = trim(look) + 0.06;
   return [width + border, width / aspect + border];

@@ -592,7 +592,7 @@ it('checks dates through both doors, including patches and look changes', async 
 
 it('keeps sign finishes apart from writing and accepts legacy kinds', async () => {
   const guide = await call('get_guide');
-  expect(guide.catalogue).toHaveLength(45);
+  expect(guide.catalogue).toHaveLength(46);
   const content = { text: 'Read me' };
   const { id } = await call('create_thing', { kind: 'sign', look: 'banner', content });
   await play('set_content', { id, content: { text: 'New words' } });
@@ -782,4 +782,29 @@ it('hangs one wall atomically and leaves the fixed sign and other worlds alone',
   expect((await call('get_thing',{id:sign.id})).place).toEqual(sign.place);
   for(const t of (await call('get_world')).things.filter(t=>t.ref))
     expect(t.place).toMatchObject({room:'study',surface:'back',y:1.5});
+});
+
+it.each(['mp4','webm'])('keeps %s private, streams ranges and validates wall content', async format => {
+  const {video,url,max_bytes} = await call('start_upload',{type:'video'});
+  expect(max_bytes).toBe(25000000);
+  const bytes = new Uint8Array(24);
+  bytes.set(format === 'mp4' ? [0,0,0,24,102,116,121,112] : [26,69,223,163]);
+  const headers = {'content-type':'video/'+format,'content-length':'24'};
+  expect((await upload(url,png,headers)).status).toBe(415);
+  expect((await upload(url,bytes,{...headers,'content-length':'25000001'})).status).toBe(413);
+  expect((await upload(url,bytes,headers)).status).toBe(201);
+  expect((await request(url,undefined,{range:'bytes=0-1'},'GET')).ok).toBe(false);
+  for (const [range,start,end] of [['0-1',0,1],['4-',4,23],['-5',19,23],['0-99',0,23]]) {
+    const r = await request(url,undefined,{cookie,range:'bytes='+range},'GET');
+    expect(r.status).toBe(206);
+    expect(r.headers.get('content-range')).toBe('bytes '+start+'-'+end+'/24');
+    expect(new Uint8Array(await r.arrayBuffer())).toEqual(bytes.slice(start,end+1));
+  }
+  expect((await request(url,undefined,{cookie,range:'bytes=24-'},'GET')).status).toBe(416);
+  const {id} = await call('create_thing',{kind:'video',look:'oak',content:{video,width:9,height:16}});
+  expect((await play('get_thing',{id})).content.mode).toBe('loop');
+  expect((await call('get_world')).things.find(t=>t.id===id).photo).toEqual({width:9,height:16});
+  await call('set_content',{id,content:{video,poster:video}},token,/poster/);
+  await call('set_content',{id,content:{video,url}},token,/exactly/);
+  await play('set_content',{id,content:{video,mode:'play'}});
 });

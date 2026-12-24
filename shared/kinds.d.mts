@@ -2,7 +2,7 @@ export const frameLooks: readonly string[];
 export function framed(kind:string): boolean;
 export const signLooks: readonly ['plaque','banner','chalk','neon'];
 export const catalogue: string[];
-export type Shape = 'door' | 'duration' | 'list' | 'words' | 'number' | 'series' | 'pictures' | 'pages' | 'feed' | 'question';
+export type Shape = 'video' | 'door' | 'duration' | 'list' | 'words' | 'number' | 'series' | 'pictures' | 'pages' | 'feed' | 'question';
 export const kinds: Record<
   string,
   { requires?: string[]; legacyShape?: Shape; shape: Shape | null; surfaces: string[]; footprint: [number, number] }

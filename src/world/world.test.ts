@@ -66,10 +66,10 @@ it('projects date fields before legacy prefixes and keeps notices distinct from 
   });
 });
 
-// Digests of ascii(buildLayout(...)) at 1895630, before floors, except Library with the new Door room.
+// Digests of ascii(buildLayout(...)) at 1895630, before floors, except Library with the Door and Video rooms.
 it.each([
   ['demo', 'd068b747fcee9c9ddceaaa6c31c43be8b77b3d4cb98b782835b1ea64776021b2'],
-  ['library', '0d6f52c45d42c25214051bdca3e00d6393bbf7730f3c0aebc8baa00ab1c6546f'],
+  ['library', '40a582ac7a464c26e497566c9596c2c2bce497598e099bc67206e6d6d7edf8c9'],
   ['stress', '7905e9c4fee19298f46d9822e68c812c31bc535cece68b95478357e5914e7fd2'],
 ])('preserves the single-floor %s grid', (id, digest) => {
   const grid = ascii(buildLayout(project(sampleWorld(id))));

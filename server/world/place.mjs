@@ -13,7 +13,7 @@ export function locate(room, things, kind, input, skip, content, look) {
   if (old) {
     content = old.content;
     look ??= old.look;
-    if (['painting','gallery'].includes(old.kind) && ['painting','gallery'].includes(kind)
+    if (['painting','gallery','video'].includes(old.kind) && ['painting','gallery','video'].includes(kind)
       && Object.keys(p).every(k => old.place[k] === p[k])) return old.place;
   }
   const reason = obstruction(room, kind, p);

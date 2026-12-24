@@ -11,7 +11,8 @@ export function disk(folder) {
   };
   return {
     put: (key, body) => writeFile(path(key), body, { flag: 'wx', mode: 0o600 }),
-    get: async key => new Response(Readable.toWeb(createReadStream(path(key)))),
+    get: async (key, range) => new Response(Readable.toWeb(createReadStream(path(key),
+      range && { start: range.offset, end: range.offset + range.length - 1 }))),
     delete: key => rm(path(key), { force: true }),
   };
 }

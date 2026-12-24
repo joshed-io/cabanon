@@ -8,7 +8,7 @@ import { maintain } from '../server/files.mjs';
 
 function bucket(r2) {
   return {
-    get: key => r2.get(key),
+    get: (key, range) => r2.get(key, range ? { range } : undefined),
     delete: key => r2.delete(key),
     async put(key, body, size) {
       if (!(body instanceof ReadableStream)) return r2.put(key, body);
