@@ -193,6 +193,15 @@ pnpm play library q exhibit:documents:full shot e shot Escape exhibit:documents:
 
 ## Hanging photos
 
+In the Library choose **painting** on the map and turn left for six finishes on the same print. Use **E → Arrange → Change look** for the swatches. With a painting, gallery or desk frame in hand, press **C** to cycle, **G** to place or **Esc** to cancel. The catalogue starts with wood and remembers the last chosen frame for this visit. See [measurements and MCP](docs/mcp.md#hanging-photos).
+
+`frames:row:6` views the comparison from six metres. `frames:oak` faces one sample. In saved play, `finish:ref:look` verifies the saved finish over MCP.
+
+```sh
+pnpm play library q frames:row:6 shot frames:row:3.8 shot frames:wood shot frames:gilt shot frames:black shot frames:white shot frames:oak shot frames:none shot
+pnpm play saved q photos door:study walk:w:2 see:square g c c c c c hang:3.8:1.5 shot g finish:square:none shot e arrange "click:Change look" shot click:gilt finish:square:gilt shot see:desk shot e arrange "click:Change look" click:black finish:desk:black see:desk shot see:label e arrange "click:Change look" "click:Sign · neon" finish:label:neon see:label shot b type:painting ArrowDown Enter shot Escape
+```
+
 [Painting and gallery](docs/world-format.md#hanging-photos) take their shape from the first picture. The preview shows the width and height in metres. Pictures and sounds share 300 slots. A 60-photo room uses 60 of the 400 thing slots.
 
 `photos` uploads three PNGs and stages a sign and desk frame in a disposable Study. `see:ref` faces one. `hang:x:y` and `ground:x:y` aim at the back wall or floor in study metres. With a piece in hand, `resize:n` sends n repeated plus presses (negative for minus); with empty hands it is the room-height step above. `swap` replaces the portrait and waits for the narrower fit. In stressGallery, `loaded` waits for all 60 faces. Replay with

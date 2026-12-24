@@ -39,7 +39,7 @@ The map buttons use the same destinations as the floor plan. The catalogue opens
 
 ## Walking and arranging
 
-The centre square turns gold when a piece is in reach. E opens it. Arrange offers Change look and Delete. G lifts a piece and G sets it down, including pieces taken from the catalogue. Escape cancels the carry. The carry hint shows the placement result or the reason a spot is blocked.
+The centre square turns gold when a piece is in reach. E opens it. Arrange offers Change look and Delete. For paintings, galleries and desk frames, Change look includes six swatches. C cycles frames while carrying. G saves the frame with the place. Esc discards both changes. G lifts a piece and G sets it down, including pieces taken from the catalogue. Escape cancels the carry. The carry hint shows the placement result or the reason a spot is blocked.
 
 While walking, Escape with empty hands and a free pointer uses the same exit as Leave. Let the browser release pointer lock or full screen first. Player ignores key repeats and guards against an Escape delivered just after a native release. Q explicitly releases or recaptures the pointer. To check a saved move, cancellation and resume, run the following after building.
 

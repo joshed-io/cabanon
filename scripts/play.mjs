@@ -42,7 +42,7 @@ await localGame(async (browser, origin) => {
       if (!window.__wc) return { menu: !!document.querySelector('a[href^="?world="]') };
       const { player: { x, z, yaw, pitch }, zone, target, open, mapOpen, catalogue, hand } = window.__wc.state();
       return { height: window.__wc.state().height, floor: window.__wc.state().floor, showroom: window.__wc.state().showroom, audio: window.__wc.audio(), pose: [x, z, yaw, pitch].map(n => +n.toFixed(3)), zone, target, open, mapOpen, catalogue,
-        aimed: document.querySelector('.crosshair')?.dataset.on, carrying: !!hand, dimensions: hand && window.__wc.state().dimensions, issue: window.__wc.state().issue, reason: hand && window.__wc.state().reason, locked: !!document.pointerLockElement, dialog: document.querySelector('dialog[open]')?.innerText.slice(0, 120) };
+        aimed: document.querySelector('.crosshair')?.dataset.on, frame: hand?.look, carrying: !!hand, dimensions: hand && window.__wc.state().dimensions, issue: window.__wc.state().issue, reason: hand && window.__wc.state().reason, locked: !!document.pointerLockElement, dialog: document.querySelector('dialog[open]')?.innerText.slice(0, 120) };
     });
     console.log(action, JSON.stringify(state));
     assert.deepEqual(errors, []);
@@ -73,6 +73,33 @@ await localGame(async (browser, origin) => {
         }, null, {timeout: 240000});
         break;
       }
+      case 'frames': {
+        assert.equal(mode, 'library');
+        const distance = Number(amount ?? 1.65);
+        await page.waitForFunction(([look,d]) => {
+          const wc = window.__wc;
+          if (!wc.face('trim-' + (look === 'row' ? 'black' : look), d)) return false;
+          let loaded = 0;
+          wc.scene().traverse(o => {
+            if (o.userData.widgetId?.startsWith('trim-') && o.getObjectByName('wall-photo')) loaded++;
+          });
+          return loaded >= 6;
+        }, [value,distance]);
+        if (value === 'row') await page.evaluate(() => {
+          const wc = window.__wc;
+          const {x,z,yaw,pitch} = wc.state().player;
+          wc.stand(x + .6*Math.cos(yaw), z - .6*Math.sin(yaw), yaw, pitch);
+        });
+        break;
+      }
+      case 'finish': {
+        const id = fixtures.get(value);
+        await page.waitForFunction(() => !window.__wc.state().hand && !window.__wc.state().open);
+        const {look,place} = await account.mcp('get_thing',{id});
+        assert.equal(look,amount);
+        console.log(value,look,place);
+        break;
+      }
       case 'photos': {
         assert(account);
         const things = [];
@@ -97,10 +124,10 @@ await localGame(async (browser, origin) => {
           things.push({ref,kind:'painting',title:ref,place:{room:'study',surface:'back',x,y:1.5},content:{pictures:[{picture}]}});
         }
         things.push({ref:'label',kind:'sign',title:'Salon',place:{room:'study',surface:'back',x:1,y:1.5},content:{text:'Studies'}},
-          {ref:'desk',kind:'frame',title:'Desk',content:{pictures:[]},place:{room:'study',surface:'floor',x:2,y:4}});
+          {ref:'desk',kind:'frame',title:'Desk',content:things[1].content,place:{room:'study',surface:'floor',x:2,y:4}});
         await account.mcp('upsert_things',{things});
         for (const t of (await account.mcp('get_world')).things) if (t.ref) fixtures.set(t.ref,t.id);
-        await page.waitForFunction(id => window.__wc.widgets().includes(id),fixtures.get('portrait'));
+        await page.waitForFunction(id => window.__wc.widgets().includes(id),fixtures.get('portrait'), {timeout: 60000});
         break;
       }
       case 'hang':
@@ -155,7 +182,7 @@ await localGame(async (browser, origin) => {
       case 'see': {
         const id = fixtures.get(value);
         assert(id);
-        await page.waitForFunction(id => window.__wc.face(id, 1.8) && window.__wc.state().target === id, id);
+        await page.waitForFunction(([id,desk]) => window.__wc.face(id, id === desk ? .8 : 1.8) && window.__wc.state().target === id, [id, fixtures.get('desk')]);
         if (value === 'url' || value === 'upload') await waitPhoto(id);
         break;
       }

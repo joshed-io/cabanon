@@ -60,4 +60,8 @@ Indoor `height` is usable wall in metres, 2.6–8 in 0.1 m steps. Omitted height
 
 ## Hanging photos
 
+Choose a top-level `look` for `painting`, `gallery` or desk `frame` with `create_thing` or `update_thing`. For example, send `{"id":"picture-id","look":"gilt"}` to `update_thing` using the real id. A `move_thing` may include the new frame alongside `place` in one event. The picture keeps its size and the trim grows outward. A wider finish in a tight spot scales down in place. Desk footprints stay fixed. Read `frameLooks` separately from `signLooks` in `get_guide`.
+
+For each wall axis add the following metres before multiplying by size, including 3 cm of clearance per side. Wood (default) adds 0.1888, stepped gilt 0.38, black or white with a mount 0.46, oak 0.24 and none (dark-edged board) 0.072. The worked row uses wood.
+
 Painting and gallery use the first picture. Fit it inside 1.3 × 1.15 m at its aspect ratio (default 4:3), multiply by 0.92 as in the original drawing, add 0.1888 m on each axis for wood and 3 cm clearance per side, then multiply by size (0.25–6). A new picture keeps its centre and shrinks if hemmed in. PUT returns measured width and height in pixels. Read photo on get_world things or pictures entries in get_thing content. Give public URLs both width and height or neither. See [the worked row](../../docs/mcp.md#hanging-photos).

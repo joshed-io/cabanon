@@ -1,4 +1,4 @@
-import { kinds } from '../shared/kinds.mjs';
+import { frameLooks, kinds } from '../shared/kinds.mjs';
 import { localGame } from './local-game.mjs';
 import assert from 'node:assert/strict';
 
@@ -21,6 +21,7 @@ await localGame(async (browser, origin) => {
   const ids = Object.keys(kinds).flatMap((kind, i) =>
     kinds[kind].shape || ['clock', 'timer'].includes(kind) ? [kind + '-empty', 'thing-' + (i + 3), kind + '-full'] : [],
   );
+  ids.push(...frameLooks.map(look => "trim-" + look));
   const result = await page.evaluate((ids) => {
     const failed = [];
     let pixels = 0;
