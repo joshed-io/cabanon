@@ -80,7 +80,7 @@ await localGame(async (browser, origin) => {
     return event.thing;
   }
   await key('b');
-  await page.waitForFunction(() => window.__wc.audio().effects.ready === 2);
+  await page.waitForFunction(() => window.__wc.audio().effects.ready === 3);
   const effects = () => page.evaluate(() => window.__wc.audio().effects);
   await page
     .locator('.pieces button')

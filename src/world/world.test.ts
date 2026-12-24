@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { it, expect, vi } from 'vitest';
 import { sampleWorld } from './samples';
 import { project } from './schema';
-import { ascii, buildLayout, carryOver, zoneAt } from './layout';
+import { ascii, blocked, doorArrival, buildLayout, carryOver, zoneAt } from './layout';
 import { follow } from './live';
 import { kinds } from '../../shared/kinds.mjs';
 it('builds every kind and a stress world with 300 independently placed objects', () => {
@@ -66,10 +66,10 @@ it('projects date fields before legacy prefixes and keeps notices distinct from 
   });
 });
 
-// Digests of ascii(buildLayout(...)) at 1895630, before floors.
+// Digests of ascii(buildLayout(...)) at 1895630, before floors, except Library with the new Door room.
 it.each([
   ['demo', 'd068b747fcee9c9ddceaaa6c31c43be8b77b3d4cb98b782835b1ea64776021b2'],
-  ['library', '7061f07bdba28fc94935665cfe001c5ed5a3710784e1565c2b4c7f229c9f78cd'],
+  ['library', '0d6f52c45d42c25214051bdca3e00d6393bbf7730f3c0aebc8baa00ab1c6546f'],
   ['stress', '7905e9c4fee19298f46d9822e68c812c31bc535cece68b95478357e5914e7fd2'],
 ])('preserves the single-floor %s grid', (id, digest) => {
   const grid = ascii(buildLayout(project(sampleWorld(id))));
@@ -81,13 +81,33 @@ it('isolates the landing, objects, collisions and map destinations', () => {
   const ground = project(s);
   const old = project(sampleWorld('stress'));
   expect(ground.architecture).toEqual(old.architecture);
-  expect(ground.structure).toEqual(old.structure);
+  expect(ground.hall.widgets[0]?.route?.label).toBe('Floor 2');
   const upper = project(s, new WeakMap(), 2);
   expect(upper.destinations.map(group => group.length)).toEqual([32, 11]);
   const l = buildLayout(upper);
+  const down = l.placements.find(p => p.widget.kind === 'door')!;
+  const pose = doorArrival(l, down);
+  expect(Math.hypot(pose.x-down.x, pose.z-down.z)).toBeCloseTo(1);
+  l.obstacles.push({...pose,r:.4});
+  const free = doorArrival(l,down);
+  expect(blocked(l,free.x,free.z)).toBe(false);
+  expect(zoneAt(l,free.x,free.z)).toBe(0);
+  expect(Math.hypot(free.x-pose.x,free.z-pose.z)).toBeCloseTo(.75);
   expect(l.hallId).toBe('landing');
   expect(l.yard).toBeUndefined();
   expect(l.plans).toHaveLength(10);
   expect(l.placements).toHaveLength(100);
   expect(l.frames.every(f => f.room.floor === 2)).toBe(true);
+});
+
+it('refreshes an aimed door when only the other side changes', () => {
+  const snapshot = sampleWorld('stressFloors');
+  const cache = new WeakMap();
+  const route = () => project(snapshot,cache).hall.widgets[0]!.route;
+  expect(route()?.direction).toBe(1);
+  const target = snapshot.things.find(t=>t.id==='stress-down')!;
+  target.place = {...target.place,room:'room-0'};
+  expect(route()).toMatchObject({label:'Room 1',direction:0,landing:'hall'});
+  snapshot.things = snapshot.things.filter(t=>t!==target);
+  expect(route()).toBeUndefined();
 });

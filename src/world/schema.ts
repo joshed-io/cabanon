@@ -17,6 +17,7 @@ export type Entry = {
   at?: string;
 };
 export type Content = {
+  to?: string;
   minutes?: number;
   text?: string;
   link?: string;
@@ -49,7 +50,7 @@ export type Snapshot = {
 };
 export type DecorType = 'window' | 'bookshelf' | 'bench' | 'tree' | 'rock' | 'flowers' | 'hedge' | 'lamppost' | 'lamp' | 'plant' | 'rug';
 export type Decor = { type: DecorType; colour?: string };
-export type Widget<B extends object = object> = Thing & { label: string; type: string; shape: Shape | null; decor?: DecorType } & B;
+export type Widget<B extends object = object> = Thing & { route?: { id: string; landing: string; room: string; label: string; direction: number }; label: string; type: string; shape: Shape | null; decor?: DecorType } & B;
 export type Room = Omit<RoomRow, 'style'> & { style: Style; widgets: Widget[] };
 export type World = { destinations: RoomRow[][]; things: Thing[]; name: string; hall: Room; rooms: Room[]; outside?: Outside; structure: string; architecture: string };
 export const attentionOf = (w: Widget) => (w.flag ? true : null);
@@ -114,6 +115,18 @@ export function project(s: Snapshot, cache: WeakMap<Thing, Widget> = new WeakMap
     widgets: things
       .filter((t) => t.place.room === row.id)
       .map((t) => {
+        if (t.kind === 'door') {
+          const widget = asWidget(t, s.id);
+          const other = s.things.find(d => d.kind === 'door' && d.id === t.content?.to);
+          const group = destinations.find(group => group.some(r => r.id === other?.place.room));
+          const room = group?.find(r => r.id === other?.place.room);
+          if (other && group && room) {
+            const number = room.floor ?? 1;
+            widget.route = { id: other.id, landing: group[0]!.id, room: room.id,
+              label: number === floor ? room.name : 'Floor ' + number, direction: number - floor };
+          }
+          return widget;
+        }
         if (!cache.has(t)) cache.set(t, asWidget(t, s.id));
         return cache.get(t)!;
       }),

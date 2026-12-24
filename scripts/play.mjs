@@ -15,7 +15,7 @@ await localGame(async (browser, origin) => {
   const loops = new Map();
   page.on('request', r => {
     const path = new URL(r.url()).pathname;
-    if (path.startsWith('/sounds/') && !['/sounds/lift.mp3','/sounds/set-down.mp3'].includes(path)) loops.set(path, (loops.get(path) ?? 0) + 1);
+    if (path.startsWith('/sounds/') && !['/sounds/step.mp3','/sounds/lift.mp3','/sounds/set-down.mp3'].includes(path)) loops.set(path, (loops.get(path) ?? 0) + 1);
   });
   let refusing = false;
   page.on('pageerror', e => errors.push(e.message));
@@ -325,6 +325,31 @@ await localGame(async (browser, origin) => {
         });
         if (setup || value === 'edge') await page.evaluate(id => window.__wc.face(id, 3), notice);
         console.log('Notice', value, width);
+        break;
+      }
+      case 'foyer': {
+        assert(account);
+        for (const [kind,x] of [['door',1],['card',4]]) {
+          const t = await account.mcp('create_thing', {kind, title: kind === 'door' ? 'Shortcut' : 'At home',
+            place:{room:'hall',surface:'right',x,y:kind === 'door'?1.15:1.5},
+            ...(kind === 'card' ? {content:{text:'A quiet day.'}} : {})});
+          fixtures.set(kind,t.id);
+        }
+        break;
+      }
+      case 'finddoor': {
+        const {things} = await account.mcp('get_world');
+        const door = things.find(t => t.kind === 'door' && t.place.room === value);
+        assert(door);
+        fixtures.set('placed',door.id);
+        await page.waitForFunction(id => window.__wc.face(id,2) && window.__wc.state().target === id,door.id);
+        break;
+      }
+      case 'through': {
+        const before = await page.evaluate(() => window.__wc.audio().effects.step);
+        if (value === 'click') await page.mouse.click(450,300);
+        else await page.keyboard.press('e');
+        await page.waitForFunction(before => window.__wc.audio().effects.step > before && !window.__wc.state().crossing, before);
         break;
       }
       case 'upstairs': {

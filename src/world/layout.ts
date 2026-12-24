@@ -596,3 +596,20 @@ export function ascii(layout: Layout): string {
   }
   return lines.join('\n');
 }
+
+// Search outward in 5 cm rings, staying inside the destination zone.
+export function doorArrival(layout: Layout, door: Placement) {
+  const yaw = door.rotY + Math.PI;
+  const x = door.x + Math.sin(door.rotY), z = door.z + Math.cos(door.rotY);
+  const reach = Math.hypot(layout.cols, layout.rows) * CELL;
+  for (let i = 0; i <= reach * 20; i++) {
+    const n = Math.max(1, Math.ceil(2 * Math.PI * i));
+    for (let j = 0; j < n; j++) {
+      const a = yaw + j * 2 * Math.PI / n;
+      const u = x - i * .05 * Math.sin(a), v = z - i * .05 * Math.cos(a);
+      if (zoneAt(layout, u, v) === door.zone && !blocked(layout, u, v))
+        return {x:u, z:v, yaw, pitch:0};
+    }
+  }
+  return { ...layout.spawn, pitch:0 };
+}

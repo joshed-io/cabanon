@@ -5,13 +5,21 @@ import { game, paused, toggleShowroom } from './store';
 export function interact() {
   if (paused()) return;
   const { target, hand } = game.get();
+  if (game.get().crossing || game.get().saving) return;
+  if (target?.route && target.id !== hand?.id) {
+    game.set({ crossing: { route: target.route, phase: 'out' }, target: null });
+    return;
+  }
   if (!hand && target) game.set({ open: target });
 }
 
 // Walking shortcuts only. Once a dialog opens it owns the keyboard.
 export function actionKey(e: KeyboardEvent, source: Source) {
   if (buildKey(e.code, e.repeat, source)) return true;
-  if (source.id === 'library' && e.code === 'KeyL') {
+  const { target, hand } = game.get();
+  if (e.code === 'KeyP' && target?.kind === 'door' && !hand) {
+    if (!e.repeat) game.set({ open: target });
+  } else if (source.id === 'library' && e.code === 'KeyL') {
     if (!e.repeat) toggleShowroom();
   } else if (e.code === 'KeyV') {
     if (!e.repeat) game.set({ soundOpen: true });

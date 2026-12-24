@@ -28,7 +28,7 @@ await localGame(async (browser, origin) => {
       // A sign, poster or chalkboard with words shows the words, not its title.
       const w = window.__wc.writing(id);
       const worded = ['sign', 'poster', 'chalkboard'].includes(w?.kind) && w.text?.trim();
-      const label = worded ? w.text.trim().split(/\r?\n/)[0].replace(/^[#*+-]+\s*/, '').split(/\s+/).slice(0, 3).join(' ') : w?.title;
+      const label = w?.kind === 'door' ? (id === 'door-empty' ? 'Closed' : 'Floor 2') : worded ? w.text.trim().split(/\r?\n/)[0].replace(/^[#*+-]+\s*/, '').split(/\s+/).slice(0, 3).join(' ') : w?.title;
       const full = id.endsWith('-full'), empty = id.endsWith('-empty');
       const count = empty ? 0 : full ? 12 : 2;
       const fact = {
@@ -62,7 +62,18 @@ await localGame(async (browser, origin) => {
       if (!matches || (w.kind === 'documents' && matches !== 1)) failed.push([id, label, fact, matches]);
     }
     return { failed, pixels };
-  }, ids);
+  }, ids.filter(id => id !== 'door-full'));
+  await page.keyboard.press('m');
+  await page.getByRole('button',{name:'Floor 2',exact:true}).click();
+  await page.waitForFunction(() => window.__wc.state().floor === 2);
+  await page.waitForFunction(() => {
+    let found = false;
+    window.__wc.scene().traverse(n => {
+      if (n.userData.widgetId === 'door-full')
+        n.traverse(m => { if (m.material?.map?.image?.words?.includes('Floor 1')) found = true; });
+    });
+    return found;
+  });
   console.log(ids.length, 'faces checked,', result.pixels, 'lettered texture pixels in Retro');
   assert.deepEqual(errors, []);
   assert.deepEqual(result.failed, []);

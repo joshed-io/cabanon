@@ -70,7 +70,7 @@ function Picker() {
                   .filter((n) => kinds[n]!.shape === shape)
                   .map((n) => (
                     <button key={n} onClick={() => take(n)}>
-                      {n === 'sign' ? 'Sign' : n}
+                      {n === 'sign' ? 'Sign' : n === 'door' ? 'Door' : n}
                       <small>{kinds[n]!.surfaces.includes('floor') ? 'floor' : 'wall'}</small>
                     </button>
                   ))}
@@ -161,13 +161,14 @@ export function Arrange({ widget: w, zone }: { widget: Widget; zone: number }) {
 }
 
 export function CarryHint() {
-  const { hand, reason, saving, issue } = useGame((s) => s);
+  const { hand, reason, saving, issue, target } = useGame((s) => s);
   if (!hand) return null;
   const floor = kinds[hand.kind]!.surfaces.includes('floor');
   return (
     <>
       <div className="carry" data-invalid={!!reason || !!issue}>
         <b>{hand.kind}</b> · {Math.round(hand.size * 100)}% {floor && ' · ' + hand.turn * 90 + '°'} ·{' '}
+        {target?.route && <><kbd>E</kbd> {target.route.label} · </>}
         {saving ? 'Saving…' : reason || (issue ? 'G Retry' : 'G Place')} · Esc cancel
         {issue && <div role="alert">{issue}</div>}
       </div>

@@ -3,7 +3,7 @@ import { useGameContext } from './context';
 import { useLayoutEffect, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { EYE_H, carryOver, slide, zoneAt, type Layout, type Placement } from '../world/layout';
+import { EYE_H, doorArrival, carryOver, slide, zoneAt, type Layout, type Placement } from '../world/layout';
 import { REACH, pick } from './aim';
 import { game, interactables, paused, player } from './store';
 import { isFullscreen, toggleFullscreen } from './fullscreen';
@@ -58,7 +58,7 @@ export type StartAt = (layout: Layout) => { x: number; z: number; yaw: number; p
 export function Player({ layout, start, destination, onExit }: { layout: Layout; destination?: string; start?: StartAt; onExit: () => void }) {
   const exit = useRef(onExit);
   exit.current = onExit;
-  const { source } = useGameContext();
+  const { source, world } = useGameContext();
   const { camera, gl, scene } = useThree();
   const keys = useRef(new Set<string>());
   const raycaster = useMemo(() => {
@@ -133,7 +133,7 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
     };
     const down = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (paused() || e.defaultPrevented) return;
+      if (game.get().crossing || paused() || e.defaultPrevented) return;
       if (e.code === 'Escape') {
         if (e.repeat || e.isComposing || typing(e)) return;
         if (game.get().hand) {
@@ -220,7 +220,16 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
     const dt = Math.min(rawDt, 0.1);
     const k = keys.current;
     let moving = false;
-    if (!paused()) {
+    const crossing = game.get().crossing;
+    if (crossing) {
+      k.clear();
+      if (crossing.phase === 'move' && (crossing.route.landing === layout.hallId ||
+          !world.destinations.some(group => group[0]?.id === crossing.route.landing))) {
+        const door = byId.get(crossing.route.id);
+        if (door) Object.assign(player, doorArrival(layout, door));
+        game.set({ crossing: { ...crossing, phase: 'in' } });
+      }
+    } else if (!paused()) {
       if (k.has('ArrowLeft')) player.yaw += TURN * dt;
       if (k.has('ArrowRight')) player.yaw -= TURN * dt;
       const forward = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
@@ -246,7 +255,7 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
 
     const zone = zoneAt(layout, player.x, player.z);
     let target = null;
-    if (!paused() && !game.get().hand) {
+    if (!paused() && !crossing) {
       // What the centre square is on, if it's a widget in the room the player is in (aim.ts).
       // Picked again when the view moves, and twice a second anyway in case something in the room did.
       const view = camera.position.x + camera.position.y * 7 + camera.position.z * 13 + player.yaw * 17 + player.pitch * 19;
@@ -261,6 +270,8 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
       }
       const id = aimed.current.id;
       target = id ? (byId.get(id)?.widget ?? null) : null;
+      const hand = game.get().hand;
+      if (hand && (!target?.route || target.id === hand.id)) target = null;
     } else target = game.get().target;
     game.set({ zone, target });
   });

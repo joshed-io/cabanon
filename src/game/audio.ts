@@ -34,11 +34,11 @@ export function roomSound(room: Room) {
   return resolveSound(room.sound ?? (room.kind === 'hall' || room.kind === 'yard' ? room.kind : 'room'));
 }
 
-type Effect = 'lift' | 'set-down';
+type Effect = 'step' | 'lift' | 'set-down';
 
 class Mixer {
   effects = new Map<Effect, AudioBuffer>();
-  played = { lift: 0, 'set-down': 0 };
+  played = { step: 0, lift: 0, 'set-down': 0 };
   last?: Effect;
   activated = false;
   context = new AudioContext();
@@ -54,7 +54,7 @@ class Mixer {
     this.master.connect(this.context.destination);
     this.effectGain.gain.value = 0;
     this.effectGain.connect(this.context.destination);
-    for (const name of ['lift', 'set-down'] as const) {
+    for (const name of ['lift', 'set-down', 'step'] as const) {
       void fetch('/sounds/' + name + '.mp3')
         .then(r => r.arrayBuffer())
         .then(bytes => this.context.decodeAudioData(bytes))
@@ -195,7 +195,7 @@ export function useSound(id: string | undefined, world: World, layout: Layout) {
   latest.current = { world, layout, prefs };
   useEffect(() => {
     let alive = true;
-    // Decode the two short effects on entry. Start ambience on the first gesture.
+    // Decode the short effects on entry. Start ambience on the first gesture.
     if (window.AudioContext) mixer = new Mixer(id ?? '');
     if (id) void call<Preferences>('GET', path).then(p => { if (alive) set(p); }).catch(() => {
       if (alive) { fail(true); set({ ...defaults, muted: true }); }

@@ -77,7 +77,9 @@ export function Hud({ onExit }: { onExit: () => void }) {
       {!busy && carrying && <CarryHint />}
       {!busy && !carrying && (
         <div className="hint">
-          {locked ? (
+          {target?.kind === 'door' ? (
+            <>{target.route ? <><kbd>E</kbd> {target.route.label} · <kbd>P</kbd> Pair or arrange</> : <><kbd>E</kbd> Choose destination</>} · <kbd>G</kbd> Lift</>
+          ) : locked ? (
             <>
               <kbd>W</kbd>
               <kbd>A</kbd>

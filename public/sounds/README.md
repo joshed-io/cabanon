@@ -17,3 +17,7 @@ Both clips come from the HQ MP3 preview of [Picking up and Putting Down Object.w
 | --- | --- | --- | --- | --- |
 | lift.mp3 | 1.565 s | +16 dB | −25.5 LUFS | −4.8 dBTP |
 | set-down.mp3 | 6.145 s | −3 dB | −25.4 LUFS | −3.2 dBTP |
+
+## Through a door
+
+step.mp3 uses [GiocoSound’s wood heel step](https://freesound.org/people/GiocoSound/sounds/421150/) under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). HQ MP3 preview, −4 dB, mono at 128 kb/s.

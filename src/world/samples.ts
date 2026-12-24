@@ -3,6 +3,7 @@ import { isoDay } from '../widgets/dates';
 import { kinds, styles, type Shape } from '../../shared/kinds.mjs';
 import type { Snapshot, Content, RoomRow, Thing, Entry } from './schema';
 const examples: Record<Shape, Content> = {
+  door: {},
   duration: {minutes: 12},
   words: { text: 'Take a moment. What can wait until tomorrow?' },
   list: {
@@ -94,7 +95,7 @@ export function sampleWorld(id: string): Snapshot {
   const library = id === 'library',
     stress = id === 'stress' || id === 'stressFloors';
   const names = Object.keys(kinds);
-  const interactive = names.filter((k) => kinds[k]!.shape || ['clock', 'timer'].includes(k));
+  const interactive = names.filter(k => !stress || k !== 'door').filter((k) => kinds[k]!.shape || ['clock', 'timer'].includes(k));
   const rooms: RoomRow[] = [],
     things: Thing[] = [];
   function room(id: string, name: string, kind = 'room') {
@@ -169,6 +170,29 @@ export function sampleWorld(id: string): Snapshot {
           content: full && shape ? exhibit(shape, t.kind, true) : null,
         });
     }
+  if (library || id === 'stressFloors') {
+    if (library) {
+      room('landing', 'Floor 2', 'hall');
+      rooms.at(-1)!.floor = 2;
+      for (const t of things.filter(t => t.kind === 'door')) t.place.y = 1.15;
+    } else {
+      // Keep 400 pieces and trade one from each floor for its foyer door.
+      things.splice(299, 1);
+      things.pop();
+      add('hall', 'door', 4);
+      add('landing', 'door', 4);
+    }
+    const pair = things.filter(t => t.kind === 'door' && t.id !== 'door-empty');
+    const up = pair[0]!, down = pair[1]!;
+    if (!library) {
+      up.id = 'stress-up';
+      down.id = 'stress-down';
+      up.place.y = 1.15;
+    }
+    down.place = { ...down.place, room:'landing', surface:'left', x:1, y:1.15 };
+    up.content = { to: down.id };
+    down.content = { to: up.id };
+  }
   return {
     id,
     name: library ? 'Kind library' : stress ? 'Stress cabin' : 'Lakeside',
@@ -178,7 +202,7 @@ export function sampleWorld(id: string): Snapshot {
     settings: { time: 'day', yard: true, last_place: null },
   };
 }
-export function sampleEdit(s: Snapshot, name: string, args: Partial<Thing> & { sound?: string; items?: Entry[]; lines?: Entry[] }) {
+export function sampleEdit(s: Snapshot, name: string, args: Partial<Thing> & { pair?: boolean; sound?: string; items?: Entry[]; lines?: Entry[] }) {
   if (name === 'update_room')
     return { ...s, rooms: s.rooms.map(r => r.id === args.id ? { ...r, sound: args.sound } : r) };
   if (name === 'create_thing')
@@ -192,6 +216,7 @@ export function sampleEdit(s: Snapshot, name: string, args: Partial<Thing> & { s
   return {
     ...s,
     things: s.things.map((t) => {
+      if (args.pair && t.id === args.content?.to) return { ...t, content: { to: args.id } };
       if (t.id !== args.id) return t;
       if (name === 'move_thing') return { ...t, place: args.place! };
       if (name === 'update_thing') {

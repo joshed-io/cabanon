@@ -8,8 +8,9 @@ import type { Widget } from '../world/schema';
 // rarely and re-renders whoever reads it.
 
 type Showroom = 'off' | 'loading' | 'ready' | 'failed';
-const idle = { showroom: 'off' as Showroom, soundOpen: false, catalogue: false, hand: null, saving: false, issue: '', reason: '' };
+const idle = { crossing: null,  showroom: 'off' as Showroom, soundOpen: false, catalogue: false, hand: null, saving: false, issue: '', reason: '' };
 export type GameState = {
+  crossing: { route: NonNullable<Widget['route']>; phase: 'out' | 'move' | 'in' } | null;
   showroom: Showroom;
   soundOpen: boolean;
   catalogue: boolean;

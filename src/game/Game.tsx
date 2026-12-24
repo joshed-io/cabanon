@@ -1,5 +1,5 @@
 import { RoomSound } from './RoomSound';
-import { soundState, useSound } from './audio';
+import { playEffect, soundState, useSound } from './audio';
 import { Dialog } from '../ui/Dialog';
 import { useGame } from './store';
 import { Carry } from './Carry';
@@ -300,6 +300,19 @@ export function Game({
     if (hand?.id && !world.things.some(t => t.id === hand.id && t.kind === hand.kind)) game.set({ hand: null });
     if (open) game.set({ open: layout.placements.find((p) => p.widget.id === open.id)?.widget ?? null });
   }, [layout, world.things]);
+  const crossing = useGame(s => s.crossing);
+  useEffect(() => {
+    if (!crossing || crossing.phase === 'move') return;
+    const timeout = setTimeout(() => {
+      if (crossing.phase === 'in') game.set({ crossing: null });
+      else {
+        playEffect('step');
+        game.set({ crossing: { ...crossing, phase: 'move' } });
+        travel(crossing.route);
+      }
+    }, 250);
+    return () => clearTimeout(timeout);
+  }, [crossing, travel]);
   const soundOpen = useGame(s => s.soundOpen);
   const { prefs, change, error } = useSound(savedWorldId, world, layout);
   const [ease, setEase] = useState(0);
@@ -345,6 +358,9 @@ export function Game({
           {!PIXELS[pixels] && !steady && <FrameGuard onSlow={() => setEase((e) => Math.min(e + 1, EASE.length - 1))} />}
         </Canvas>
         <Hud onExit={onExit} />
+        <div aria-hidden style={{position:'absolute', inset:0, background:'black', zIndex:50,
+          opacity: crossing && crossing.phase !== 'in' ? 1 : 0, transition:'opacity 250ms',
+          pointerEvents: crossing ? 'auto' : 'none'}} />
         <MapOverlay travel={travel} />
         <Modal />
         <Catalogue />

@@ -196,7 +196,34 @@ type PanelProps = { widget: Widget };
 type Rows = 'plain' | 'tasks' | 'mixed' | 'dates' | 'tray';
 const Dates = (props: PanelProps) => <ShapePanel {...props} rowsMode="dates" />;
 const Tasks = (props: PanelProps) => <ShapePanel {...props} rowsMode="tasks" />;
+function DoorPanel({ widget }: PanelProps) {
+  const { source, world } = useGameContext();
+  const [busy, wait] = useState(false);
+  const [error, fail] = useState('');
+  async function pair(to: string) {
+    wait(true);
+    fail('');
+    try {
+      await source.write('set_content', { id: widget.id, content: { to }, pair: true });
+    } catch (e) { fail(explain(e)); }
+    finally { wait(false); }
+  }
+  return <>
+    <p>{widget.route ? 'Leads to ' + widget.route.label : 'This door leads nowhere yet.'}</p>
+    <p>Choose a door to link both ways.</p>
+    <div className="destinations">
+      {world.destinations.flat().map(room => world.things.filter(t =>
+        t.kind === 'door' && t.id !== widget.id && t.place.room === room.id
+      ).map(t => <button key={t.id} disabled={busy} aria-pressed={t.id === widget.route?.id}
+        onClick={() => pair(t.id)}>Floor {room.floor ?? 1} · {room.name} · {t.title || t.place.surface + ' ' + t.place.x.toFixed(1) + ' m'}</button>))}
+    </div>
+    {!world.things.some(t => t.kind === 'door' && t.id !== widget.id) && <p>Place a second Door with B first.</p>}
+    {error && <p role="alert">{error}</p>}
+  </>;
+}
+
 const panels: Record<string, React.ComponentType<PanelProps>> = {
+  door: DoorPanel,
   calendar: Dates,
   month: Dates,
   upcoming: Dates,
@@ -267,6 +294,7 @@ function ShapePanel({ widget: w, rowsMode = 'plain', deck = false }: PanelProps 
       feed: ['New line', 'Add line'],
       list: ['New item', 'Add item'],
       duration: null,
+      door: null,
       number: null,
       pictures: null,
       series: null,

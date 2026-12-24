@@ -682,3 +682,16 @@ it('resolves forward door refs atomically and validates the destination for both
   await call('delete_thing',{id:other});
   await call('set_content',{id,content:{to:other}},token,/another door/);
 });
+
+it('adds distinct foyer routes for the next floor, without filling existing floors again', async () => {
+  const two = await call('create_room',{name:'Second',floor:2});
+  const three = await call('create_room',{name:'Third',floor:3});
+  await call('create_room',{name:'Also third',floor:3});
+  const doors = (await call('get_world')).things.filter(t=>t.kind==='door');
+  expect(doors).toHaveLength(4);
+  const middle = doors.filter(t=>t.place.room===two.landing.id);
+  expect(middle).toHaveLength(2);
+  expect(Math.abs(middle[0].place.x-middle[1].place.x)).toBeCloseTo(1.2);
+  const ends = await Promise.all(middle.map(t=>call('get_thing',{id:t.id})));
+  expect(ends.map(t=>doors.find(d=>d.id===t.content.to).place.room).sort()).toEqual(['hall',three.landing.id].sort());
+});
