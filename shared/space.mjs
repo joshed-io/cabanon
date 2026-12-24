@@ -66,11 +66,12 @@ export function obstruction(room, kind, p) {
 // rectangles. At each x sweep the blocked y intervals in sorted order.
 export function nearest(room, things, kind, p, skip, boxes, dims) {
   const floor = p.surface === 'floor';
+  if (kind === 'door' && room.kind === 'yard') return;
   if ((room.kind === 'hall' && p.surface === 'back') || (p.surface === 'end' && room.kind !== 'hall')) return;
   const depth = room.len ?? room.depth;
   const min = p.surface === 'right' ? 2 * (room.depth - depth) : 0;
   const width = 2 * (['left', 'right'].includes(p.surface) ? depth : room.width);
-  const height = floor ? 2 * depth : 3;
+  const height = floor ? 2 * depth : kind === 'door' ? Math.min(3, 2.3 * p.size) : 3;
   const [w, h] = halves(kind, p, dims);
   if (w * 2 > width || h * 2 > height) return;
   const x0 = p.x ?? min + width / 2,

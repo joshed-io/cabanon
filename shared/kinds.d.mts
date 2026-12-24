@@ -1,6 +1,6 @@
 export const signLooks: readonly ['plaque','banner','chalk','neon'];
 export const catalogue: string[];
-export type Shape = 'duration' | 'list' | 'words' | 'number' | 'series' | 'pictures' | 'pages' | 'feed' | 'question';
+export type Shape = 'door' | 'duration' | 'list' | 'words' | 'number' | 'series' | 'pictures' | 'pages' | 'feed' | 'question';
 export const kinds: Record<
   string,
   { requires?: string[]; legacyShape?: Shape; shape: Shape | null; surfaces: string[]; footprint: [number, number] }

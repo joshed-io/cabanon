@@ -36,7 +36,7 @@ export function preview(frame: Frame, origin: Point, direction: Point, hand: Han
   const x = surface === 'front' ? w - a : surface === 'left' ? b : surface === 'right' ? room.depth * CELL - b : a;
   const y = surface === 'floor' ? b : origin.y + t * direction.y;
   const { size, turn, kind, id } = hand;
-  const place = { room: room.id, surface, x: snap(x), y: snap(y), size, turn };
+  const place = { room: room.id, surface, x: snap(x), y: kind === 'door' ? DOOR_H * size / 2 : snap(y), size, turn };
   const pose = poseAt(frame, place);
   const allowed = kinds[kind]!.surfaces.includes(surface);
   const tooNear =

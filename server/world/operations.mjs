@@ -1,5 +1,5 @@
 import { resolveSound, sounds, soundChoices } from '../../shared/sounds.mjs';
-import { spaces, nearest, epsilon } from '../../shared/space.mjs';
+import { spaces, nearest, epsilon, wallBoxes } from '../../shared/space.mjs';
 import { randomId } from '../crypto.mjs';
 import { entryDate } from '../../shared/dates.mjs';
 import { kinds, shapeOf } from '../../shared/kinds.mjs';
@@ -103,11 +103,11 @@ async function run(db, actor, name, args, origin, now) {
   const things = (await db.all('SELECT data FROM things WHERE @scope')).map(decode);
   const roomFor = (id) => rooms.find((r) => r.id === id);
   if (name === 'get_world') return { ...w, settings: JSON.parse(w.settings), rooms, things };
-  const plan = spaces(rooms);
+  let plan = spaces(rooms);
   // Only placement needs the short text samples. Keep get_world and stored
   // metadata free of content, including during a batch of upserts.
   const samples = new Map();
-  if (['create_thing', 'move_thing', 'update_thing', 'upsert_things'].includes(name)) {
+  if (['create_room', 'update_room', 'create_thing', 'move_thing', 'update_thing', 'upsert_things'].includes(name)) {
     const rows = await db.all("SELECT id, substr(json_extract(content, '$.text'), 1, 512) AS sample, json_array_length(content, '$.items') AS itemCount FROM things WHERE @scope AND content IS NOT NULL");
     for (const row of rows) samples.set(row.id, row);
   }
@@ -125,6 +125,42 @@ async function run(db, actor, name, args, origin, now) {
         const spot = nearest(after.get(place.room), things, kind, place, id);
         check(false, 'Move thing ' + id + ' clear of the new wall or doorway first.' + (spot ? ' Try place ' + json(spot) : ''), 409);
       }
+    }
+  }
+  // Reserve ids before validation so reciprocal refs work in a single batch.
+  const pending = new Map();
+  if (name === 'upsert_things') {
+    for (const { ref, kind } of a.things)
+      if (!things.some(t => t.ref === ref)) pending.set(ref, { id: randomId(), kind });
+  }
+  async function contentFor(kind, id, value) {
+    const data = await validated(db, kind, value);
+    if (kind === 'door' && data.to) {
+      const other = things.find(t => t.id === data.to) ?? things.find(t => t.ref === data.to) ?? pending.get(data.to);
+      check(other?.kind === 'door' && other.id !== id, 'Choose another door in this world by id or ref');
+      data.to = other.id;
+    }
+    return data;
+  }
+  async function linkFloor(landing, next) {
+    if (!landing) return;
+    plan = spaces(next.sort(roomOrder));
+    const lower = rooms.find(r => r.kind === 'hall' && r.floor === landing.floor - 1);
+    const ids = [randomId(), randomId()];
+    for (const [i, hall] of [lower, landing].entries()) {
+      const room = plan.get(hall.id);
+      const local = occupied();
+      const boxes = wallBoxes(room, local);
+      let place;
+      for (const surface of ['left', 'right', 'front']) {
+        const x = surface === 'right' ? hall.depth * 2 - 1 : surface === 'front' ? hall.width * 2 - 1 : 1;
+        const spot = nearest(room, local, 'door', { room: hall.id, surface, x, y: 1.15, size: 1, turn: 0 }, undefined, boxes);
+        if (!spot || (surface === 'left' && spot.x > hall.depth * 2 - .6) || (surface === 'right' && spot.x < .6)) continue;
+        place = spot;
+        break;
+      }
+      check(place, 'Clear a foyer wall on Floor ' + hall.floor + ' for a door', 409);
+      await create({ kind: 'door', place }, ids[i], { to: ids[1-i] });
     }
   }
   const top = Math.max(...rooms.map(r => r.floor));
@@ -147,6 +183,7 @@ async function run(db, actor, name, args, origin, now) {
     const room = { id: randomId(), kind: 'room', style: 'cabin', floor, order: appendOrder(floor), width: 4, depth: 4, note: '', ...a };
     checkPlan([...rooms, room]);
     insert(room);
+    await linkFloor(added.landing, [...rooms, room]);
     return finish({ ...room, ...added });
   }
   if (['delete_room', 'update_room'].includes(name)) {
@@ -156,7 +193,7 @@ async function run(db, actor, name, args, origin, now) {
     if (name === 'delete_room') {
       const removable = old.kind === 'hall' && old.floor > 1 && old.floor === top &&
         !rooms.some(r => r !== old && r.floor === top);
-      check((!special(old) || removable) && !inside.length, 'Only empty ordinary rooms or an empty top landing without rooms can be removed');
+      check((!special(old) || removable) && !inside.length, 'Only empty ordinary rooms or an empty top landing without rooms can be removed. Move or delete first: ' + inside.map(t => t.kind + ' ' + t.id).join(', '));
       checkPlan(rooms.filter(r => r !== old));
       change('room.deleted', { room: id }, [], 'DELETE FROM rooms WHERE world=? AND id=?', w.id, id);
       return finish({ id });
@@ -171,6 +208,7 @@ async function run(db, actor, name, args, origin, now) {
     const keys = Object.keys(r).filter((k) => old[k] !== r[k]);
     if (keys.length)
       change('room.updated', { room: id }, keys, 'UPDATE rooms SET data=? WHERE world=? AND id=?', json(r), w.id, id);
+    await linkFloor(added.landing, rooms.map(row => row === old ? r : row));
     return finish({ ...r, ...added });
   }
 
@@ -181,15 +219,15 @@ async function run(db, actor, name, args, origin, now) {
       409,
     );
   }
-  async function create(item) {
+  async function create(item, id = pending.get(item.ref)?.id ?? randomId(), linked) {
     check(things.length < 400, 'Remove a thing first (400 maximum)');
     const { kind, title = '', flag = false, ref = null, place } = item;
     check(!item.look || kind === 'sign', 'Only a sign takes look');
     check(kind, 'Send kind when creating a new ref');
     unique(ref);
-    const content = item.content ? await validated(db, kind, item.content) : null;
+    const content = linked ?? (item.content ? await contentFor(kind, id, item.content) : null);
     const t = {
-      id: randomId(),
+      id,
       kind,
       ...(item.look ? { look: item.look } : {}),
       title,
@@ -212,7 +250,7 @@ async function run(db, actor, name, args, origin, now) {
     return t;
   }
   async function replace(t, value, row) {
-    const content = await validated(db, t.kind, value);
+    const content = await contentFor(t.kind, t.id, value);
     const old = row ?? (await read(t.id));
     check(old, 'Read the world again', 409);
     samples.set(t.id, {sample:content.text, itemCount:content.items?.length});
@@ -274,6 +312,12 @@ async function run(db, actor, name, args, origin, now) {
   if (name === 'set_content' || name === 'add_lines') {
     let value = a.content,
       row;
+    if (a.pair) {
+      check(old.kind === 'door' && value.to, 'Choose a destination door');
+      const target = await contentFor('door', id, value);
+      const back = await replace(things.find(t => t.id === target.to), { to: id });
+      return finish({ id, changed: await replace(old, target) || back });
+    }
     if (name === 'add_lines') {
       check(kinds[old.kind].shape === 'feed', 'Choose a feed kind for add_lines');
       row = await read(id);

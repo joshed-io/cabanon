@@ -17,6 +17,7 @@ const bool = { type: 'boolean' },
   label = str(500, 0);
 const line = obj({ id, at: str(), who: id, text }, ['id', 'at', 'text']);
 export const shapes = {
+  door: obj({ to: id }),
   duration: obj({ minutes: int(1, 1440) }, ['minutes']),
   words: obj({ text, link, picture: id, url: link }, ['text']),
   list: obj({ items: arr(obj({ id, text, done: bool, detail: text, link, date: id }, ['id', 'text'])) }, ['items']),
@@ -112,7 +113,7 @@ export const tools = {
     create,
     ['kind'],
   ),
-  set_content: tool('Replace only the displayed content. See get_guide for its shape.', { id, content }, ['id', 'content']),
+  set_content: tool('Replace only the displayed content. See get_guide for its shape. For doors pair:true also links the destination back.', { id, content, pair: bool }, ['id', 'content']),
   update_items: tool(
     'Patch list items, pages or feed lines by id. Send items with only changed fields or full new entries. Send remove with ids to delete.',
     {
@@ -143,6 +144,7 @@ export const guide = {
   styles,
 
   rules: [
+    'Door stands on a wall outside the yard (y = 1.15 × size). Opening a new floor pairs foyer doors. Use another door id or ref as to, stored by id. Example upsert_things({"things":[{"ref":"a","kind":"door","place":{"room":"hall"},"content":{"to":"b"}},{"ref":"b","kind":"door","place":{"room":"study"},"content":{"to":"a"}}]}).',
     'Card has a fixed 1.2 × 1.5 m face. Example: {"kind":"card","title":"Pancakes","content":{"text":"**Serves two**","url":"https://example.org/photo.jpg","link":"https://example.org/recipe"}}. Any words kind takes one optional picture (uploaded id) or url, never both. Only card shows it on the wall.',
     'Use kind sign with top-level look plaque (default), banner, chalk or neon. Old poster, chalkboard and journal kinds still work. Change look with update_thing.',
     'Timer content is {minutes:12} for twelve minutes. Without content it defaults to five. Only the duration is shared. Tray ticks use update_items. Flashcards use question.cards.',

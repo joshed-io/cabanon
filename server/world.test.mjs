@@ -591,7 +591,7 @@ it('checks dates through both doors, including patches and look changes', async 
 
 it('keeps sign finishes apart from writing and accepts legacy kinds', async () => {
   const guide = await call('get_guide');
-  expect(guide.catalogue).toHaveLength(44);
+  expect(guide.catalogue).toHaveLength(45);
   const content = { text: 'Read me' };
   const { id } = await call('create_thing', { kind: 'sign', look: 'banner', content });
   await play('set_content', { id, content: { text: 'New words' } });
@@ -619,7 +619,13 @@ it('creates and removes contiguous floors atomically for both writers', async ()
   const hall = loft.landing;
   expect(hall).toMatchObject({ name: 'Floor 2', kind: 'hall', floor: 2, width: 4, depth: 4 });
   const { events } = await play('list_events', { after: before.seq });
-  expect(events.map(e => [e.actor, e.type, e.room])).toEqual([hall.id, loft.id].map(id => ['home', 'room.created', id]));
+  expect(events.map(e => [e.actor, e.type, e.room])).toEqual([
+    ['home','room.created',hall.id], ['home','room.created',loft.id],
+    ['home','thing.created','hall'], ['home','thing.created',hall.id],
+  ]);
+  const [up,down] = events.slice(2).map(e => e.thing);
+  expect(await call('get_thing',{id:up})).toMatchObject({content:{to:down}});
+  expect(await call('get_thing',{id:down})).toMatchObject({content:{to:up}});
   for (const id of ['yard', 'hall', hall.id]) await call('update_room', { id, floor: 1 }, token, /floor/);
   await call('delete_room', { id: hall.id }, token, /empty/);
   const moved = await play('update_room', { id: 'study', floor: 2, order: 0 });
@@ -628,6 +634,9 @@ it('creates and removes contiguous floors atomically for both writers', async ()
   await call('delete_room', { id: loft.id });
   await call('delete_room', { id: hall.id }, token, /top/);
   await call('update_room', { id: 'study', floor: 1 });
+  await call('delete_room', { id: upper.landing.id }, token, /door/);
+  for (const t of (await call('get_world')).things.filter(t => t.kind === 'door'))
+    await call('delete_thing', {id:t.id});
   await call('delete_room', { id: upper.landing.id });
   const note = await call('create_thing', { kind: 'note', place: { room: hall.id } });
   await call('delete_room', { id: hall.id }, token, /empty/);
@@ -655,4 +664,21 @@ it('counts the landing toward the world cap and never leaves half a floor', asyn
   await call('update_room', { id: 'study', floor: 2 });
   await call('update_room', { id: 'study', floor: 3 }, token, /50 maximum/);
   expect((await call('get_world')).rooms).toHaveLength(50);
+});
+
+it('resolves forward door refs atomically and validates the destination for both writers', async () => {
+  const things = ['a','b'].map((ref,i) => ({ kind:'door', ref, content:{to:i?'a':'b'}, place:{room:'study'} }));
+  expect((await call('upsert_things',{things})).made).toEqual(['a','b']);
+  expect((await call('upsert_things',{things})).untouched).toEqual(['a','b']);
+  const rows = (await call('get_world')).things;
+  const id = rows.find(t=>t.ref==='a').id;
+  const other = rows.find(t=>t.ref==='b').id;
+  for (const to of ['a',id,'missing',rows.find(t=>t.kind==='sign').id])
+    await call('set_content',{id,content:{to}},token,/another door/);
+  await play('set_content',{id:other,content:{}});
+  await play('set_content',{id,content:{to:'b'},pair:true});
+  expect((await call('get_thing',{id:other})).content.to).toBe(id);
+  await call('move_thing',{id,place:{room:'yard'}},token,/No space/);
+  await call('delete_thing',{id:other});
+  await call('set_content',{id,content:{to:other}},token,/another door/);
 });
