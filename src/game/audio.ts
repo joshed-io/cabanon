@@ -128,7 +128,7 @@ class Mixer {
     const room = roomAt(world, layout, zone);
     const id = room ? roomSound(room) : 'none';
     this.effectGain.gain.value = prefs.muted ? 0 : prefs.volume;
-    const master = this.effectGain.gain.value * (paused() ? 0.55 : 1);
+    const master = this.effectGain.gain.value * (paused() || film ? 0.55 : 1);
     if (master !== this.masterLevel) {
       this.masterLevel = master;
       this.master.gain.setTargetAtTime(master, this.context.currentTime, 0.04);
@@ -178,9 +178,29 @@ export function playEffect(name: Effect) {
   mixer?.play(name);
 }
 
+let film: HTMLVideoElement | undefined;
+const routed = new WeakMap<HTMLVideoElement, MediaElementAudioSourceNode>();
+export function startFilm(video: HTMLVideoElement) {
+  if (film && film !== video) film.pause();
+  film = video;
+  if (!mixer) { video.muted = true; return; }
+  if (!routed.has(video)) {
+    const node = mixer.context.createMediaElementSource(video);
+    node.connect(mixer.effectGain);
+    routed.set(video, node);
+  }
+  refreshSound?.();
+}
+export function stopFilm(video: HTMLVideoElement, dispose = false) {
+  if (film === video) { film = undefined; refreshSound?.(); }
+  if (dispose) routed.get(video)?.disconnect();
+}
+let refreshSound: (() => void) | undefined;
+
 export function soundState() {
   const m = mixer;
   return m && {
+    film: film?.dataset.id ?? null,
     effects: { ready: m.effects.size, gain: m.effectGain.gain.value, last: m.last, ...m.played },
     state: m.context.state, master: m.master.gain.value, current: m.current,
     tracks: [...m.voices].map(([id,v]) => ({ id, gain: v.gain.gain.value, started: v.started,
@@ -217,6 +237,7 @@ export function useSound(id: string | undefined, world: World, layout: Layout) {
     window.addEventListener('keydown', unlock, true);
     window.addEventListener('click', unlock, true);
     document.addEventListener('visibilitychange', visibility);
+    refreshSound = update;
     const timer = setInterval(update, 500);
     const unsubscribe = game.subscribe(update);
     return () => {
@@ -226,6 +247,8 @@ export function useSound(id: string | undefined, world: World, layout: Layout) {
       window.removeEventListener('keydown', unlock, true);
       window.removeEventListener('click', unlock, true);
       document.removeEventListener('visibilitychange', visibility);
+      refreshSound = undefined;
+      film = undefined;
       mixer?.close();
       mixer = undefined;
     };

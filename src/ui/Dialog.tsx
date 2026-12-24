@@ -51,7 +51,7 @@ export function Dialog({ label, title, context, shortcut, onClose, children, typ
       if (e.key === 'Tab') {
         // Native inertness excludes the HUD, but Tab can still reach browser chrome.
         const items = Array.from(
-          box.querySelectorAll<HTMLElement>('button,input,textarea,select,a[href],summary,[tabindex],[contenteditable=true]'),
+          box.querySelectorAll<HTMLElement>('button,input,textarea,select,video[controls],a[href],summary,[tabindex],[contenteditable=true]'),
         ).filter(
           (el) => el.tabIndex >= 0 && !el.matches(':disabled, details:not([open]) > :not(summary) *') && el.getClientRects().length,
         );

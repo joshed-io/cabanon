@@ -269,7 +269,7 @@ function Things({
   const preview = source.id === 'library' && layout.plans[zone - 1]?.room.name === 'bench' && enabled;
   const bench = preview ? layout.props.find(p => p.zone === zone && p.decor.type === 'bench') : undefined;
   // Frame mouldings share the room bake. Faces keep their own images.
-  const photos = layout.placements.filter(p => p.zone === zone && (p.widget.kind === 'painting' || p.widget.kind === 'gallery'));
+  const photos = layout.placements.filter(p => p.zone === zone && (p.widget.kind === 'painting' || p.widget.kind === 'gallery' || p.widget.kind === 'video'));
   const painted = (
     <>
       <Surfaces meshes={surfaces.get(zone)} />

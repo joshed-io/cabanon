@@ -1,1 +1,1 @@
-export type PaintingBody = { image: string; title?: string; caption?: string };
+export type PaintingBody = { image: string; movie?: string; title?: string; caption?: string };

@@ -70,7 +70,7 @@ function Picker() {
                   .filter((n) => kinds[n]!.shape === shape)
                   .map((n) => (
                     <button key={n} onClick={() => take(n)}>
-                      {n === 'sign' ? 'Sign' : n === 'door' ? 'Door' : n}
+                      {n === 'sign' ? 'Sign' : n === 'door' ? 'Door' : n === 'video' ? 'Video' : n}
                       <small>{kinds[n]!.surfaces.includes('floor') ? 'floor' : 'wall'}</small>
                     </button>
                   ))}

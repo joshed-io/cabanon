@@ -1,3 +1,4 @@
+import { toggleFilm } from './videos';
 import type { Source } from '../source/types';
 import { buildKey } from './Carry';
 import { game, paused, toggleShowroom } from './store';
@@ -10,6 +11,7 @@ export function interact() {
     game.set({ crossing: { route: target.route, phase: 'out' }, target: null });
     return;
   }
+  if (!hand && target?.kind === 'video' && toggleFilm(target.id)) return;
   if (!hand && target) game.set({ open: target });
 }
 
@@ -17,7 +19,7 @@ export function interact() {
 export function actionKey(e: KeyboardEvent, source: Source) {
   if (buildKey(e.code, e.repeat, source)) return true;
   const { target, hand } = game.get();
-  if (e.code === 'KeyP' && target?.kind === 'door' && !hand) {
+  if (e.code === 'KeyP' && (target?.kind === 'door' || target?.kind === 'video') && !hand) {
     if (!e.repeat) game.set({ open: target });
   } else if (source.id === 'library' && e.code === 'KeyL') {
     if (!e.repeat) toggleShowroom();

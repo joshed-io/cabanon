@@ -29,6 +29,12 @@ export type Content = {
   max?: number;
   unit?: string;
   points?: { t: string; v: number; label?: string }[];
+  video?: string;
+  mode?: 'loop' | 'play';
+  poster?: string;
+  width?: number;
+  height?: number;
+  caption?: string;
   picture?: string;
   url?: string;
   pictures?: { width?: number; height?: number; url?: string; picture?: string; caption?: string }[];
@@ -83,7 +89,8 @@ export function asWidget(t: Thing, id: string): Widget {
     figures: points.map((p) => ({ value: String(p.v), label: p.label || p.t })),
     month: points.at(-1)?.t.slice(0, 7),
     days: c.items ? dates : points.map((p) => ({ date: p.t, text: p.label ?? String(p.v) })),
-    image: shape === 'words' ? imageUrl(id, c) : images[0]?.image,
+    movie: type === 'video' ? imageUrl(id, {picture:c.video,url:c.url}) : undefined,
+    image: type === 'video' ? imageUrl(id, {picture:c.poster}) : shape === 'words' ? imageUrl(id, c) : images[0]?.image,
     cover: images[0]?.image,
     leaves: images,
     count: (c.lines ?? c.pages ?? []).length,
@@ -150,6 +157,6 @@ export function project(s: Snapshot, cache: WeakMap<Thing, Widget> = new WeakMap
     rooms: rooms.filter((r) => r !== hall && r !== yard),
     // A sound edit should never rebuild the floor, geometry and lighting.
     architecture: JSON.stringify([rows.map(({ sound, volume, ...physical }) => physical), s.settings.yard, s.settings.time]),
-    structure: JSON.stringify([things.map((t) => [t.id, t.kind, t.place, t.look, t.photoOrder, t.content?.pictures?.[0]?.width, t.content?.pictures?.[0]?.height, sheet(t.kind) ? clipTier(t.content?.items?.length) : faceTier(t.content?.text)])]),
+    structure: JSON.stringify([things.map((t) => [t.id, t.kind, t.place, t.look, t.photoOrder, t.content?.width, t.content?.height, t.content?.pictures?.[0]?.width, t.content?.pictures?.[0]?.height, sheet(t.kind) ? clipTier(t.content?.items?.length) : faceTier(t.content?.text)])]),
   };
 }

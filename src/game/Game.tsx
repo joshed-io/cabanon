@@ -1,4 +1,5 @@
 import { RoomSound } from './RoomSound';
+import { videoState, rankLoops } from './videos';
 import { playEffect, soundState, useSound } from './audio';
 import { Dialog } from '../ui/Dialog';
 import { useGame } from './store';
@@ -89,6 +90,7 @@ function Pace() {
   }, [invalidate]);
   // After the player's own frame (priority order is mount order: this mounts after Player), so a step taken this frame counts.
   useFrame(() => {
+    rankLoops();
     const l = last.current;
     const now = performance.now();
     if (l.x !== player.x || l.z !== player.z || l.yaw !== player.yaw || l.pitch !== player.pitch) Object.assign(l, player, { at: now });
@@ -207,6 +209,7 @@ function installDebug(layout: Layout, world: World): () => void {
         }));
     },
     audio: soundState,
+    videos: videoState,
     rooms: () => layout.plans.map((p) => p.room.id),
     writing: (id: string) => {
       const p = layout.placements.find(p => p.widget.id === id);

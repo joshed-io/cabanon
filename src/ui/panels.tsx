@@ -1,3 +1,4 @@
+import { startFilm, stopFilm } from '../game/audio';
 import { entryDate, eventText } from '../../shared/dates.mjs';
 import { useEffect, useState, useRef } from 'react';
 import { explain } from '../account/api';
@@ -296,6 +297,7 @@ function ShapePanel({ widget: w, rowsMode = 'plain', deck = false }: PanelProps 
       duration: null,
       door: null,
       number: null,
+      video: null,
       pictures: null,
       series: null,
     }[shape];
@@ -398,6 +400,10 @@ function ShapePanel({ widget: w, rowsMode = 'plain', deck = false }: PanelProps 
             ))}
           </dl>
         </section>
+      )}
+      {shape === 'video' && w.content && (
+        <VideoPanel key={JSON.stringify(c)} widget={w} busy={busy}
+          save={change => write('set_content', {content:{...c,...change}})} />
       )}
       {shape === 'pictures' && c.pictures && (
         <div className="gallery">
@@ -521,4 +527,35 @@ function ShapePanel({ widget: w, rowsMode = 'plain', deck = false }: PanelProps 
       {error && <p role="alert">{error}</p>}
     </>
   );
+}
+
+function VideoPanel({widget, busy, save}: {
+  widget: Widget; busy:boolean; save:(change:{mode?:string;caption?:string})=>Promise<void>;
+}) {
+  const {source} = useGameContext();
+  const c = widget.content!;
+  const loop = c.mode !== 'play';
+  const [caption, setCaption] = useState(c.caption ?? '');
+  const [failed, fail] = useState(false);
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    return () => { if (v) { v.pause(); stopFilm(v,true); } };
+  },[]);
+  return <>
+    {failed ? <p>Video unavailable</p> :
+      <video ref={ref} controls playsInline crossOrigin="anonymous" data-id={widget.id}
+        style={{width:'100%',maxHeight:'38dvh',background:'#15100c'}}
+        src={imageUrl(source.id,{picture:c.video,url:c.url})}
+        poster={imageUrl(source.id,{picture:c.poster})}
+        muted={loop} onVolumeChange={e => { if (loop) e.currentTarget.muted = true; }}
+        onPlay={e => { if (!loop) startFilm(e.currentTarget); }}
+        onPause={e => stopFilm(e.currentTarget)} onError={()=>fail(true)}/>}
+    <div className="row">
+      <button disabled={busy} aria-pressed={loop} onClick={()=>save({mode:'loop',caption})}>Silent loop</button>
+      <button disabled={busy} aria-pressed={!loop} onClick={()=>save({mode:'play',caption})}>Play on action</button>
+    </div>
+    <label className="field">Caption<input value={caption} maxLength={500} onChange={e=>setCaption(e.target.value)}/></label>
+    <button disabled={busy || caption === (c.caption ?? '')} onClick={()=>save({caption})}>Save caption</button>
+  </>;
 }

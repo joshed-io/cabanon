@@ -5,6 +5,7 @@ import { isoDay } from '../widgets/dates';
 import { framed, frameLooks, kinds, styles, type Shape } from '../../shared/kinds.mjs';
 import type { Snapshot, Content, RoomRow, Thing, Entry } from './schema';
 const examples: Record<Shape, Content> = {
+  video: {url:'/demo/sunset.webm', mode:'loop', caption:'Sun over the water'},
   door: {},
   duration: {minutes: 12},
   words: { text: 'Take a moment. What can wait until tomorrow?' },
@@ -97,7 +98,7 @@ export function sampleWorld(id: string): Snapshot {
   const library = id === 'library',
     stress = id === 'stress' || id === 'stressFloors';
   const names = Object.keys(kinds);
-  const interactive = names.filter(k => !stress || k !== 'door').filter((k) => kinds[k]!.shape || ['clock', 'timer'].includes(k));
+  const interactive = names.filter(k => !stress || (k !== 'door' && k !== 'video')).filter((k) => kinds[k]!.shape || ['clock', 'timer'].includes(k));
   const rooms: RoomRow[] = [],
     things: Thing[] = [];
   function room(id: string, name: string, kind = 'room') {
@@ -226,6 +227,13 @@ export function sampleWorld(id: string): Snapshot {
     }
   if (library || id === 'stressFloors') {
     if (library) {
+      const missing = things.find(t => t.id === 'video-empty')!;
+      missing.title = 'Missing file';
+      missing.content = { url: 'data:video/webm;base64,AAAA', mode:'play' };
+      const film = things.find(t => t.id === 'video-full')!;
+      film.title = 'Sunset';
+      film.look = 'gilt';
+      film.content = { ...examples.video, mode:'play' };
       const example = things.find(t => t.kind === 'painting')!;
       frameLooks.forEach((look, i) => things.push({
         ...example, id: 'trim-' + look, title: look, look,
