@@ -9,6 +9,16 @@ import { locate } from './place.mjs';
 import { reserve } from './pictures.mjs';
 
 const json = JSON.stringify;
+// Upload dimensions belong to the file. Strip the read projection when
+// comparing and storing content so backfilled images stay silent on replay.
+function storedContent(content) {
+  if (!content?.pictures) return json(content);
+  return json({ pictures: content.pictures.map(item => {
+    if (!item.picture) return item;
+    const { width, height, ...reference } = item;
+    return reference;
+  }) });
+}
 const equal = (a, b) => json(a) === json(b);
 const decode = (row) => JSON.parse(row.data);
 // Mirror the rooms primary key for ties, including a proposed insert.
@@ -30,7 +40,6 @@ async function validated(db, kind, value) {
       check(date && (kind === 'timeline' || date.length === 10), kind + ' entry ' + entry.id + ' needs a valid date (YYYY-MM-DD)');
     }
   }
-  check(new TextEncoder().encode(json(data)).length <= 49152, 'Shorten content to 48 KiB');
   if (shape === 'pictures' || (shape === 'words' && (data.picture || data.url))) {
     const ids = [];
     for (const item of data.pictures ?? [data]) {
@@ -51,6 +60,7 @@ async function validated(db, kind, value) {
       check(rows.length === new Set(ids).size, 'Use uploaded picture ids from this world', 404);
     }
   }
+  check(new TextEncoder().encode(storedContent(data)).length <= 49152, 'Shorten content to 48 KiB');
   return data;
 }
 
@@ -135,7 +145,11 @@ async function run(db, actor, name, args, origin, now) {
     }
     return { ...w, settings: JSON.parse(w.settings), rooms, things };
   }
-  const occupied = () => things.map(t => samples.has(t.id) ? { ...t, itemCount:samples.get(t.id).itemCount, content: { pictures:[samples.get(t.id).photo], text: samples.get(t.id).sample ?? '' } } : t);
+  const occupied = () => things.map(t => {
+    const row = samples.get(t.id);
+    if (!row) return t;
+    return { ...t, itemCount: row.itemCount, content: { pictures: [row.photo], text: row.sample ?? '' } };
+  });
   // A pre-existing unsupported piece can stay until its owner lifts it.
   // Don't let a new door or a shorter passage strand another one.
   function checkPlan(next) {
@@ -271,7 +285,7 @@ async function run(db, actor, name, args, origin, now) {
       w.id,
       t.id,
       json(t),
-      content ? json(content) : null,
+      content ? storedContent(content) : null,
     );
     return t;
   }
@@ -280,15 +294,16 @@ async function run(db, actor, name, args, origin, now) {
     const old = row ?? (await read(t.id));
     check(old, 'Read the world again', 409);
     samples.set(t.id, {photo:content.pictures?.[0], sample:content.text, itemCount:content.items?.length});
-    if (json(content) === old.content) return false;
+    const stored = storedContent(content);
+    if (stored === old.content) return false;
     if (content.pictures) {
       const prior = JSON.parse(old.content)?.pictures?.[0];
-      const first = content.pictures[0];
+      const first = JSON.parse(stored).pictures[0];
       if (prior?.picture !== first?.picture || prior?.url !== first?.url ||
           prior?.width !== first?.width || prior?.height !== first?.height) {
         t.photoOrder = w.seq + changes.length + 1;
         change('thing.content', { thing: t.id }, ['content'],
-          'UPDATE things SET data=?,content=? WHERE world=? AND id=?', json(t), json(content), w.id, t.id);
+          'UPDATE things SET data=?,content=? WHERE world=? AND id=?', json(t), stored, w.id, t.id);
         return true;
       }
     }
@@ -297,7 +312,7 @@ async function run(db, actor, name, args, origin, now) {
       { thing: t.id },
       ['content'],
       'UPDATE things SET content=? WHERE world=? AND id=?',
-      json(content),
+      stored,
       w.id,
       t.id,
     );

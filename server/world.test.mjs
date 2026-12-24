@@ -719,6 +719,7 @@ it('measures uploads, backfills old files and exposes identical dimensions to bo
   await maintain(db,files);
   const t = await call('get_thing',{id});
   expect(t.content.pictures[0]).toEqual({picture,width:1,height:1});
+  expect((await call('set_content',{id,content:t.content})).changed).toBe(false);
   expect((await call('get_world')).things.find(t => t.id === id).photo).toEqual({width:1,height:1});
   expect((await session(base+'/things',{ids:[id]}))[0]).toEqual(t);
 });

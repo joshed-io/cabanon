@@ -282,12 +282,14 @@ export function usePicture(source: Source, image: string | undefined, zone: numb
     if (!wanted || !image) return;
     let alive = true;
     setFailed(false);
-    picture(source, image, side).then(
+    const load = picture(source, image, side);
+    load.ready.then(
       (pp) => alive && setPic(pp),
       () => alive && setFailed(true),
     );
     return () => {
       alive = false;
+      load.release();
     };
   }, [wanted, source, image, side]);
   return { pic, failed };

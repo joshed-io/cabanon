@@ -63,10 +63,11 @@ function decode(blob: Blob): Promise<HTMLImageElement> {
 
 export type Picture = { texture: THREE.Texture; aspect: number };
 
-const pictures = new WeakMap<Source, Map<string, Promise<Picture>>>();
+type Shared = { ready: Promise<Picture>; users: number };
+const pictures = new WeakMap<Source, Map<string, Shared>>();
 
 /** An image as a texture, scaled down to what a painting needs. */
-export function picture(source: Source, path: string, side = MAX_SIDE): Promise<Picture> {
+export function picture(source: Source, path: string, side = MAX_SIDE) {
   let bySource = pictures.get(source);
   if (!bySource) pictures.set(source, (bySource = new Map()));
   // Bucket by wall size so nearby sizes can share one texture.
@@ -74,7 +75,7 @@ export function picture(source: Source, path: string, side = MAX_SIDE): Promise<
   const key = limit + ':' + path;
   let p = bySource.get(key);
   if (!p) {
-    p = imageBlob(source, path)
+    const ready = imageBlob(source, path)
       .then(decode)
       .then((img) => {
         const w = img.naturalWidth || 400;
@@ -88,8 +89,21 @@ export function picture(source: Source, path: string, side = MAX_SIDE): Promise<
         texture.colorSpace = THREE.SRGBColorSpace;
         return { texture, aspect: w / h };
       });
-    p.catch(() => bySource!.delete(key));
+    p = { ready, users: 0 };
     bySource.set(key, p);
+    ready.catch(() => {
+      if (bySource.get(key) === p) bySource.delete(key);
+    });
   }
-  return p;
+  // Release obsolete sizes on resize or replacement. Keep the fetched blob.
+  const entry = p;
+  entry.users++;
+  return {
+    ready: entry.ready,
+    release() {
+      if (--entry.users) return;
+      if (bySource.get(key) === entry) bySource.delete(key);
+      entry.ready.then(pic => pic.texture.dispose(), () => {});
+    },
+  };
 }
