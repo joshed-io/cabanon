@@ -1,3 +1,4 @@
+import { playable } from './videos';
 import { Dialog } from '../ui/Dialog';
 import { Arrange, CarryHint } from './BuildPanel';
 import { useEffect, useMemo, useRef } from 'react';
@@ -78,7 +79,7 @@ export function Hud({ onExit }: { onExit: () => void }) {
       {!busy && !carrying && (
         <div className="hint">
           {target?.kind === 'video' ? (
-            <><kbd>E</kbd> {target.content?.mode === 'play' ? 'Play or pause' : 'Open'} · <kbd>P</kbd> Video settings · <kbd>G</kbd> Lift</>
+            <><kbd>E</kbd> {playable(target.id) ? 'Play or pause' : 'Open'} · <kbd>P</kbd> Video settings · <kbd>G</kbd> Lift</>
           ) : target?.kind === 'door' ? (
             <>{target.route ? <><kbd>E</kbd> {target.route.label} · <kbd>P</kbd> Pair or arrange</> : <><kbd>E</kbd> Choose destination</>} · <kbd>G</kbd> Lift</>
           ) : locked ? (

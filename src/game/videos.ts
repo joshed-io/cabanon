@@ -69,6 +69,12 @@ export function toggleFilm(id: string) {
   return true;
 }
 
+// A film whose file failed opens its panel instead, and the hint says so.
+export function playable(id: string) {
+  const screen = screens.get(id);
+  return !!screen && !screen.failed && !screen.video.loop;
+}
+
 export function videoState() {
   return [...screens].map(([id,{video:v,visible,failed}]) => ({
     id, mode:v.loop ? 'loop' : 'play', playing:!v.paused, time:v.currentTime,
