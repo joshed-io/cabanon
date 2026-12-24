@@ -1,6 +1,6 @@
 import { Screen } from '../video/Screen';
 import type { PaintingBody } from './fields';
-import { Interactable, Plate, usePicture, type LookProps } from '../../game/parts';
+import { Interactable, WallPlate, usePicture, type LookProps } from '../../game/parts';
 import { shade } from '../../game/textures';
 import { photoBox, trim } from '../../../shared/space.mjs';
 import { Framed } from './Framed';
@@ -31,9 +31,7 @@ export default function Painting({ p, style, source }: LookProps<PaintingBody>) 
           <planeGeometry args={[w, h]} />
           {pic ? <meshBasicMaterial map={pic.texture} color="#d9d4cc" /> : <meshLambertMaterial color={failed ? '#6d5f55' : '#b9ae99'} />}
         </mesh>}
-        {source.id !== 'gallery' && <group position={[0, -(h + border) / 2 + plate * .085, .007]} scale={plate / .94}>
-          <Plate widget={widget} at={[.94, 0, 0]} />
-        </group>}
+        <WallPlate p={p} y={-(h + border) / 2 + plate * .085} width={plate} />
       </Framed>
     </Interactable>
   );

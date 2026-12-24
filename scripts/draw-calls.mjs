@@ -214,6 +214,18 @@ try {
       else await page.evaluate(([x, z, yaw]) => window.__wc.stand(x, z, yaw, 0), [spec.at.x, spec.at.z, spec.at.yaw]);
       await page.waitForTimeout(timed ? 1500 : 300);
       await settle();
+      // Catch a sample that meets budget by omitting the plates altogether.
+      if (salon && spec.at?.x === 16) {
+        const labels = await page.evaluate(() => {
+          const ids = [];
+          window.__wc.scene().traverseVisible(o => {
+            if (o.userData.widgetId && o.getObjectByName('wall-plate')?.visible) ids.push(o.userData.widgetId);
+          });
+          return ids;
+        });
+        for (const id of ['print-24', 'print-13']) // eye level and top row
+          assert.equal(labels.includes(id), spec.at.z === 3, id + ' plate at ' + place);
+      }
       if ((salon || where === 'stressGallery') && spec.go === 'salon') {
         await page.waitForFunction(() => {
           const maps = new Set();

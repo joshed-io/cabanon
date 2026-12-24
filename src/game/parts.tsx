@@ -8,7 +8,8 @@ import type { Widget } from '../world/schema';
 import type { Style } from '../world/style';
 import { picture, type Picture } from './images';
 import { FONT, drawnTexture } from './textures';
-import { interactables, useGame } from './store';
+import { REACH } from './aim';
+import { interactables, player, useGame } from './store';
 import { bake, type Colour } from './bake';
 import { shown } from './rooms';
 
@@ -303,6 +304,23 @@ const plates: Record<string, [number, number, number]> = {
 };
 const tablePlate: [number, number, number] = [0.69, -0.046, 0.406];
 for (const name of ['answerphone', 'frame']) plates[name] = tablePlate;
+
+// Use horizontal reach so even a print high on a tall wall keeps its title.
+// The backing must leave with the lettering, so keep it out of the room bake.
+export function WallPlate({ p, y, width }: { p: Placement; y: number; width: number }) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(() => {
+    const dx = player.x - p.x, dz = player.z - p.z;
+    ref.current!.visible = dx * dx + dz * dz <= REACH * REACH;
+  });
+  return (
+    <group ref={ref} name="wall-plate" position={[0, y, .007]} scale={width / .94}>
+      <BakeCtx.Provider value={null}>
+        <Plate widget={p.widget} at={[.94, 0, 0]} />
+      </BakeCtx.Provider>
+    </group>
+  );
+}
 
 export function Plate({ widget, at: [width, y, z] }: { widget: Widget; at: [number, number, number] }) {
   const c = widget.content;
