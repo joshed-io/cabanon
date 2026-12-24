@@ -164,3 +164,11 @@ test('a wider frame yields to its neighbour without changing the saved centre or
   const alone = buildLayout(project({...changed, things: changed.things.slice(0,1)}));
   expect(alone.frames[1]!.boxes!.get(a!.id)![0]).toBeCloseTo(1.438, 6);
 });
+
+test('the gallery hangs 90 different prints in three rooms',()=>{
+  const {things}=sampleWorld('gallery');
+  const prints=things.filter(t=>t.kind==='painting');
+  expect(new Set(prints.map(t=>t.content?.pictures?.[0]?.url)).size).toBe(90);
+  expect(prints.filter(t=>t.place.room==='salon')).toHaveLength(60);
+  expect(prints.filter(t=>t.place.room!=='salon').every(t=>t.place.y===1.5)).toBe(true);
+});

@@ -28,9 +28,9 @@ export default function Painting({ p, style, source }: LookProps<PaintingBody>) 
           <planeGeometry args={[w, h]} />
           {pic ? <meshBasicMaterial map={pic.texture} color="#d9d4cc" /> : <meshLambertMaterial color={failed ? '#6d5f55' : '#b9ae99'} />}
         </mesh>
-        <group position={[0, -(h + border) / 2 + plate * .085, .007]} scale={plate / .94}>
+        {source.id !== 'gallery' && <group position={[0, -(h + border) / 2 + plate * .085, .007]} scale={plate / .94}>
           <Plate widget={widget} at={[.94, 0, 0]} />
-        </group>
+        </group>}
       </Framed>
     </Interactable>
   );

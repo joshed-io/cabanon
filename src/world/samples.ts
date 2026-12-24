@@ -1,3 +1,5 @@
+import { hangWall } from '../../shared/hang.mjs';
+import prints from './prints.json';
 import { nearest, spaces, wallBoxes } from '../../shared/space.mjs';
 import { isoDay } from '../widgets/dates';
 import { framed, frameLooks, kinds, styles, type Shape } from '../../shared/kinds.mjs';
@@ -119,6 +121,36 @@ export function sampleWorld(id: string): Snapshot {
     });
   }
   room('hall', 'Hall', 'hall');
+  if (id === 'gallery') {
+    function exhibit(key:string, name:string, width:number, depth:number, height:number,
+      counts:number[], looks:readonly string[], size?:number) {
+      room(key,name,'gallery');
+      Object.assign(rooms.at(-1)!,{width,depth,height,style:key==='cabinet'?'study':key==='long'?'stone':'gallery'});
+      counts.forEach((count,index)=>{
+        const surface = ['back','left','right'][index]!;
+        const works = prints.slice(things.length,things.length+count).map((print,j)=>({
+          ...print, id:'print-'+(things.length+j), url:'/gallery/'+(things.length+j)+'.jpg',
+          look:looks[j%looks.length], size
+        }));
+        const wall = {width:2*(index ? depth : width),height};
+        const {placed,unplaced} = hangWall(wall,works,{
+          seed:[34,115,143][index], density:size?'airy':'dense', gap:size ? .18 : .05
+        });
+        if (unplaced.length || placed.length!==count) throw Error('Incomplete gallery wall '+key+' '+surface);
+        for (const {id,x,y,size} of placed) {
+          const {width,height,title,look,url} = works.find(p=>p.id===id)!;
+          things.push({id,title,look,kind:'painting',flag:false,
+            content:{pictures:[{url,width,height}]},place:{room:key,surface,x,y,size,turn:0}});
+        }
+      });
+    }
+    exhibit('salon','The Salon',6,4,6,[26,17,17],frameLooks);
+    exhibit('cabinet','The Cabinet',3,3,2.6,[7,5,5],['black','white'],.45);
+    exhibit('long','The Long Room',8,3,4,[7,3,3],['gilt','oak'],1.24);
+    things.push({id:'seat',kind:'bench',flag:false,title:'Bench',content:null,
+      place:{room:'long',surface:'floor',x:5,y:2.5,size:1,turn:0}});
+    return {id,name:'Gallery',rooms,things,seq:0,settings:{time:'day',yard:false,last_place:null}};
+  }
   if (id === 'stressGallery') {
     room('salon', 'Salon');
     rooms[1]!.width = 6;
