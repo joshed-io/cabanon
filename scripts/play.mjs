@@ -70,7 +70,7 @@ await localGame(async (browser, origin) => {
           let count = 0;
           window.__wc.scene().traverse(o => { if (o.name === 'wall-photo') count++; });
           return count === 60;
-        }, null, {timeout: 90000});
+        }, null, {timeout: 240000});
         break;
       }
       case 'photos': {
