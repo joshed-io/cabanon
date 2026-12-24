@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Vector3, DoubleSide, type Group, type MeshBasicMaterial } from 'three';
-import { kinds } from '../../shared/kinds.mjs';
+import { framed, frameLooks, kinds } from '../../shared/kinds.mjs';
 
 import { explain } from '../account/api';
 import type { Source } from '../source/types';
@@ -11,9 +11,13 @@ import type { Thing, Widget } from '../world/schema';
 import { playEffect } from './audio';
 import { game, ghost, paused, useGame } from './store';
 
+let lastFrame = 'wood';
+export function rememberFrame(look: string) { lastFrame = look; }
+
 export function take(kind: string, widget?: Widget) {
   const { size = 1, turn = 0 } = widget?.place ?? {};
-  game.set({ hand: { kind, size, turn, id: widget?.id }, target: null, open: null, catalogue: false, issue: '', reason: 'Aim to place' });
+  const look = framed(kind) ? widget?.look ?? lastFrame : undefined;
+  game.set({ hand: { kind, size, turn, look, originalLook: widget ? look : undefined, id: widget?.id }, target: null, open: null, catalogue: false, issue: '', reason: 'Aim to place' });
   playEffect('lift');
 }
 
@@ -29,6 +33,9 @@ export function buildKey(code: string, repeat: boolean, source: Source) {
     else return false;
   } else if (code === 'KeyG') {
     if (!repeat) void drop(source);
+  } else if (code === 'KeyC' && hand.look) {
+    const look = frameLooks[(frameLooks.indexOf(hand.look) + 1) % frameLooks.length];
+    if (!repeat) game.set({ hand: { ...hand, look }, issue: '' });
   } else if (code === 'KeyR') {
     if (!repeat && kinds[hand.kind]!.surfaces.includes('floor')) game.set({ hand: { ...hand, turn: (hand.turn + 1) % 4 }, issue: '' });
   } else if (['Equal', 'Minus', 'NumpadAdd', 'NumpadSubtract'].includes(code)) {
@@ -45,8 +52,10 @@ export async function drop(source: Source) {
   game.set({ saving: true, issue: '' });
   try {
     const { place } = hit;
-    if (hand.id) await source.write('move_thing', { id: hand.id, place });
-    else await source.write('create_thing', { kind: hand.kind, place });
+    const finish = hand.look && hand.look !== hand.originalLook ? {look: hand.look} : {};
+    if (hand.id) await source.write('move_thing', { id: hand.id, place, ...finish });
+    else await source.write('create_thing', { kind: hand.kind, place, ...finish });
+    if (finish.look) rememberFrame(finish.look);
     game.set({ hand: null });
     playEffect('set-down');
   } catch (e) {

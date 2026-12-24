@@ -131,7 +131,7 @@ test('pictures slide to an exact edge, refuse deep overlap and shrink on replace
   const portrait = {pictures:[{width:1,height:2}]};
   const square = {pictures:[{width:1,height:1}]};
   Object.assign(a!, {content:portrait,place:{...a!.place,x:2,y:1.5,size:1}});
-  Object.assign(b!, {content:square,place:{...b!.place,x:5,y:1.5,size:1}});
+  Object.assign(b!, {look:"wood",content:square,place:{...b!.place,x:5,y:1.5,size:1}});
   const f = buildLayout(project(s)).frames[1]!;
   const aim = (x:number) => preview(f,{x:f.x0+x,y:1.5,z:f.z0-4},{x:0,y:0,z:-1},
       {kind:'painting',id:b!.id,size:1,turn:0,content:square})!;
@@ -145,4 +145,22 @@ test('pictures slide to an exact edge, refuse deep overlap and shrink on replace
   const boxes = buildLayout(project(s)).frames[1]!.boxes!;
   expect(boxes.get(a!.id)![0]).toBeCloseTo(0.7178);
   expect(boxes.get(b!.id)![0]).toBeCloseTo(1.2468);
+});
+
+test('a wider frame yields to its neighbour without changing the saved centre or scale', () => {
+  const s = sampleWorld('stressGallery');
+  const [a,b] = s.things;
+  s.things = [a!, b!];
+  for (const [i,t] of s.things.entries()) {
+    t.look = 'none';
+    t.content = { pictures: [{width:1, height:1}] };
+    Object.assign(t.place, {x: 2 + i * 1.13, y: 1.5, size: 1});
+  }
+  const changed = sampleEdit(s, 'update_thing', {id:a!.id, look:'gilt'});
+  expect(changed.things[0]!.place).toEqual(a!.place);
+  const boxes = buildLayout(project(changed)).frames[1]!.boxes!;
+  expect(boxes.get(a!.id)![0]).toBeCloseTo(1.13, 6);
+  expect(boxes.get(b!.id)![0]).toBeCloseTo(1.13, 6);
+  const alone = buildLayout(project({...changed, things: changed.things.slice(0,1)}));
+  expect(alone.frames[1]!.boxes!.get(a!.id)![0]).toBeCloseTo(1.438, 6);
 });

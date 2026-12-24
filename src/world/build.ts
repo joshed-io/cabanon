@@ -3,13 +3,13 @@ import { photoBox, wallBoxes, nearest, epsilon, obstruction, sheet } from '../..
 import { CELL, PLAYER_R, poseAt, type Frame, zoneAt, type Layout, DOOR_H } from './layout';
 import type { Content, Place } from './schema';
 
-export type Hand = { content?: Content | null; id?: string; kind: string; size: number; turn: number };
+export type Hand = { look?: string; originalLook?: string; content?: Content | null; id?: string; kind: string; size: number; turn: number };
 type Point = { x: number; y: number; z: number };
 export function fits(frame: Frame, kind: string, p: Place, skip?: string) {
   if (!kinds[kind]!.surfaces.includes(p.surface)) return false;
   const old = skip ? frame.room.widgets.find(t => t.id === skip) : undefined;
   if (old && old.place === p && photoBox(old.kind) && photoBox(kind)) return true;
-  const free = nearest(frame.room, frame.room.widgets, kind, p, skip, frame.boxes, undefined, old?.content);
+  const free = nearest(frame.room, frame.room.widgets, kind, p, skip, frame.boxes, undefined, old?.content, old?.look);
   return !!free && Math.hypot(free.x - p.x, free.y - p.y) <= epsilon;
 }
 
@@ -41,7 +41,7 @@ export function preview(frame: Frame, origin: Point, direction: Point, hand: Han
   let place = { room: room.id, surface, x: snap(x), y: kind === 'door' ? DOOR_H * size / 2 : snap(y), size, turn };
 
   const allowed = kinds[kind]!.surfaces.includes(surface);
-  const free = allowed && nearest(room, room.widgets, kind, place, id, frame.boxes, undefined, hand.content);
+  const free = allowed && nearest(room, room.widgets, kind, place, id, frame.boxes, undefined, hand.content, hand.look);
   const close = free && Math.hypot(free.x - place.x, free.y - place.y) <= 0.3 + epsilon;
   if (free && close) place = free;
   const pose = poseAt(frame, place);
@@ -54,7 +54,7 @@ export function preview(frame: Frame, origin: Point, direction: Point, hand: Han
       : !close
         ? obstruction(room, kind, place) || 'No space here'
         : '';
-  let footprint = photoBox(kind, hand.content) ?? kinds[kind]!.footprint;
+  let footprint = photoBox(kind, hand.content, hand.look) ?? kinds[kind]!.footprint;
   if (id && (kinds[kind]!.shape === 'words' || sheet(kind)) && surface !== 'floor') {
     const held = hand.content;
     const candidate = { id, kind, place, content: held ?? null, title: '', flag: false };

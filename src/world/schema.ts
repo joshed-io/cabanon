@@ -1,6 +1,6 @@
 import { entryDate, eventText } from '../../shared/dates.mjs';
 import { faceTier, clipTier, sheet } from '../../shared/space.mjs';
-import { shapeOf, type Shape } from '../../shared/kinds.mjs';
+import { framed, shapeOf, type Shape } from '../../shared/kinds.mjs';
 import { resolveStyle, type Style } from './style';
 import { resolveOutsideStyle, type Outside } from './outside';
 import type { SavedState } from '../account/api';
@@ -96,7 +96,7 @@ export function asWidget(t: Thing, id: string): Widget {
   return {
     ...body,
     ...t,
-    look: type === 'sign' ? t.look ?? 'plaque' : type === 'poster' ? 'banner' : ['slate', 'chalkboard'].includes(type) ? 'chalk' : 'plaque',
+    look: framed(type) ? t.look ?? 'wood' : type === 'sign' ? t.look ?? 'plaque' : type === 'poster' ? 'banner' : ['slate', 'chalkboard'].includes(type) ? 'chalk' : 'plaque',
     label,
     type,
     shape,
@@ -150,6 +150,6 @@ export function project(s: Snapshot, cache: WeakMap<Thing, Widget> = new WeakMap
     rooms: rooms.filter((r) => r !== hall && r !== yard),
     // A sound edit should never rebuild the floor, geometry and lighting.
     architecture: JSON.stringify([rows.map(({ sound, volume, ...physical }) => physical), s.settings.yard, s.settings.time]),
-    structure: JSON.stringify([things.map((t) => [t.id, t.kind, t.place, t.photoOrder, t.content?.pictures?.[0]?.width, t.content?.pictures?.[0]?.height, sheet(t.kind) ? clipTier(t.content?.items?.length) : faceTier(t.content?.text)])]),
+    structure: JSON.stringify([things.map((t) => [t.id, t.kind, t.place, t.look, t.photoOrder, t.content?.pictures?.[0]?.width, t.content?.pictures?.[0]?.height, sheet(t.kind) ? clipTier(t.content?.items?.length) : faceTier(t.content?.text)])]),
   };
 }

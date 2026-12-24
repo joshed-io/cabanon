@@ -1,11 +1,11 @@
 import { Dialog } from '../ui/Dialog';
 import { Confirm, Field } from '../ui/controls';
-import { useState } from 'react';
-import { signLooks, catalogue, kinds, shapeOf } from '../../shared/kinds.mjs';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { framed, frameLooks, signLooks, catalogue, kinds, shapeOf } from '../../shared/kinds.mjs';
 import { explain } from '../account/api';
 import type { Widget } from '../world/schema';
 import { fits } from '../world/build';
-import { take } from './Carry';
+import { rememberFrame, take } from './Carry';
 import { useGameContext } from './context';
 import { game, useGame } from './store';
 
@@ -85,6 +85,10 @@ function Picker() {
 export function Arrange({ widget: w, zone }: { widget: Widget; zone: number }) {
   const { layout, source } = useGameContext();
   const [mode, set] = useState<'look'>();
+  const swatches = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    swatches.current?.scrollIntoView({ block: 'center' });
+  }, [mode]);
   const [busy, wait] = useState(false);
   const [error, fail] = useState('');
   const remount = (kind: string) => kinds[w.kind]!.requires && kinds[kind]!.requires && (w.kind === 'calendar') !== (kind === 'calendar');
@@ -101,6 +105,7 @@ export function Arrange({ widget: w, zone }: { widget: Widget; zone: number }) {
           ...(remount(kind) ? { place: { room: w.place.room, size: w.place.size } } : {}),
         });
       else await source.write('delete_thing', { id: w.id });
+      if (kind && framed(kind) && look) rememberFrame(look);
       if (game.get().open?.id === w.id) game.set({ open: null });
     } catch (e) {
       fail(explain(e));
@@ -126,6 +131,16 @@ export function Arrange({ widget: w, zone }: { widget: Widget; zone: number }) {
               ? 'Switching between wall and desk finds a free spot in this room.'
               : 'Only looks that fit here are available.'}
           </p>
+          {framed(w.kind) && (
+            <div ref={swatches} className="frame-options" role="group" aria-label="Frame">
+              {frameLooks.map(look => (
+                <button key={look} aria-pressed={look === w.look} disabled={busy || look === w.look}
+                  onClick={() => save(w.kind, look)}>
+                  <span aria-hidden="true" data-frame={look} />{look}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="pieces">
             {names
               .filter((n) => shapeOf(n, w.content) === w.shape)
@@ -172,7 +187,7 @@ export function CarryHint() {
         {saving ? 'Saving…' : reason || (issue ? 'G Retry' : 'G Place')} · Esc cancel
         {issue && <div role="alert">{issue}</div>}
       </div>
-      <div className="hint">+ / − size · {floor && 'R turn · '}Q mouse · 10 cm grid · 30 cm slide</div>
+      <div className="hint">+ / − size · {hand.look && <>C frame ({hand.look}) · </>}{floor && 'R turn · '}Q mouse · 10 cm grid · 30 cm slide</div>
     </>
   );
 }

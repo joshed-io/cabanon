@@ -1,6 +1,6 @@
 import { nearest, spaces, wallBoxes } from '../../shared/space.mjs';
 import { isoDay } from '../widgets/dates';
-import { kinds, styles, type Shape } from '../../shared/kinds.mjs';
+import { framed, frameLooks, kinds, styles, type Shape } from '../../shared/kinds.mjs';
 import type { Snapshot, Content, RoomRow, Thing, Entry } from './schema';
 const examples: Record<Shape, Content> = {
   door: {},
@@ -132,6 +132,7 @@ export function sampleWorld(id: string): Snapshot {
         <path d="M0 60 L${80-i} 40 L100 78 V100 H0Z" fill="#335466"/>
         <path d="M0 90 L100 ${50+i%30} V100 H0Z" fill="#1e343c"/></svg>`;
       t.content = { pictures: [{ width, height, url: 'data:image/svg+xml,' + encodeURIComponent(svg) }] };
+      t.look = frameLooks[i % frameLooks.length];
       t.title = 'Study ' + (i + 1);
       t.place = { room:'salon', surface:['back','left','right'][Math.floor(i/20)]!,
         x: (i%10 + 0.5) * (i < 20 ? 1.2 : 0.8), y: i%20 < 10 ? 1 : 2,
@@ -193,6 +194,11 @@ export function sampleWorld(id: string): Snapshot {
     }
   if (library || id === 'stressFloors') {
     if (library) {
+      const example = things.find(t => t.kind === 'painting')!;
+      frameLooks.forEach((look, i) => things.push({
+        ...example, id: 'trim-' + look, title: look, look,
+        place: { ...example.place, surface: 'left', x: 1 + i * 1.2, size: 0.68 },
+      }));
       room('landing', 'Floor 2', 'hall');
       rooms.at(-1)!.floor = 2;
       for (const t of things.filter(t => t.kind === 'door')) t.place.y = 1.15;
@@ -229,19 +235,23 @@ export function sampleEdit(s: Snapshot, name: string, args: Partial<Thing> & { p
   if (name === 'create_thing')
     return {
       ...s,
-      things: [...s.things, { id: 'local-' + s.seq, kind: args.kind!, title: '', flag: false, content: null, place: args.place! }],
+      things: [...s.things, { id: 'local-' + s.seq, kind: args.kind!, look: args.look, title: '', flag: false, content: null, place: args.place! }],
       seq: s.seq + 1,
     };
   if (name === 'delete_thing') return { ...s, things: s.things.filter((t) => t.id !== args.id) };
 
   return {
     ...s,
+    seq: s.seq + 1,
     things: s.things.map((t) => {
       if (args.pair && t.id === args.content?.to) return { ...t, content: { to: args.id } };
       if (t.id !== args.id) return t;
-      if (name === 'move_thing') return { ...t, place: args.place! };
+      const kind = args.kind ?? t.kind;
+      const look = args.look ?? (framed(kind) ? t.look : undefined);
+      const finish = framed(kind) && look !== t.look ? {look, photoOrder: s.seq + 1} : {look};
+      if (name === 'move_thing') return { ...t, ...(args.look ? finish : {}), place: args.place! };
       if (name === 'update_thing') {
-        if (!args.place) return { ...t, kind: args.kind!, look:args.look };
+        if (!args.place) return { ...t, kind, ...finish };
         const room = spaces(s.rooms).get(t.place.room)!;
         const boxes = wallBoxes(room, s.things);
         for (const surface of kinds[args.kind!]!.surfaces) {
