@@ -42,13 +42,13 @@ Existing refs match across writers. Only content is replaced. A replay returns u
 - `update_thing` changes title, flag, ref or kind. A swap keeps the content shape and must fit the current surface except for the explicit desk switch below.
 - `move_thing` takes an id and a complete new place. Either writer can move any object. `delete_thing` permanently removes it.
 - The [whole hall](world-format.md#hall-coordinates) is available. Use `end` instead of `back` there. Left x and floor y measure metres from the entrance. Right x = twice foyer depth in cells minus metres from the entrance. Keep footprints out of door bays and their first metre of floor. A room edit can require moving a thing first.
-- A place has room, surface, centre x and y in metres, size (0.25–3, default 1) and floor turn (0–3 clockwise quarter turns). Wall x runs from the left facing the wall, y from the floor up to the room’s height. Floor x and y start in the left corner by the door, y away from it. Supply both coordinates or let the server find the closest free centre to the floor midpoint or wall at eye level. Creation without place prefers the study, then the hall. Refusals suggest a free spot when possible.
+- A place has room, surface, centre x and y in metres, size (0.25–6, default 1) and floor turn (0–3 clockwise quarter turns). Wall x runs from the left facing the wall, y from the floor up to the room’s height. Floor x and y start in the left corner by the door, y away from it. Supply both coordinates or let the server find the closest free centre to the floor midpoint or wall at eye level. Creation without place prefers the study, then the hall. Refusals suggest a free spot when possible.
 - `list_events` takes after (exclusive seq) and limit (1–100). Follow next while more. Events identify actor, target and changed fields. Fetch affected rows again. On reset, reload the world. The last 1,000 changes remain. Times are Unix milliseconds.
-- `start_upload` gives a picture id and a one-use upload URL for 15 minutes. Keep both private until upload succeeds and exclude picture paths from logs. PUT up to 1,000,000 bytes directly to the returned URL without credentials (existing clients may still send the world bearer token). Expect 201. Send a matching image/png, image/jpeg, image/gif or image/webp Content-Type. GET the same URL with a world token or owner's session. Use the picture id in content. Capacity per world is 100 files, 400 things, 50 rooms and 20 named tokens.
+- `start_upload` gives a picture id and a one-use upload URL for 15 minutes. Keep both private until upload succeeds and exclude picture paths from logs. PUT up to 1,000,000 bytes directly to the returned URL without credentials (existing clients may still send the world bearer token). Expect 201. Send a matching image/png, image/jpeg, image/gif or image/webp Content-Type. GET the same URL with a world token or owner's session. Use the picture id in content. Capacity per world is 300 files, 400 things, 50 rooms and 20 named tokens.
 
 Read `get_guide.sounds` for built-in names and descriptions. Use `update_room({"id":"study","sound":"harp"})` with any room id from `get_world`, including the entire hall or yard. Use `none` for silence. Defaults are `keys` in rooms, `piano` in the hall and `birds` in the yard. Old values `room`, `hall` and `yard` still resolve to those sounds. V in the walk edits the same field. The personal volume slider and mute stay private.
 
-For a custom sound, call `start_upload({"type":"sound"})`. Keep both the returned `sound` id and one-use URL private until the upload succeeds. Check the URL belongs to the installation and PUT raw MP3 bytes (at most 5,000,000) with Content-Type audio/mpeg within 15 minutes, without credentials. After HTTP 201 use `update_room({"id":"study","sound":"<returned id>","volume":0.7})` with the actual room id from `get_world`. Optional volume ranges from 0 to 1. Pictures and sounds share 100 slots per world including active reservations. Reads require a world token or the owner's session and are privately cacheable.
+For a custom sound, call `start_upload({"type":"sound"})`. Keep both the returned `sound` id and one-use URL private until the upload succeeds. Check the URL belongs to the installation and PUT raw MP3 bytes (at most 5,000,000) with Content-Type audio/mpeg within 15 minutes, without credentials. After HTTP 201 use `update_room({"id":"study","sound":"<returned id>","volume":0.7})` with the actual room id from `get_world`. Optional volume ranges from 0 to 1. Pictures and sounds share 300 slots per world including active reservations. Reads require a world token or the owner's session and are privately cacheable.
 
 ## Floors
 
@@ -130,6 +130,24 @@ Timeline also accepts a year or year-month. Legacy date prefixes in detail or te
 Both sessions and tokens check the resulting entries on creation, upsert, full replacement, item patches and kind or metadata edits. A missing or unreadable date refuses the write with a message such as `timeline entry orsay needs a valid date (YYYY-MM-DD)`. No part of a refused batch commits. Empty collections are valid.
 
 For a switch between a wall date look and calendar, supply a place in the same `update_thing` call, e.g. `{"id":"events","kind":"calendar","place":{"room":"study","surface":"floor"}}`. The usual placement checks apply. The id and content stay intact.
+
+## Hanging photos
+
+Painting and gallery use the first picture. Fit it inside 1.3 × 1.15 m at its aspect ratio (default 4:3), multiply by 0.92 as in the original drawing, add 0.1888 m on each axis for wood and 3 cm clearance per side, then multiply by size (0.25–6). A new picture keeps its centre and shrinks if hemmed in. PUT returns measured width and height in pixels. Read photo on get_world things or pictures entries in get_thing content. Give public URLs both width and height or neither.
+
+For a row on the back wall of an empty Study, space centres by half the sum of neighbouring widths. These three boxes are 0.7178, 1.2468 and 1.3848 m wide. Their margins touch and their frames are 6 cm apart. Use real CORS-enabled URLs and the actual room id with `upsert_things`.
+
+```json
+{"things":[
+  {"ref":"portrait","kind":"painting","place":{"room":"study","surface":"back","x":2,"y":1.5},"content":{"pictures":[{"url":"https://example.org/portrait.jpg","width":400,"height":800}]}},
+  {"ref":"square","kind":"painting","place":{"room":"study","surface":"back","x":2.9823,"y":1.5},"content":{"pictures":[{"url":"https://example.org/square.jpg","width":600,"height":600}]}},
+  {"ref":"wide","kind":"painting","place":{"room":"study","surface":"back","x":4.2981,"y":1.5},"content":{"pictures":[{"url":"https://example.org/wide.jpg","width":800,"height":400}]}}
+]}
+```
+
+The game reads orientation and dimensions from upload headers. Server maintenance measures older files. Unknown dimensions reserve the default shape and the image fits inside it. A replacement yields to earlier photos and fixed objects. Writing can still grow around the reserved boxes. A card, desk frame or photobook keeps its own footprint.
+
+While carrying, hold + or − to resize. On the wall or floor the preview starts on the 10 cm grid and slides up to 30 cm to clear a neighbour, doorway or edge. G saves the exact green position. An explicit MCP position must already fit.
 
 ## Photo cards
 

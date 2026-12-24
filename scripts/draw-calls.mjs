@@ -29,7 +29,7 @@ import assert from 'node:assert/strict';
 const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
 const base = process.env.GAME_URL ?? 'http://127.0.0.1:8787';
-const where = flag('--showroom') || flag('--library') ? 'library' : flag('--demo') ? 'demo' : 'stress';
+const where = flag('--showroom') || flag('--library') ? 'library' : flag('--demo') ? 'demo' : flag('--gallery') ? 'stressGallery' : 'stress';
 const multi = where === 'stress' && !args.some(a => /^https?:/.test(a)) && !flag('--single');
 const url = args.find((a) => /^https?:/.test(a)) ?? `${base}/?${multi ? 'stressFloors' : where}&pixels=retro&steady`;
 
@@ -179,6 +179,23 @@ try {
       else await page.evaluate(([x, z, yaw]) => window.__wc.stand(x, z, yaw, 0), [spec.at.x, spec.at.z, spec.at.yaw]);
       await page.waitForTimeout(timed ? 1500 : 300);
       await settle();
+      if (where === 'stressGallery' && spec.go === 'salon') {
+        await page.waitForFunction(() => {
+          const maps = new Set();
+          window.__wc.scene().traverse(o => {
+            if (o.material?.map?.isCanvasTexture && o.name === "wall-photo") maps.add(o.material.map);
+          });
+          return maps.size >= 60;
+        }, null, {timeout: 90000});
+        await page.waitForTimeout(1500);
+        console.log('Unique scene canvas textures (RGBA8 incl. mipmaps, MiB)', await page.evaluate(() => {
+          const maps = new Set();
+          window.__wc.scene().traverse(o => {
+            if (o.material?.map?.isCanvasTexture) maps.add(o.material.map);
+          });
+          return [...maps].reduce((n,t) => n + t.image.width*t.image.height*4*(t.generateMipmaps ? 4/3 : 1),0)/1048576;
+        }));
+      }
       const start = await page.evaluate(() => window.__wc.state().player);
       let calls = NaN;
       let max = 0;

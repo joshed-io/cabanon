@@ -268,6 +268,8 @@ function Things({
   const enabled = useGame(s => s.showroom !== 'off');
   const preview = source.id === 'library' && layout.plans[zone - 1]?.room.name === 'bench' && enabled;
   const bench = preview ? layout.props.find(p => p.zone === zone && p.decor.type === 'bench') : undefined;
+  // Frame mouldings share the room bake. Faces keep their own images.
+  const photos = layout.placements.filter(p => p.zone === zone && (p.widget.kind === 'painting' || p.widget.kind === 'gallery'));
   const painted = (
     <>
       <Surfaces meshes={surfaces.get(zone)} />
@@ -284,7 +286,7 @@ function Things({
         </AssetBoundary>
       ) : painted}
       {layout.placements
-        .filter((p) => p.zone === zone && (p.widget.flag || (!p.widget.decor && p.widget.type !== 'table')))
+        .filter((p) => p.zone === zone && !photos.includes(p) && (p.widget.flag || (!p.widget.decor && p.widget.type !== 'table')))
         .map((p) => (
           <Item key={p.widget.id} x={p.x} z={p.z} r={1.4 * p.widget.place.size}>
             <WidgetView p={p} source={source} style={layout.styles[p.zone]!} glow={depth} />
@@ -292,6 +294,11 @@ function Things({
         ))}
       <Inside>
         <Bake>
+          {photos.map(p => (
+            <Item key={p.widget.id} x={p.x} z={p.z} r={1.4 * p.widget.place.size}>
+              <WidgetView p={p} source={source} style={style} glow={depth} />
+            </Item>
+          ))}
           {zone === 0 &&
             layout.placements
               .filter((p) => p.zone === 0 && p.widget.place.surface === 'back')

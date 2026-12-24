@@ -23,7 +23,7 @@ export const shapes = {
   list: obj({ items: arr(obj({ id, text, done: bool, detail: text, link, date: id }, ['id', 'text'])) }, ['items']),
   number: obj({ label, value: num(), max: num(), unit: id }, ['label', 'value']),
   series: obj({ label, points: arr(obj({ t: id, v: num(), label }, ['t', 'v']), 365) }, ['label', 'points']),
-  pictures: obj({ pictures: arr(obj({ picture: id, url: link, caption: label }), 30) }, ['pictures']),
+  pictures: obj({ pictures: arr(obj({ picture: id, url: link, width: int(1), height: int(1), caption: label }), 30) }, ['pictures']),
   pages: obj({ pages: arr(obj({ id, title: label, date: id, text }, ['id', 'text'])) }, ['pages']),
   feed: obj({ lines: arr(line) }, ['lines']),
   question: obj(
@@ -94,7 +94,7 @@ const room = {
   height: { ...num(2.6, 8), multipleOf: 0.1 },
   order: int(0, 10000),
 };
-const place = obj({ room: id, surface: one([...walls, 'floor']), x: num(), y: num(), size: num(0.25, 3), turn: int(0, 3) }, [
+const place = obj({ room: id, surface: one([...walls, 'floor']), x: num(), y: num(), size: num(0.25, 6), turn: int(0, 3) }, [
   'room',
 ]);
 const details = { look: one(signLooks), title: label, flag: bool, ref: id, kind: one(Object.keys(kinds)) };
@@ -146,11 +146,12 @@ export const guide = {
   styles,
 
   rules: [
+    "Painting and gallery use the first picture. Fit it inside 1.3 × 1.15 m at its aspect ratio (default 4:3), multiply by 0.92 as in the original drawing, add 0.1888 m on each axis for wood and 3 cm clearance per side, then multiply by size (0.25–6). A new picture keeps its centre and shrinks if hemmed in. PUT returns measured width and height in pixels. Read photo on get_world things or pictures entries in get_thing content. Give public URLs both width and height or neither. Example upsert_things({\"things\":[{\"ref\":\"portrait\",\"kind\":\"painting\",\"place\":{\"room\":\"study\",\"surface\":\"back\",\"x\":2,\"y\":1.5},\"content\":{\"pictures\":[{\"url\":\"https://example.org/portrait.jpg\",\"width\":400,\"height\":800}]}},{\"ref\":\"square\",\"kind\":\"painting\",\"place\":{\"room\":\"study\",\"surface\":\"back\",\"x\":2.9823,\"y\":1.5},\"content\":{\"pictures\":[{\"url\":\"https://example.org/square.jpg\",\"width\":600,\"height\":600}]}},{\"ref\":\"wide\",\"kind\":\"painting\",\"place\":{\"room\":\"study\",\"surface\":\"back\",\"x\":4.2981,\"y\":1.5},\"content\":{\"pictures\":[{\"url\":\"https://example.org/wide.jpg\",\"width\":800,\"height\":400}]}}]})",
     'Door stands on a wall outside the yard (y = 1.15 × size). Opening a new floor pairs foyer doors. Use another door id or ref as to, stored by id. Example upsert_things({"things":[{"ref":"a","kind":"door","place":{"room":"hall"},"content":{"to":"b"}},{"ref":"b","kind":"door","place":{"room":"study"},"content":{"to":"a"}}]}).',
     'Card has a fixed 1.2 × 1.5 m face. Example: {"kind":"card","title":"Pancakes","content":{"text":"**Serves two**","url":"https://example.org/photo.jpg","link":"https://example.org/recipe"}}. Any words kind takes one optional picture (uploaded id) or url, never both. Only card shows it on the wall.',
     'Use kind sign with top-level look plaque (default), banner, chalk or neon. Old poster, chalkboard and journal kinds still work. Change look with update_thing.',
     'Timer content is {minutes:12} for twelve minutes. Without content it defaults to five. Only the duration is shared. Tray ticks use update_items. Flashcards use question.cards.',
-    'start_upload({type:"sound"}): PUT MP3 to the private url with Content-Type audio/mpeg. After 201 use update_room with id, sound (returned id, a name from sounds or none) and optional volume 0–1. Pictures and sounds share 100 slots.',
+    'start_upload({type:"sound"}): PUT MP3 to the private url with Content-Type audio/mpeg. After 201 use update_room with id, sound (returned id, a name from sounds or none) and optional volume 0–1. Pictures and sounds share 300 slots.',
     'Check existing refs before writing. Each ref is unique across this world.',
     'Place centres in metres. Indoor wall height 2.6–8 m in 0.1 m steps, default 3. Set height on rooms and halls with update_room. Example create_room({"name":"Salon","kind":"gallery","width":6,"depth":4,"height":6}). Automatic wall placement prefers 1.5 m. On floor y runs away from door, turn is clockwise quarter turns. Supply both x and y or neither.',
     'Floors 1–10, 50 rooms total including halls and yard. create_room({name:"Loft",floor:2}) adds the next floor if needed and returns its new hall as landing. Default floor 1. No gaps. update_room with a different floor appends an ordinary room there and can also create the next floor. Only delete an empty top landing after removing its rooms.',

@@ -1,3 +1,4 @@
+import { dimensions } from './dimensions.mjs';
 import { randomId } from './crypto.mjs';
 
 // Each attempt gets its own key. Queue it first in case the request dies.
@@ -24,5 +25,13 @@ export async function maintain(db, files) {
     if (copy.length !== bytes.length || !copy.every((v, i) => v === bytes[i])) throw Error('File verification failed');
     await db.run('UPDATE pictures SET object_key=?,size=?,bytes=NULL WHERE world=? AND id=? AND bytes IS NOT NULL',
       [key, bytes.length, row.world, row.id]);
+  }
+  const pending = await db.all("SELECT world,id,object_key FROM pictures WHERE mime LIKE 'image/%' AND width IS NULL AND object_key IS NOT NULL LIMIT 8");
+  for (const row of pending) {
+    const file = await files.get(row.object_key);
+    if (!file) continue;
+    const { width, height } = dimensions(new Uint8Array(await file.arrayBuffer()));
+    await db.run('UPDATE pictures SET width=?,height=? WHERE world=? AND id=? AND width IS NULL',
+      [width, height, row.world, row.id]);
   }
 }

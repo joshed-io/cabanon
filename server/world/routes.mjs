@@ -1,3 +1,4 @@
+import { measured, pictureSizes } from '../dimensions.mjs';
 import { randomId, sha256 } from '../crypto.mjs';
 import { ring, configure } from './doorbell.mjs';
 import { starter, scope } from './store.mjs';
@@ -75,9 +76,10 @@ export async function worldRoute(req, url, db, { files, send, waitUntil, cleanSt
       'SELECT data,content FROM things WHERE @scope AND id IN (SELECT value FROM json_each(?))',
       JSON.stringify(ids),
     );
+    const sizes = rows.some(r => r.content?.includes('"pictures"')) ? await pictureSizes(scoped) : new Map();
     return json(
       200,
-      rows.map((r) => ({ ...JSON.parse(r.data), content: JSON.parse(r.content) })),
+      rows.map((r) => ({ ...JSON.parse(r.data), content: measured(JSON.parse(r.content), sizes) })),
     );
   }
   if (section === 'state' && !key && method === 'PUT') {

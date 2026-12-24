@@ -247,12 +247,12 @@ it('accepts just the address once, scopes the write and keeps reads private', as
   expect(await refused(expired.url)).toBe(missing);
 });
 
-it('accepts a session upload at the size limit and caps reservations at 100', async () => {
+it('accepts a session upload at the size limit and caps reservations at 300', async () => {
   const { url } = await play('start_upload', {});
   const bytes = new Uint8Array(1000000);
   bytes.set(png);
   expect((await upload(url, bytes, { cookie })).status).toBe(201);
-  for (let i = 1; i < 99; i++) await call('start_upload');
+  for (let i = 1; i < 299; i++) await call('start_upload');
   const reserve = () => rpc('tools/call', { name: 'start_upload', arguments: {} });
   const results = await Promise.all([reserve(), reserve()]);
   const replies = await Promise.all(results.map(r => r.json()));
@@ -709,4 +709,30 @@ it('uses indoor wall metres for both writers and refuses to strand a high piece'
   const high = await play('create_thing', {kind:'sign', place:{room:id, surface:'back', x:4, y:7.5}});
   await call('update_room', {id, height:7.9}, token, new RegExp(high.id));
   expect((await call('get_world')).rooms.find(r => r.id === id).height).toBe(8);
+});
+
+it('measures uploads, backfills old files and exposes identical dimensions to both readers', async () => {
+  const { url, picture } = await call('start_upload');
+  expect(await (await upload(url)).json()).toEqual({picture,width:1,height:1});
+  await db.run('UPDATE pictures SET width=NULL,height=NULL WHERE id=?',[picture]);
+  const {id} = await call('create_thing',{kind:'painting',content:{pictures:[{picture}]}});
+  await maintain(db,files);
+  const t = await call('get_thing',{id});
+  expect(t.content.pictures[0]).toEqual({picture,width:1,height:1});
+  expect((await call('get_world')).things.find(t => t.id === id).photo).toEqual({width:1,height:1});
+  expect((await session(base+'/things',{ids:[id]}))[0]).toEqual(t);
+});
+
+it('packs a mixed batch at exact metres and accepts a wider replacement in place', async () => {
+  const make = (ref,x,width,height) => ({ref,kind:'painting',place:{room:'study',surface:'back',x,y:1.5},
+    content:{pictures:[{url:'https://example.org/'+ref,width,height}]}});
+  const things = [make('portrait',2,1,2),make('square',2.9823,1,1),make('wide',4.2981,2,1)];
+  expect((await call('upsert_things',{things})).made).toHaveLength(3);
+  const {id,place} = (await call('get_world')).things.find(t => t.ref==='portrait');
+  await call('set_content',{id,content:things[2].content});
+  expect((await call('move_thing',{id,place})).place).toEqual(place);
+  await call('move_thing',{id,place:{...place,x:2.1}},token,/overlapping/);
+  const {id:room} = await call('create_room',{name:'Large',width:10,depth:10});
+  await call('create_thing',{kind:'frame',place:{room,surface:'floor',size:6}});
+  await call('create_thing',{kind:'frame',place:{room,surface:'floor',size:6.1}},token,/6/);
 });

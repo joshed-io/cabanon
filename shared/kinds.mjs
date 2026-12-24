@@ -15,7 +15,7 @@ group('list', 'tray calendar', 1, 0.8, floor);
 group('number', 'gauge progress', 1.2, 0.8);
 group('number', 'jar', 1, 0.8, floor);
 group('series', 'chart month scoreboard', 1.6, 1.2);
-group('pictures', 'painting gallery', 1.6, 1.2);
+group('pictures', 'painting gallery', 1.3848, 1.0858);
 group('pictures', 'frame photobook', 1, 0.8, floor);
 group('pages', 'book documents diary', 1, 0.8, floor);
 group('feed', 'mailbox', 1.2, 1);

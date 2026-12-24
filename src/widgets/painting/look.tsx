@@ -1,25 +1,32 @@
 import type { PaintingBody } from './fields';
-import { Box, Interactable, usePicture, type LookProps } from '../../game/parts';
+import { Box, Interactable, Plate, usePicture, type LookProps } from '../../game/parts';
 import { shade } from '../../game/textures';
+import { photoBox, photoBorder, photoScale } from '../../../shared/space.mjs';
 
-/** One framed picture, fitted to its share of the wall whatever its shape. */
+/** The whole picture, within the same frame the placement preview reserved. */
 export default function Painting({ p, style, source }: LookProps<PaintingBody>) {
   const widget = p.widget;
-  const { pic, failed } = usePicture(source, widget.image, p.zone);
-  // Fit the canvas in its share of the wall, whatever the picture's shape: one face, or two for a large one.
-  const [maxW, maxH] = p.span === 2 ? [2.9, 1.9] : [1.3, 1.15];
-  const aspect = pic?.aspect ?? 4 / 3;
+  const [width, height] = p.footprint ?? photoBox(widget.kind, widget.content)!;
+  const maxW = Math.max(0.001, width - photoBorder);
+  const maxH = Math.max(0.001, height - photoBorder);
+  const side = Math.max(maxW, maxH) * widget.place.size * 400;
+  const { pic, failed } = usePicture(source, widget.image, p.zone, side);
+  const aspect = pic?.aspect ?? maxW / maxH;
   const w = Math.min(maxW, maxH * aspect);
   const h = w / aspect;
-  const blank = failed ? '#6d5f55' : '#b9ae99';
+  const wood = 0.14 * photoScale;
+  const plate = Math.min(0.86, w + wood - 0.02, (h + wood) * 2);
   return (
-    <Interactable p={p} box={{ size: [w + 0.3, h + 0.3, 0.3], at: [0, 0, 0.15] }}>
-      <Box size={[w + 0.14, h + 0.14, 0.05]} at={[0, 0, 0.025]} color={shade(style.wood, -0.04)} />
-      <Box size={[w + 0.06, h + 0.06, 0.02]} at={[0, 0, 0.052]} color="#b8944a" />
-      <mesh position={[0, 0, 0.066]}>
+    <Interactable p={p}>
+      <Box size={[w + wood, h + wood, 0.046]} at={[0, 0, 0.023]} color={shade(style.wood, -0.04)} />
+      <Box size={[w + 0.055, h + 0.055, 0.018]} at={[0, 0, 0.048]} color="#b8944a" />
+      <mesh position={[0, 0, 0.061]} name={pic ? 'wall-photo' : 'empty-photo'}>
         <planeGeometry args={[w, h]} />
-        {pic ? <meshBasicMaterial map={pic.texture} color="#d9d4cc" /> : <meshLambertMaterial color={blank} />}
+        {pic ? <meshBasicMaterial map={pic.texture} color="#d9d4cc" /> : <meshLambertMaterial color={failed ? '#6d5f55' : '#b9ae99'} />}
       </mesh>
+      <group position={[0, -(h + wood) / 2 + plate * 0.085, 0.068]} scale={plate / 0.94}>
+        <Plate widget={widget} at={[0.94, 0, 0]} />
+      </group>
     </Interactable>
   );
 }

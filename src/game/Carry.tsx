@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Vector3, DoubleSide, type Group, type MeshBasicMaterial } from 'three';
 import { kinds } from '../../shared/kinds.mjs';
-import { sheet } from '../../shared/space.mjs';
+
 import { explain } from '../account/api';
 import type { Source } from '../source/types';
 import { aimPlace } from '../world/build';
@@ -33,7 +33,7 @@ export function buildKey(code: string, repeat: boolean, source: Source) {
     if (!repeat && kinds[hand.kind]!.surfaces.includes('floor')) game.set({ hand: { ...hand, turn: (hand.turn + 1) % 4 }, issue: '' });
   } else if (['Equal', 'Minus', 'NumpadAdd', 'NumpadSubtract'].includes(code)) {
     const delta = code === 'Equal' || code === 'NumpadAdd' ? 0.1 : -0.1;
-    game.set({ hand: { ...hand, size: Math.min(3, Math.max(0.25, Number((hand.size + delta).toFixed(4)))) }, issue: '' });
+    game.set({ hand: { ...hand, size: Math.min(6, Math.max(0.25, Number((hand.size + delta).toFixed(4)))) }, issue: '' });
   } else return false;
   return true;
 }
@@ -65,7 +65,7 @@ export function Carry({ layout, things }: { layout: Layout; things: Thing[] }) {
   const direction = useMemo(() => new Vector3(), []);
   useFrame(({ camera }) => {
     if (!hand || !root.current) return;
-    const current = hand.id && (kinds[hand.kind]!.shape === 'words' || sheet(hand.kind))
+    const current = hand.id
       ? things.find(t => t.id === hand.id) : undefined;
     const hit = !paused() ? aimPlace(layout, camera.position, camera.getWorldDirection(direction),
       current ? { ...hand, content: current.content } : hand) : null;
@@ -74,7 +74,8 @@ export function Carry({ layout, things }: { layout: Layout; things: Thing[] }) {
     ghost.hand = hand;
     root.current.visible = !!hit;
     const outside = game.get().zone === layout.yard?.zone;
-    game.set({ reason: hit?.reason ?? (outside ? 'Step onto the yard plot' : 'Aim into the room or hall') });
+    const dims = hit?.footprint.map(v => (v * hand.size).toFixed(2));
+    game.set({ dimensions: dims ? (hand.turn % 2 ? dims.reverse() : dims).join(' × ') + ' m' : '', reason: hit?.reason ?? (outside ? 'Step onto the yard plot' : 'Aim into the room or hall') });
     if (!hit) return;
     const { pose, place, footprint } = hit;
     root.current.scale.set(hand.size * footprint[0], hand.size * footprint[1], 1);

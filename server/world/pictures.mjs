@@ -1,3 +1,4 @@
+import { dimensions } from '../dimensions.mjs';
 import { stage } from '../files.mjs';
 import { randomId } from '../crypto.mjs';
 import { check } from './schema.mjs';
@@ -11,11 +12,11 @@ export async function reserve(db, origin, now, category = 'picture') {
   const row = await db.first(
     `WITH target AS (SELECT id FROM worlds WHERE owner=? AND id=?)
      INSERT INTO pictures(world,id,created,category) SELECT id,?,?,? FROM target
-     WHERE (SELECT COUNT(*) FROM pictures WHERE world=target.id)<100 RETURNING id`,
+     WHERE (SELECT COUNT(*) FROM pictures WHERE world=target.id)<300 RETURNING id`,
     picture,
     now, category,
   );
-  check(row, 'Picture limit shared with sounds (100 files per world)', 409);
+  check(row, 'Picture limit shared with sounds (300 files per world)', 409);
   const url = origin + '/api/worlds/' + db.id + '/pictures/' + picture;
   return { [category]: picture, url, max_bytes: cap(category), expires: now + lifetime };
 }
@@ -60,7 +61,7 @@ export async function picture(db, id, req, now, json, raw, files) {
   const chunks = [];
   let size = 0;
   const reader = req.body.getReader();
-  while (!length || size < 12) {
+  while (category === 'picture' || !length || size < 12) {
     const { done, value } = await reader.read();
     if (done) break;
     if (size + value.length > MAX) {
@@ -103,17 +104,18 @@ export async function picture(db, id, req, now, json, raw, files) {
     },
     cancel: () => reader.cancel(),
   });
+  const pixels = category === 'picture' ? dimensions(new Uint8Array(await new Blob(chunks).arrayBuffer())) : null;
   const key = await stage(raw, files, body, length || size);
   const row = await db.first(
     `WITH target AS (SELECT id,world FROM pictures WHERE @scope AND id=?)
-     UPDATE pictures SET object_key=?,size=?,mime=? WHERE (id,world) IN target
+     UPDATE pictures SET object_key=?,size=?,mime=?,width=?,height=? WHERE (id,world) IN target
      AND mime IS NULL AND created>? RETURNING id`,
-    id, key, length || size, type, now - lifetime,
+    id, key, length || size, type, pixels?.width ?? null, pixels?.height ?? null, now - lifetime,
   );
   if (!row) {
     await files.delete(key);
     await raw.run('DELETE FROM file_cleanup WHERE object_key=?', [key]);
   }
   check(row, unavailable, 404);
-  return json(201, { [category]: id });
+  return json(201, { [category]: id, ...(pixels?.width ? pixels : {}) });
 }

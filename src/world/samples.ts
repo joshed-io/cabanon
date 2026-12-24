@@ -119,6 +119,26 @@ export function sampleWorld(id: string): Snapshot {
     });
   }
   room('hall', 'Hall', 'hall');
+  if (id === 'stressGallery') {
+    room('salon', 'Salon');
+    rooms[1]!.width = 6;
+    for (let i = 0; i < 60; i++) {
+      add('salon', 'painting', 0);
+      const t = things.at(-1)!;
+      const [width, height] = [[600, 900], [960, 540], [800, 800]][i % 3]! as [number, number];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <rect width="100" height="100" fill="hsl(${i*47},36%,70%)"/>
+        <circle cx="${20+i}" cy="32" r="16" fill="#ffdf92"/>
+        <path d="M0 60 L${80-i} 40 L100 78 V100 H0Z" fill="#335466"/>
+        <path d="M0 90 L100 ${50+i%30} V100 H0Z" fill="#1e343c"/></svg>`;
+      t.content = { pictures: [{ width, height, url: 'data:image/svg+xml,' + encodeURIComponent(svg) }] };
+      t.title = 'Study ' + (i + 1);
+      t.place = { room:'salon', surface:['back','left','right'][Math.floor(i/20)]!,
+        x: (i%10 + 0.5) * (i < 20 ? 1.2 : 0.8), y: i%20 < 10 ? 1 : 2,
+        turn:0, size: [0.5, 0.42, 0.55, 0.48][i%4]! * (i < 20 ? 1.25 : 1) };
+    }
+    return { id, name:'Salon', rooms, things, seq:0, settings:{ time:'day', yard:false, last_place:null } };
+  }
   room('yard', 'Yard', 'yard');
   if (!stress) {
     add('hall', 'sign', 1);

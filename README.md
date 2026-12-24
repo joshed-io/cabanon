@@ -57,8 +57,8 @@ Optional **Settings → Doorbell** sends signed hints about player edits to your
 | `F` | Full screen on and off (or the Full screen button at the top). `Esc` also leaves it. |
 | `M` | The map. Choose any floor’s landing or room by button, or click the current floor plan. Choose a flagged piece below the plan to stand in front of it. |
 | `B` | Browse the catalogue by content shape and pick something to carry. |
-| `G` | Lift the piece under the gold square. Press G again to set it down on the 10 cm grid. A red footprint means the spot is blocked. |
-| `+` / `−`, `R` | Resize by 10 percentage points or turn a floor piece clockwise by 90°. |
+| `G` | Lift the piece under the gold square. Press G again to set it down. The 10 cm grid slides up to 30 cm to clear an edge. A red footprint means the spot is blocked. |
+| `+` / `−`, `R` | Hold to resize from 25% to 600% by 10 percentage points or turn a floor piece clockwise by 90°. |
 | `Esc` | Cancel a carry or close the open panel. When the mouse is free, hands empty and full screen off, save your place and leave. |
 
 Open a piece with **E** to change its look or delete it with confirmation. Expand **Arrange** at the bottom of any piece for these actions. Words and answers open for reading. Choose Edit to replace the reading with the original text. Save with Ctrl or Command + Enter. Escape keeps a draft until close, Cancel discards it. Line breaks, headings, bold, italics and lists carry through to written faces. Signs grow where there is room. Read the full text with E. Looks keep the content and must fit the current surface. You can walk or use the map while carrying. The original stays in place until you drop it. The whole hall takes pieces, including the passage and far wall. Leave doorways clear. A red preview explains the refusal and shows Esc to cancel. The yard plot still has fixed boundaries.
@@ -190,3 +190,17 @@ For keyboard regression checks, `card-keys` clicks the card, turns and navigates
 pnpm play saved q m click:Study piece:flashcards e card-keys Space shot ArrowRight shot Escape piece:jar e plus-three shot Escape shot piece:tray e tray-ends shot tick Escape shot
 pnpm play library q exhibit:documents:full shot e shot Escape exhibit:documents:typical shot exhibit:tray:typical shot
 ```
+
+## Hanging photos
+
+[Painting and gallery](docs/world-format.md#hanging-photos) take their shape from the first picture. The preview shows the width and height in metres. Pictures and sounds share 300 slots. A 60-photo room uses 60 of the 400 thing slots.
+
+`photos` uploads three PNGs and stages a sign and desk frame in a disposable Study. `see:ref` faces one. `hang:x:y` and `ground:x:y` aim at the back wall or floor in study metres. `resize:n` sends n repeated plus presses (negative for minus). `swap` replaces the portrait and waits for the narrower fit. Replay with
+
+```sh
+pnpm play saved q photos door:study walk:w:2 goto:study shot see:wide g shot hang:6.5:1.5 resize:10 shot g see:portrait g shot Escape e shot Escape see:square g shot hang:3:1.5 shot hang:3.9:1.5 shot g places swap shot see:square g resize:-7 hang:3:2 shot g places see:label g hang:2.1:1.5 shot g see:desk g ground:0.4:4 shot g places
+pnpm play stressGallery q goto:salon shot
+node scripts/draw-calls.mjs --gallery --budget
+```
+
+With a built server running, the last command measures `?stressGallery`, one 6 × 4 cell room with 60 distinct generated studies. It estimates unique scene canvas texture memory as RGBA8 plus mipmaps after all 60 load. It excludes CPU copies and driver overhead.

@@ -8,7 +8,7 @@ import type { Widget } from '../world/schema';
 // rarely and re-renders whoever reads it.
 
 type Showroom = 'off' | 'loading' | 'ready' | 'failed';
-const idle = { crossing: null,  showroom: 'off' as Showroom, soundOpen: false, catalogue: false, hand: null, saving: false, issue: '', reason: '' };
+const idle = { crossing: null,  showroom: 'off' as Showroom, soundOpen: false, catalogue: false, hand: null, saving: false, issue: '', dimensions: '', reason: '' };
 export type GameState = {
   crossing: { route: NonNullable<Widget['route']>; phase: 'out' | 'move' | 'in' } | null;
   showroom: Showroom;
@@ -17,6 +17,7 @@ export type GameState = {
   hand: Hand | null;
   saving: boolean;
   issue: string;
+  dimensions: string;
   reason: string;
   /** The widget the player is looking at, close enough to use. */
   target: Widget | null;

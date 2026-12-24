@@ -66,17 +66,20 @@ export type Picture = { texture: THREE.Texture; aspect: number };
 const pictures = new WeakMap<Source, Map<string, Promise<Picture>>>();
 
 /** An image as a texture, scaled down to what a painting needs. */
-export function picture(source: Source, path: string): Promise<Picture> {
+export function picture(source: Source, path: string, side = MAX_SIDE): Promise<Picture> {
   let bySource = pictures.get(source);
   if (!bySource) pictures.set(source, (bySource = new Map()));
-  let p = bySource.get(path);
+  // Bucket by wall size so nearby sizes can share one texture.
+  const limit = Math.min(1536, Math.max(64, Math.ceil(side / 64) * 64));
+  const key = limit + ':' + path;
+  let p = bySource.get(key);
   if (!p) {
     p = imageBlob(source, path)
       .then(decode)
       .then((img) => {
         const w = img.naturalWidth || 400;
         const h = img.naturalHeight || 300;
-        const k = Math.min(1, MAX_SIDE / Math.max(w, h));
+        const k = Math.min(1, limit / Math.max(w, h), Math.sqrt(2_000_000 / (w*h)));
         const canvas = document.createElement('canvas');
         canvas.width = Math.max(1, Math.round(w * k));
         canvas.height = Math.max(1, Math.round(h * k));
@@ -85,8 +88,8 @@ export function picture(source: Source, path: string): Promise<Picture> {
         texture.colorSpace = THREE.SRGBColorSpace;
         return { texture, aspect: w / h };
       });
-    p.catch(() => bySource!.delete(path));
-    bySource.set(path, p);
+    p.catch(() => bySource!.delete(key));
+    bySource.set(key, p);
   }
   return p;
 }

@@ -31,14 +31,14 @@ export type Content = {
   points?: { t: string; v: number; label?: string }[];
   picture?: string;
   url?: string;
-  pictures?: { url?: string; picture?: string; caption?: string }[];
+  pictures?: { width?: number; height?: number; url?: string; picture?: string; caption?: string }[];
   prompt?: string;
   answer?: string;
   options?: Entry[];
   cards?: { id: string; front: string; back: string }[];
 };
 export type Place = { room: string; surface: string; x: number; y: number; size: number; turn: number };
-export type Thing = { look?: string; id: string; kind: string; place: Place; title: string; flag: boolean; content: Content | null };
+export type Thing = { photoOrder?: number; look?: string; id: string; kind: string; place: Place; title: string; flag: boolean; content: Content | null };
 export type RoomRow = { height?: number; floor?: number; sound?: string; volume?: number; id: string; name: string; kind: string; style: string; width: number; depth: number; order: number; note: string };
 export type Snapshot = {
   name: string;
@@ -150,6 +150,6 @@ export function project(s: Snapshot, cache: WeakMap<Thing, Widget> = new WeakMap
     rooms: rooms.filter((r) => r !== hall && r !== yard),
     // A sound edit should never rebuild the floor, geometry and lighting.
     architecture: JSON.stringify([rows.map(({ sound, volume, ...physical }) => physical), s.settings.yard, s.settings.time]),
-    structure: JSON.stringify([things.map((t) => [t.id, t.kind, t.place, sheet(t.kind) ? clipTier(t.content?.items?.length) : faceTier(t.content?.text)])]),
+    structure: JSON.stringify([things.map((t) => [t.id, t.kind, t.place, t.photoOrder, t.content?.pictures?.[0]?.width, t.content?.pictures?.[0]?.height, sheet(t.kind) ? clipTier(t.content?.items?.length) : faceTier(t.content?.text)])]),
   };
 }

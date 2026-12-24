@@ -7,7 +7,7 @@ import type { Snapshot } from './world/schema';
 
 const Walk = lazy(() => import('./Walk'));
 const params = new URLSearchParams(location.search);
-const sample = ['demo', 'library', 'stressFloors', 'stress'].find((k) => params.has(k));
+const sample = ['demo', 'library', 'stressFloors', 'stressGallery', 'stress'].find((k) => params.has(k));
 const id = params.get('world') || params.get('settings') || params.get('tokens');
 const base = '/api/worlds';
 type Row = { id: string; name: string };

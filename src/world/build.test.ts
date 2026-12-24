@@ -120,5 +120,29 @@ test('both sides of a low threshold close and the carry ghost reaches a tall wal
   const hand = { kind: 'sign', size: 1, turn: 0 };
   const at = (y: number) => preview(f, { x: f.x0 + 4, z: f.z0 - 5, y: 1.6 }, { x: 0, z: -3, y: y - 1.6 }, hand);
   expect(at(7.5)?.reason).toBe('');
-  expect(at(7.6)?.reason).toBeTruthy();
+  expect(at(7.6)?.place.y).toBeCloseTo(7.5);
+  expect(at(7.9)?.reason).toBeTruthy();
+});
+
+test('pictures slide to an exact edge, refuse deep overlap and shrink on replacement', () => {
+  const s = sampleWorld('stressGallery');
+  const [a,b] = s.things;
+  s.things = [a!, b!];
+  const portrait = {pictures:[{width:1,height:2}]};
+  const square = {pictures:[{width:1,height:1}]};
+  Object.assign(a!, {content:portrait,place:{...a!.place,x:2,y:1.5,size:1}});
+  Object.assign(b!, {content:square,place:{...b!.place,x:5,y:1.5,size:1}});
+  const f = buildLayout(project(s)).frames[1]!;
+  const aim = (x:number) => preview(f,{x:f.x0+x,y:1.5,z:f.z0-4},{x:0,y:0,z:-1},
+      {kind:'painting',id:b!.id,size:1,turn:0,content:square})!;
+  expect(aim(2.6).reason).toBeTruthy();
+  const flush = aim(2.7);
+  expect(flush.reason).toBe('');
+  expect(flush.place.x).toBeCloseTo(2.9823,8);
+  b!.place = flush.place;
+  a!.content = {pictures:[{width:2,height:1}]};
+  a!.photoOrder = 5;
+  const boxes = buildLayout(project(s)).frames[1]!.boxes!;
+  expect(boxes.get(a!.id)![0]).toBeCloseTo(0.7178);
+  expect(boxes.get(b!.id)![0]).toBeCloseTo(1.2468);
 });

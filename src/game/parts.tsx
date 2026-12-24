@@ -43,8 +43,6 @@ const wallFit: Record<string, number> = {
   choice: 0.76,
   chart: 0.98,
   scoreboard: 0.92,
-  painting: 0.92,
-  gallery: 0.92,
 };
 export function Interactable({
   p,
@@ -70,7 +68,8 @@ export function Interactable({
       rotation={[0, p.rotY, 0]}
       userData={{ widgetId: p.widget.id }}
     >
-      <Bake>{children}{plates[p.widget.kind] && <Plate widget={p.widget} at={plates[p.widget.kind]!}/>}</Bake>
+      {p.widget.kind === 'painting' || p.widget.kind === 'gallery' ? children :
+        <Bake>{children}{plates[p.widget.kind] && <Plate widget={p.widget} at={plates[p.widget.kind]!}/>}</Bake>}
     </group>
   );
 }
@@ -270,7 +269,7 @@ export function Markers() {
 }
 
 /** An image from the world as a texture, fetched when the player first steps into the room it hangs in. */
-export function usePicture(source: Source, image: string | undefined, zone: number): { pic: Picture | null; failed: boolean } {
+export function usePicture(source: Source, image: string | undefined, zone: number, side?: number): { pic: Picture | null; failed: boolean } {
   const here = useGame((s) => s.zone === zone);
   const [wanted, setWanted] = useState(false);
   const [pic, setPic] = useState<Picture | null>(null);
@@ -283,21 +282,19 @@ export function usePicture(source: Source, image: string | undefined, zone: numb
     if (!wanted || !image) return;
     let alive = true;
     setFailed(false);
-    picture(source, image).then(
+    picture(source, image, side).then(
       (pp) => alive && setPic(pp),
       () => alive && setFailed(true),
     );
     return () => {
       alive = false;
     };
-  }, [wanted, source, image]);
+  }, [wanted, source, image, side]);
   return { pic, failed };
 }
 
 // Where the object itself has no writing surface, use the frame or table edge.
 const plates: Record<string, [number, number, number]> = {
-  painting: [0.94, -0.49, 0.072],
-  gallery: [0.94, -0.49, 0.072],
   clock: [0.54, -0.22, 0.065],
   mailbox: [0.72, -0.39, 0.16],
   choice: [1, 0.55, 0.045],
@@ -305,7 +302,7 @@ const plates: Record<string, [number, number, number]> = {
 const tablePlate: [number, number, number] = [0.69, -0.046, 0.406];
 for (const name of ['answerphone', 'frame']) plates[name] = tablePlate;
 
-function Plate({ widget, at: [width, y, z] }: { widget: Widget; at: [number, number, number] }) {
+export function Plate({ widget, at: [width, y, z] }: { widget: Widget; at: [number, number, number] }) {
   const c = widget.content;
   const count = c?.pictures?.length ?? 0;
   const hint =

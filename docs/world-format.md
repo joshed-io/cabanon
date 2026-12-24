@@ -53,6 +53,24 @@ The walking client reads the world and cursor, then fills content in batches. Ev
 
 Each room may set `sound` to a [built-in name](../shared/sounds.mjs) from `get_guide.sounds`, `none` or the id returned by a successful MP3 upload. An omitted sound follows the room kind. Legacy values `room`, `hall` and `yard` resolve to `keys`, `piano` and `birds` respectively. Optional `volume` runs from 0 to 1 and defaults to 1. The player's master volume and mute are private to the account. See [the recordings](../public/sounds/README.md).
 
+## Hanging photos
+
+Painting and gallery use the first picture. Fit it inside 1.3 × 1.15 m at its aspect ratio (default 4:3), multiply by 0.92 as in the original drawing, add 0.1888 m on each axis for wood and 3 cm clearance per side, then multiply by size (0.25–6). A new picture keeps its centre and shrinks if hemmed in. PUT returns measured width and height in pixels. Read photo on get_world things or pictures entries in get_thing content. Give public URLs both width and height or neither.
+
+For a row on the back wall of an empty Study, space centres by half the sum of neighbouring widths. These three boxes are 0.7178, 1.2468 and 1.3848 m wide. Their margins touch and their frames are 6 cm apart. Use real CORS-enabled URLs and the actual room id with `upsert_things`.
+
+```json
+{"things":[
+  {"ref":"portrait","kind":"painting","place":{"room":"study","surface":"back","x":2,"y":1.5},"content":{"pictures":[{"url":"https://example.org/portrait.jpg","width":400,"height":800}]}},
+  {"ref":"square","kind":"painting","place":{"room":"study","surface":"back","x":2.9823,"y":1.5},"content":{"pictures":[{"url":"https://example.org/square.jpg","width":600,"height":600}]}},
+  {"ref":"wide","kind":"painting","place":{"room":"study","surface":"back","x":4.2981,"y":1.5},"content":{"pictures":[{"url":"https://example.org/wide.jpg","width":800,"height":400}]}}
+]}
+```
+
+The game reads orientation and dimensions from upload headers. Server maintenance measures older files. Unknown dimensions reserve the default shape and the image fits inside it. A replacement yields to earlier photos and fixed objects. Writing can still grow around the reserved boxes. A card, desk frame or photobook keeps its own footprint.
+
+While carrying, hold + or − to resize. On the wall or floor the preview starts on the 10 cm grid and slides up to 30 cm to clear a neighbour, doorway or edge. G saves the exact green position. An explicit MCP position must already fit.
+
 ## Photo cards
 
 Use `{"kind":"card","title":"Berry pancakes","content":{"text":"**20 minutes**","url":"https://example.org/berries.jpg","link":"https://example.org/recipe"}}` with `create_thing`. For `upsert_things`, add a stable `ref` to each object in `things`. Replace `url` with `picture` for a completed image upload in this world. Public HTTPS images need CORS for the wall. Use at most one image and keep its field in whole content replacements.

@@ -1,3 +1,4 @@
+import { measured, pictureSizes } from '../dimensions.mjs';
 import { resolveSound, sounds, soundChoices } from '../../shared/sounds.mjs';
 import { spaces, nearest, epsilon, wallBoxes } from '../../shared/space.mjs';
 import { randomId } from '../crypto.mjs';
@@ -34,13 +35,19 @@ async function validated(db, kind, value) {
     const ids = [];
     for (const item of data.pictures ?? [data]) {
       check(!!item.picture !== !!item.url, 'Give each picture exactly one of picture or url');
-      if (item.picture) ids.push(item.picture);
+      check((item.width == null) === (item.height == null), 'Supply width and height together');
+      if (item.picture) {
+        ids.push(item.picture);
+        delete item.width;
+        delete item.height;
+      }
     }
     if (ids.length) {
       const rows = await db.all(
-        'SELECT id FROM pictures WHERE @scope AND mime LIKE \'image/%\' AND id IN (SELECT value FROM json_each(?))',
+        'SELECT id,width,height FROM pictures WHERE @scope AND mime LIKE \'image/%\' AND id IN (SELECT value FROM json_each(?))',
         json(ids),
       );
+      if (shape === 'pictures') measured(data, new Map(rows.filter(r => r.width).map(({id,width,height}) => [id,{width,height}])));
       check(rows.length === new Set(ids).size, 'Use uploaded picture ids from this world', 404);
     }
   }
@@ -89,7 +96,8 @@ async function run(db, actor, name, args, origin, now) {
   if (name === 'get_thing') {
     const row = await read(id);
     check(row, 'Use a thing id from get_world', 404);
-    return { ...decode(row), content: JSON.parse(row.content) };
+    const content = JSON.parse(row.content);
+    return { ...decode(row), content: content?.pictures ? measured(content, await pictureSizes(db)) : content };
   }
   const changes = [];
   function change(type, target, fields, sql, ...params) {
@@ -106,27 +114,40 @@ async function run(db, actor, name, args, origin, now) {
   }).sort(roomOrder);
   const things = (await db.all('SELECT data FROM things WHERE @scope')).map(decode);
   const roomFor = (id) => rooms.find((r) => r.id === id);
-  if (name === 'get_world') return { ...w, settings: JSON.parse(w.settings), rooms, things };
+
   let plan = spaces(rooms);
   // Only placement needs the short text samples. Keep get_world and stored
   // metadata free of content, including during a batch of upserts.
   const samples = new Map();
-  if (['create_room', 'update_room', 'create_thing', 'move_thing', 'update_thing', 'upsert_things'].includes(name)) {
-    const rows = await db.all("SELECT id, substr(json_extract(content, '$.text'), 1, 512) AS sample, json_array_length(content, '$.items') AS itemCount FROM things WHERE @scope AND content IS NOT NULL");
-    for (const row of rows) samples.set(row.id, row);
+  if (['get_world', 'create_room', 'update_room', 'create_thing', 'move_thing', 'update_thing', 'upsert_things'].includes(name)) {
+    const rows = await db.all("SELECT id, json_extract(content, '$.pictures[0]') AS photo, substr(json_extract(content, '$.text'), 1, 512) AS sample, json_array_length(content, '$.items') AS itemCount FROM things WHERE @scope AND content IS NOT NULL");
+    const sizes = rows.some(r => r.photo) ? await pictureSizes(db) : new Map();
+    for (const row of rows) {
+      const photo = JSON.parse(row.photo);
+      if (photo?.picture) Object.assign(photo, sizes.get(photo.picture));
+      samples.set(row.id, { ...row, photo });
+    }
   }
-  const occupied = () => things.map(t => samples.has(t.id) ? { ...t, itemCount:samples.get(t.id).itemCount, content: { text: samples.get(t.id).sample ?? '' } } : t);
+  if (name === 'get_world') {
+    for (const t of things) {
+      const photo = samples.get(t.id)?.photo;
+      if (photo?.width) t.photo = { width: photo.width, height: photo.height };
+    }
+    return { ...w, settings: JSON.parse(w.settings), rooms, things };
+  }
+  const occupied = () => things.map(t => samples.has(t.id) ? { ...t, itemCount:samples.get(t.id).itemCount, content: { pictures:[samples.get(t.id).photo], text: samples.get(t.id).sample ?? '' } } : t);
   // A pre-existing unsupported piece can stay until its owner lifts it.
   // Don't let a new door or a shorter passage strand another one.
   function checkPlan(next) {
     const after = spaces(next.sort(roomOrder));
-    for (const { id, kind, place } of things) {
+    const all = occupied();
+    for (const { id, kind, place, content } of all) {
       const fits = room => {
-        const spot = nearest(room, [], kind, place);
+        const spot = nearest(room, [], kind, place, id, undefined, undefined, content);
         return spot && Math.hypot(spot.x - place.x, spot.y - place.y) <= epsilon;
       };
       if (fits(plan.get(place.room)) && !fits(after.get(place.room))) {
-        const spot = nearest(after.get(place.room), things, kind, place, id);
+        const spot = nearest(after.get(place.room), all, kind, place, id, wallBoxes(after.get(place.room), all), undefined, content);
         check(false, 'Move thing ' + id + ' clear of the new wall or doorway first.' + (spot ? ' Try place ' + json(spot) : ''), 409);
       }
     }
@@ -238,10 +259,10 @@ async function run(db, actor, name, args, origin, now) {
       title,
       flag,
       ref,
-      place: locate(place ? plan.get(place.room) : (plan.get('study') ?? plan.get('hall')), occupied(), kind, place ?? {}),
+      place: locate(place ? plan.get(place.room) : (plan.get('study') ?? plan.get('hall')), occupied(), kind, place ?? {}, undefined, content),
     };
     things.push(t);
-    if (content) samples.set(t.id, {sample:content.text, itemCount:content.items?.length});
+    if (content) samples.set(t.id, {photo:content.pictures?.[0], sample:content.text, itemCount:content.items?.length});
     change(
       'thing.created',
       { thing: t.id, room: t.place.room },
@@ -258,8 +279,19 @@ async function run(db, actor, name, args, origin, now) {
     const content = await contentFor(t.kind, t.id, value);
     const old = row ?? (await read(t.id));
     check(old, 'Read the world again', 409);
-    samples.set(t.id, {sample:content.text, itemCount:content.items?.length});
+    samples.set(t.id, {photo:content.pictures?.[0], sample:content.text, itemCount:content.items?.length});
     if (json(content) === old.content) return false;
+    if (content.pictures) {
+      const prior = JSON.parse(old.content)?.pictures?.[0];
+      const first = content.pictures[0];
+      if (prior?.picture !== first?.picture || prior?.url !== first?.url ||
+          prior?.width !== first?.width || prior?.height !== first?.height) {
+        t.photoOrder = w.seq + changes.length + 1;
+        change('thing.content', { thing: t.id }, ['content'],
+          'UPDATE things SET data=?,content=? WHERE world=? AND id=?', json(t), json(content), w.id, t.id);
+        return true;
+      }
+    }
     change(
       'thing.content',
       { thing: t.id },

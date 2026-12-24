@@ -7,7 +7,7 @@ import { createInterface } from 'node:readline';
 import { localGame, starter } from './local-game.mjs';
 
 const [mode = 'demo', ...steps] = process.argv.slice(2);
-assert(['demo', 'library', 'stress', 'saved'].includes(mode), 'Choose demo, library, stress or saved');
+assert(['demo', 'library', 'stress', 'stressGallery', 'saved'].includes(mode), 'Choose demo, library, stress, stressGallery or saved');
 await localGame(async (browser, origin) => {
   const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
   page.setDefaultTimeout(15000);
@@ -42,7 +42,7 @@ await localGame(async (browser, origin) => {
       if (!window.__wc) return { menu: !!document.querySelector('a[href^="?world="]') };
       const { player: { x, z, yaw, pitch }, zone, target, open, mapOpen, catalogue, hand } = window.__wc.state();
       return { height: window.__wc.state().height, floor: window.__wc.state().floor, showroom: window.__wc.state().showroom, audio: window.__wc.audio(), pose: [x, z, yaw, pitch].map(n => +n.toFixed(3)), zone, target, open, mapOpen, catalogue,
-        aimed: document.querySelector('.crosshair')?.dataset.on, carrying: !!hand, issue: window.__wc.state().issue, reason: hand && window.__wc.state().reason, locked: !!document.pointerLockElement, dialog: document.querySelector('dialog[open]')?.innerText.slice(0, 120) };
+        aimed: document.querySelector('.crosshair')?.dataset.on, carrying: !!hand, dimensions: hand && window.__wc.state().dimensions, issue: window.__wc.state().issue, reason: hand && window.__wc.state().reason, locked: !!document.pointerLockElement, dialog: document.querySelector('dialog[open]')?.innerText.slice(0, 120) };
     });
     console.log(action, JSON.stringify(state));
     assert.deepEqual(errors, []);
@@ -62,6 +62,67 @@ await localGame(async (browser, origin) => {
         // Entering a cold room mounts the target before its precise aim point exists.
         await page.waitForFunction(([id, d]) => window.__wc.face(id, d) && window.__wc.state().target === id, [id, distance]);
         if (value === 'card' && amount !== 'empty') await waitPhoto(id);
+        break;
+      }
+      case 'photos': {
+        assert(account);
+        const things = [];
+        for (const [ref,width,height,x,color] of [['portrait',240,480,3,'#255648'], ['square',360,360,5,'#b04b35'], ['wide',600,300,7,'#30598e']]) {
+          const png = await page.evaluate(([w,h,color]) => {
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = color;
+            ctx.fillRect(0,0,w,h);
+            ctx.fillStyle = '#ffdb80';
+            ctx.beginPath();
+            ctx.arc(w/2,h/2,80,0,Math.PI*2);
+            ctx.fill();
+            return canvas.toDataURL().split(',')[1];
+          }, [width,height,color]);
+          const {url,picture} = await account.mcp('start_upload');
+          const response = await fetch(url,{method:'PUT',headers:{'Content-Type':'image/png'},body:Buffer.from(png,'base64')});
+          assert.equal(response.status,201);
+          assert.deepEqual(await response.json(),{picture,width,height});
+          things.push({ref,kind:'painting',title:ref,place:{room:'study',surface:'back',x,y:1.5},content:{pictures:[{picture}]}});
+        }
+        things.push({ref:'label',kind:'sign',title:'Salon',place:{room:'study',surface:'back',x:1,y:1.5},content:{text:'Studies'}},
+          {ref:'desk',kind:'frame',title:'Desk',content:{pictures:[]},place:{room:'study',surface:'floor',x:2,y:4}});
+        await account.mcp('upsert_things',{things});
+        for (const t of (await account.mcp('get_world')).things) if (t.ref) fixtures.set(t.ref,t.id);
+        await page.waitForFunction(id => window.__wc.widgets().includes(id),fixtures.get('portrait'));
+        break;
+      }
+      case 'resize': {
+        const key = Number(value) > 0 ? 'Equal' : 'Minus';
+        for (let i=0; i<Math.abs(Number(value)); i++) await page.keyboard.down(key);
+        await page.keyboard.up(key);
+        break;
+      }
+      case 'hang':
+      case 'ground': {
+        // The study faces north. Locate its back wall from the portrait.
+        await page.evaluate(([id,x,y,floor]) => {
+          const wc = window.__wc;
+          wc.face(id,2);
+          const origin = wc.state().player;
+          const z = origin.z - 2.03;
+          wc.stand(origin.x - 3 + x, z + (floor ? 8-y : 0) + 2, 0, Math.atan2((floor ? 0 : y)-1.6,2));
+        },[fixtures.get('portrait'), Number(value), Number(amount), cmd==='ground']);
+        break;
+      }
+      case 'swap': {
+        const id = fixtures.get('portrait');
+        const {content} = await account.mcp('get_thing',{id:fixtures.get('wide')});
+        await account.mcp('set_content',{id,content});
+        await page.waitForFunction(id => {
+          let width = 0;
+          window.__wc.scene().traverse(o => {
+            if (o.userData.widgetId === id) { const face = o.getObjectByName('wall-photo'); if (face?.material.map.image.width > face?.material.map.image.height) width = face.geometry.parameters.width; }
+          });
+          return width > 0.52 && width < 0.54;
+        },id);
         break;
       }
       case 'cards': {
