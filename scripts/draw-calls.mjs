@@ -198,6 +198,9 @@ try {
       places.splice(0,places.length,{place:'Salon doorway',go:'salon',looks:around(8)});
       for(const [x,z] of [[16,6],[11,8],[11,3],[16,3],[21,3],[21,8]])
         places.push({place:'Salon '+x+','+z,at:{x,z,yaw:0},looks:around(8).map(l=>({...l,pitch:.35}))});
+      // The peak is in the back corners, looking up into two full walls at once.
+      for(const x of [10.4,21.6])
+        places.push({place:'Salon corner '+x,at:{x,z:2.4,yaw:0},looks:around(8).map(l=>({...l,pitch:.5}))});
     }
     if (flag('--showroom')) {
       await page.keyboard.press('m');
