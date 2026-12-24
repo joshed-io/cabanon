@@ -4,12 +4,23 @@ export const epsilon = 1e-8;
 // Old painting geometry was scaled as a group, including the wood.
 export const photoScale = 0.92;
 export const photoBorder = 0.14 * photoScale + 0.06;
-export function photoBox(kind, content) {
+// Total trim across both edges. Keep 3 cm of air per side.
+export function trim(look) {
+  switch (look) {
+    case 'gilt': return 0.32;
+    case 'black': case 'white': return 0.4;
+    case 'oak': return 0.18;
+    case 'none': return 0.012;
+    default: return photoBorder - 0.06;
+  }
+}
+export function photoBox(kind, content, look) {
   if (kind !== 'painting' && kind !== 'gallery') return;
   const first = content?.pictures?.[0];
   const aspect = first?.width && first.height ? first.width / first.height : 4/3;
   const width = Math.min(1.3, 1.15 * aspect) * photoScale;
-  return [width + photoBorder, width / aspect + photoBorder];
+  const border = trim(look) + 0.06;
+  return [width + border, width / aspect + border];
 }
 function halves(kind, { size, turn }, footprint = kinds[kind].footprint) {
   const dims = footprint.map((v) => (v * size) / 2);
@@ -74,7 +85,7 @@ export function obstruction(room, kind, p) {
 // Expand obstacles by the new footprint. The closest legal centre is
 // either at the requested x or along a vertical edge of one of these
 // rectangles. At each x sweep the blocked y intervals in sorted order.
-export function nearest(room, things, kind, p, skip, boxes, dims, content) {
+export function nearest(room, things, kind, p, skip, boxes, dims, content, look) {
   const floor = p.surface === 'floor';
   if (kind === 'door' && room.kind === 'yard') return;
   if ((room.kind === 'hall' && p.surface === 'back') || (p.surface === 'end' && room.kind !== 'hall')) return;
@@ -83,7 +94,7 @@ export function nearest(room, things, kind, p, skip, boxes, dims, content) {
   const width = 2 * (['left', 'right'].includes(p.surface) ? depth : room.width);
   const wall = room.height ?? 3;
   const height = floor ? 2 * depth : kind === 'door' ? Math.min(wall, 2.3 * p.size) : wall;
-  const [w, h] = halves(kind, p, dims ?? photoBox(kind, content));
+  const [w, h] = halves(kind, p, dims ?? photoBox(kind, content, look));
   if (w * 2 > width + epsilon || h * 2 > height + epsilon) return;
   const x0 = p.x ?? min + width / 2,
     y0 = p.y ?? (floor ? height / 2 : 1.5);
@@ -150,18 +161,20 @@ export function wallBoxes(room, things) {
   const boxes = new Map();
   // Protect every centre before growing frames. A replacement yields to
   // earlier pictures. Normal placements have already passed full-size fit.
-  const photos = local.filter(t => photoBox(t.kind, t.content));
-  for (const t of photos) boxes.set(t.id, [photoBorder, photoBorder]);
+  const photos = local.filter(t => photoBox(t.kind, t.content, t.look));
+  for (const t of photos) boxes.set(t.id, [0.06, 0.06]);
   photos.sort((a,b) => (a.photoOrder ?? 0) - (b.photoOrder ?? 0) || (a.id < b.id ? -1 : 1));
   for (const t of photos) {
-    const full = photoBox(t.kind, t.content);
+    const full = photoBox(t.kind, t.content, t.look);
     const fits = dims => nearest(room, local, t.kind, t.place, t.id, boxes, dims);
     if (fits(full) || (room.kind === 'hall' && t.place.surface === 'back')) {
       boxes.set(t.id, full);
       continue;
     }
     // Only constrained swaps and legacy placements need the search.
-    const scaled = k => full.map(v => photoBorder + (v - photoBorder) * k);
+    // Preserve legacy wood on constrained swaps where its trim still fits.
+    const base = (!t.look || t.look === 'wood') && fits([photoBorder, photoBorder]) ? photoBorder : 0.06;
+    const scaled = k => full.map(v => base + (v - base) * k);
     let lo = 0, hi = 1;
     for (let i = 0; i < 28; i++) {
       const mid = (lo + hi) / 2;

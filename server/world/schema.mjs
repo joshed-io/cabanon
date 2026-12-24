@@ -1,5 +1,5 @@
 import { sounds, soundChoices } from '../../shared/sounds.mjs';
-import { signLooks, catalogue, kinds, walls, rooms, styles } from '../../shared/kinds.mjs';
+import { frameLooks, signLooks, catalogue, kinds, walls, rooms, styles } from '../../shared/kinds.mjs';
 export function check(ok, message, status = 400) {
   if (!ok) throw Object.assign(new Error(message), { status });
 }
@@ -97,7 +97,7 @@ const room = {
 const place = obj({ room: id, surface: one([...walls, 'floor']), x: num(), y: num(), size: num(0.25, 6), turn: int(0, 3) }, [
   'room',
 ]);
-const details = { look: one(signLooks), title: label, flag: bool, ref: id, kind: one(Object.keys(kinds)) };
+const details = { look: str(), title: label, flag: bool, ref: id, kind: one(Object.keys(kinds)) };
 const content = { type: 'object', description: 'Use get_guide for the shape of this kind.' };
 const create = { ...details, place, content };
 
@@ -127,7 +127,7 @@ export const tools = {
   ),
   add_lines: tool('Append distinct feed lines, keeping the latest 100.', { id, lines: arr(line, 100, 1) }, ['id', 'lines']),
   update_thing: tool('Change title, flag, world-wide ref or a compatible kind in place. For a date look switching between desk and wall include place.', { id, ...details, place }, ['id']),
-  move_thing: tool('Move or resize a thing. Supply its new place.', { id, place }, ['id', 'place']),
+  move_thing: tool('Move or resize a thing. Supply its new place and optionally a frame look.', { id, place, look: str() }, ['id', 'place']),
   delete_thing: tool('Permanently delete a thing.', { id }, ['id']),
   upsert_things: tool(
     'Match by world-wide ref. Only content changes on existing things. Supply kind for new refs.',
@@ -141,7 +141,7 @@ export const guide = {
   sounds,
   kinds,
   shapes,
-  catalogue, signLooks,
+  catalogue, signLooks, frameLooks,
   roomKinds: rooms,
   styles,
 
@@ -149,6 +149,7 @@ export const guide = {
     "Painting and gallery use the first picture. Fit it inside 1.3 × 1.15 m at its aspect ratio (default 4:3), multiply by 0.92 as in the original drawing, add 0.1888 m on each axis for wood and 3 cm clearance per side, then multiply by size (0.25–6). A new picture keeps its centre and shrinks if hemmed in. PUT returns measured width and height in pixels. Read photo on get_world things or pictures entries in get_thing content. Give public URLs both width and height or neither. Example upsert_things({\"things\":[{\"ref\":\"portrait\",\"kind\":\"painting\",\"place\":{\"room\":\"study\",\"surface\":\"back\",\"x\":2,\"y\":1.5},\"content\":{\"pictures\":[{\"url\":\"https://example.org/portrait.jpg\",\"width\":400,\"height\":800}]}},{\"ref\":\"square\",\"kind\":\"painting\",\"place\":{\"room\":\"study\",\"surface\":\"back\",\"x\":2.9823,\"y\":1.5},\"content\":{\"pictures\":[{\"url\":\"https://example.org/square.jpg\",\"width\":600,\"height\":600}]}},{\"ref\":\"wide\",\"kind\":\"painting\",\"place\":{\"room\":\"study\",\"surface\":\"back\",\"x\":4.2981,\"y\":1.5},\"content\":{\"pictures\":[{\"url\":\"https://example.org/wide.jpg\",\"width\":800,\"height\":400}]}}]})",
     'Door stands on a wall outside the yard (y = 1.15 × size). Opening a new floor pairs foyer doors. Use another door id or ref as to, stored by id. Example upsert_things({"things":[{"ref":"a","kind":"door","place":{"room":"hall"},"content":{"to":"b"}},{"ref":"b","kind":"door","place":{"room":"study"},"content":{"to":"a"}}]}).',
     'Card has a fixed 1.2 × 1.5 m face. Example: {"kind":"card","title":"Pancakes","content":{"text":"**Serves two**","url":"https://example.org/photo.jpg","link":"https://example.org/recipe"}}. Any words kind takes one optional picture (uploaded id) or url, never both. Only card shows it on the wall.',
+    'Painting, gallery and desk frame accept top-level look from frameLooks. Default wood. update_thing changes a frame in place. move_thing can set it with the place. Total additions in metres including clearance are wood 0.1888, gilt 0.38, black or white 0.46, oak 0.24, none 0.072. Desk footprint stays fixed.',
     'Use kind sign with top-level look plaque (default), banner, chalk or neon. Old poster, chalkboard and journal kinds still work. Change look with update_thing.',
     'Timer content is {minutes:12} for twelve minutes. Without content it defaults to five. Only the duration is shared. Tray ticks use update_items. Flashcards use question.cards.',
     'start_upload({type:"sound"}): PUT MP3 to the private url with Content-Type audio/mpeg. After 201 use update_room with id, sound (returned id, a name from sounds or none) and optional volume 0–1. Pictures and sounds share 300 slots.',

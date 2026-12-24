@@ -33,6 +33,8 @@ group('list', 'upcoming', 1.5, 1.3);
 group('words', 'card', 1.2, 1.5);
 group('door', 'door', 1.2, 2.3);
 kinds.timer.shape = 'duration';
+export const frameLooks = ['wood', 'gilt', 'black', 'white', 'oak', 'none'];
+export const framed = kind => ['painting', 'gallery', 'frame'].includes(kind);
 export const signLooks = ['plaque', 'banner', 'chalk', 'neon'];
 export const catalogue = Object.keys(kinds).filter(k => !['poster','chalkboard','journal'].includes(k));
 kinds.month.shape = 'list';

@@ -2,7 +2,7 @@ import { kinds } from '../../shared/kinds.mjs';
 import { check } from './schema.mjs';
 
 import { nearest, epsilon, obstruction, wallBoxes } from '../../shared/space.mjs';
-export function locate(room, things, kind, input, skip, content) {
+export function locate(room, things, kind, input, skip, content, look) {
   check(room, 'Choose a room id from get_world', 404);
   const { surfaces } = kinds[kind];
   const p = { room: room.id, surface: input.surface, x: input.x, y: input.y, size: input.size ?? 1, turn: input.turn ?? 0 };
@@ -12,6 +12,7 @@ export function locate(room, things, kind, input, skip, content) {
   const old = skip && things.find(t => t.id === skip);
   if (old) {
     content = old.content;
+    look ??= old.look;
     if (['painting','gallery'].includes(old.kind) && ['painting','gallery'].includes(kind)
       && Object.keys(p).every(k => old.place[k] === p[k])) return old.place;
   }
@@ -19,7 +20,7 @@ export function locate(room, things, kind, input, skip, content) {
   const boxes = wallBoxes(room, things);
   const order = p.surface ? [p.surface, ...surfaces.filter((s) => s !== p.surface)] : surfaces;
   for (const surface of order) {
-    const spot = nearest(room, things, kind, { ...p, surface }, skip, boxes, undefined, content);
+    const spot = nearest(room, things, kind, { ...p, surface }, skip, boxes, undefined, content, look);
     if (!spot) continue;
     if ((p.surface && p.surface !== surface) || (p.x !== undefined && Math.hypot(spot.x - p.x, spot.y - p.y) > epsilon))
       check(false, (reason ? reason + '. ' : '') + 'Outside the room or overlapping. Try place ' + JSON.stringify(spot), 409);

@@ -3,11 +3,16 @@ import { resolveSound, sounds, soundChoices } from '../../shared/sounds.mjs';
 import { spaces, nearest, epsilon, wallBoxes } from '../../shared/space.mjs';
 import { randomId } from '../crypto.mjs';
 import { entryDate } from '../../shared/dates.mjs';
-import { kinds, shapeOf } from '../../shared/kinds.mjs';
+import { framed, frameLooks, signLooks, kinds, shapeOf } from '../../shared/kinds.mjs';
 import { check, parse, tools, guide, shapes } from './schema.mjs';
 import { locate } from './place.mjs';
 import { reserve } from './pictures.mjs';
 
+function validateLook(kind, look, moving = false) {
+  if (look === undefined) return;
+  const choices = framed(kind) ? frameLooks : kind === 'sign' && !moving ? signLooks : [];
+  check(choices.includes(look), choices.length ? 'For ' + kind + ' choose ' + choices.join(', ') : 'No look available here for ' + kind);
+}
 const json = JSON.stringify;
 // Upload dimensions belong to the file. Strip the read projection when
 // comparing and storing content so backfilled images stay silent on replay.
@@ -155,13 +160,13 @@ async function run(db, actor, name, args, origin, now) {
   function checkPlan(next) {
     const after = spaces(next.sort(roomOrder));
     const all = occupied();
-    for (const { id, kind, place, content } of all) {
+    for (const { id, kind, place, content, look } of all) {
       const fits = room => {
-        const spot = nearest(room, [], kind, place, id, undefined, undefined, content);
+        const spot = nearest(room, [], kind, place, id, undefined, undefined, content, look);
         return spot && Math.hypot(spot.x - place.x, spot.y - place.y) <= epsilon;
       };
       if (fits(plan.get(place.room)) && !fits(after.get(place.room))) {
-        const spot = nearest(after.get(place.room), all, kind, place, id, wallBoxes(after.get(place.room), all), undefined, content);
+        const spot = nearest(after.get(place.room), all, kind, place, id, wallBoxes(after.get(place.room), all), undefined, content, look);
         check(false, 'Move thing ' + id + ' clear of the new wall or doorway first.' + (spot ? ' Try place ' + json(spot) : ''), 409);
       }
     }
@@ -262,7 +267,7 @@ async function run(db, actor, name, args, origin, now) {
   async function create(item, id = pending.get(item.ref)?.id ?? randomId(), linked) {
     check(things.length < 400, 'Remove a thing first (400 maximum)');
     const { kind, title = '', flag = false, ref = null, place } = item;
-    check(!item.look || kind === 'sign', 'Only a sign takes look');
+    validateLook(kind, item.look);
     check(kind, 'Send kind when creating a new ref');
     unique(ref);
     const content = linked ?? (item.content ? await contentFor(kind, id, item.content) : null);
@@ -273,7 +278,7 @@ async function run(db, actor, name, args, origin, now) {
       title,
       flag,
       ref,
-      place: locate(place ? plan.get(place.room) : (plan.get('study') ?? plan.get('hall')), occupied(), kind, place ?? {}, undefined, content),
+      place: locate(place ? plan.get(place.room) : (plan.get('study') ?? plan.get('hall')), occupied(), kind, place ?? {}, undefined, content, item.look),
     };
     things.push(t);
     if (content) samples.set(t.id, {photo:content.pictures?.[0], sample:content.text, itemCount:content.items?.length});
@@ -390,8 +395,8 @@ async function run(db, actor, name, args, origin, now) {
     case 'update_thing': {
       unique(a.ref, id);
       Object.assign(t, a);
-      check(!a.look || t.kind === 'sign', 'Only a sign takes look');
-      if (t.kind !== 'sign') delete t.look;
+      validateLook(t.kind, a.look);
+      if (!framed(t.kind) && t.kind !== 'sign') delete t.look;
       const content = JSON.parse((await read(id)).content);
       const shape = shapeOf(old.kind, content);
       // Preserve swaps between empty legacy timers and furniture.
@@ -407,17 +412,21 @@ async function run(db, actor, name, args, origin, now) {
         check(remount,
           'Only include place when switching between desk and wall dates');
         t.place = locate(plan.get(a.place.room), occupied(), t.kind, a.place, id);
-      } else if (t.kind !== old.kind) locate(plan.get(t.place.room), occupied(), t.kind, t.place, id);
+      } else if (t.kind !== old.kind) locate(plan.get(t.place.room), occupied(), t.kind, t.place, id, undefined, t.look);
       break;
     }
     case 'move_thing': {
-      t.place = locate(plan.get(a.place.room), occupied(), t.kind, a.place, id);
+      validateLook(t.kind, a.look, true);
+      if (a.look) t.look = a.look;
+      t.place = locate(plan.get(a.place.room), occupied(), t.kind, a.place, id, undefined, t.look);
       type = 'thing.moved';
       break;
     }
     default:
       check(false, 'Unknown operation');
   }
+  if (['painting','gallery'].includes(t.kind) && (old.look ?? 'wood') !== (t.look ?? 'wood'))
+    t.photoOrder = w.seq + changes.length + 1;
   const fields = Object.keys({ ...old, ...t }).filter((k) => !equal(t[k], old[k]));
   if (fields.length) change(type, { thing: id }, fields, 'UPDATE things SET data=? WHERE world=? AND id=?', json(t), w.id, id);
   return finish(t);

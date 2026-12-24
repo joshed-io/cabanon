@@ -1,6 +1,6 @@
 import type { Content, Place, Room, RoomRow, Thing } from '../src/world/schema';
 export const epsilon: number;
-export function nearest(room: Room, things: Thing[], kind: string, place: Place, skip?: string, boxes?: Map<string, Dimensions>, dims?: Dimensions, content?: Content | null): Place | undefined;
+export function nearest(room: Room, things: Thing[], kind: string, place: Place, skip?: string, boxes?: Map<string, Dimensions>, dims?: Dimensions, content?: Content | null, look?: string): Place | undefined;
 export type Space = Room & { doors: [string,number][]; len?: number; side?: 'north'|'south'; start?: number };
 export function spaces(rooms: (Room | RoomRow)[]): Map<string, Space>;
 export function obstruction(room: Room, kind: string, place: Place): string;
@@ -10,6 +10,7 @@ export function wallBoxes(room: Room, things: Thing[]): Map<string, Dimensions>;
 export function clipTier(count?:number):number;
 export function sheet(kind: string): boolean;
 
+export function trim(look?: string): number;
 export const photoScale: number;
 export const photoBorder: number;
-export function photoBox(kind: string, content?: Content | null): Dimensions | undefined;
+export function photoBox(kind: string, content?: Content | null, look?: string): Dimensions | undefined;
