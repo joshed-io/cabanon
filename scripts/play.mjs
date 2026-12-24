@@ -64,10 +64,19 @@ await localGame(async (browser, origin) => {
         if (value === 'card' && amount !== 'empty') await waitPhoto(id);
         break;
       }
+      case 'loaded': {
+        assert.equal(mode, 'stressGallery');
+        await page.waitForFunction(() => {
+          let count = 0;
+          window.__wc.scene().traverse(o => { if (o.name === 'wall-photo') count++; });
+          return count === 60;
+        }, null, {timeout: 90000});
+        break;
+      }
       case 'photos': {
         assert(account);
         const things = [];
-        for (const [ref,width,height,x,color] of [['portrait',240,480,3,'#255648'], ['square',360,360,5,'#b04b35'], ['wide',600,300,7,'#30598e']]) {
+        for (const [ref,width,height,x,color] of [['portrait',240,480,3,'#255648'], ['square',360,360,4.5,'#b04b35'], ['wide',600,300,7,'#30598e']]) {
           const png = await page.evaluate(([w,h,color]) => {
             const canvas = document.createElement('canvas');
             canvas.width = w;
@@ -119,7 +128,10 @@ await localGame(async (browser, origin) => {
         await page.waitForFunction(id => {
           let width = 0;
           window.__wc.scene().traverse(o => {
-            if (o.userData.widgetId === id) { const face = o.getObjectByName('wall-photo'); if (face?.material.map.image.width > face?.material.map.image.height) width = face.geometry.parameters.width; }
+            if (o.userData.widgetId !== id) return;
+            const face = o.getObjectByName('wall-photo');
+            const image = face?.material.map.image;
+            if (image && image.width > image.height) width = face.geometry.parameters.width;
           });
           return width > 0.52 && width < 0.54;
         },id);
