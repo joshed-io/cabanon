@@ -103,12 +103,6 @@ await localGame(async (browser, origin) => {
         await page.waitForFunction(id => window.__wc.widgets().includes(id),fixtures.get('portrait'));
         break;
       }
-      case 'resize': {
-        const key = Number(value) > 0 ? 'Equal' : 'Minus';
-        for (let i=0; i<Math.abs(Number(value)); i++) await page.keyboard.down(key);
-        await page.keyboard.up(key);
-        break;
-      }
       case 'hang':
       case 'ground': {
         // The study faces north. Locate its back wall from the portrait.
@@ -438,6 +432,13 @@ await localGame(async (browser, origin) => {
       }
       case 'resize':
       case 'wall': {
+        // With a piece in hand resize holds plus or minus. Otherwise it sets the tall room's height.
+        if (cmd === 'resize' && await page.evaluate(() => !!window.__wc.state().hand)) {
+          const key = Number(value) > 0 ? 'Equal' : 'Minus';
+          for (let i=0; i<Math.abs(Number(value)); i++) await page.keyboard.down(key);
+          await page.keyboard.up(key);
+          break;
+        }
         const before = await page.evaluate(() => window.__wc.state().player);
         if (cmd === 'resize') await account.mcp('update_room', { id: fixtures.get('tall'), height: Number(value) });
         else await page.selectOption('#room-height', value);

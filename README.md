@@ -195,7 +195,7 @@ pnpm play library q exhibit:documents:full shot e shot Escape exhibit:documents:
 
 [Painting and gallery](docs/world-format.md#hanging-photos) take their shape from the first picture. The preview shows the width and height in metres. Pictures and sounds share 300 slots. A 60-photo room uses 60 of the 400 thing slots.
 
-`photos` uploads three PNGs and stages a sign and desk frame in a disposable Study. `see:ref` faces one. `hang:x:y` and `ground:x:y` aim at the back wall or floor in study metres. `resize:n` sends n repeated plus presses (negative for minus). `swap` replaces the portrait and waits for the narrower fit. In stressGallery, `loaded` waits for all 60 faces. Replay with
+`photos` uploads three PNGs and stages a sign and desk frame in a disposable Study. `see:ref` faces one. `hang:x:y` and `ground:x:y` aim at the back wall or floor in study metres. With a piece in hand, `resize:n` sends n repeated plus presses (negative for minus); with empty hands it is the room-height step above. `swap` replaces the portrait and waits for the narrower fit. In stressGallery, `loaded` waits for all 60 faces. Replay with
 
 ```sh
 pnpm play saved q photos door:study walk:w:2 goto:study shot see:wide g shot hang:6.5:1.5 resize:10 shot g see:portrait g shot Escape e shot Escape see:square g shot hang:3:1.5 shot hang:3.9:1.5 shot g places swap shot see:square g resize:-7 hang:3:1.8 shot g places see:label g hang:2.1:1.5 shot g see:desk g ground:0.4:4 shot g places

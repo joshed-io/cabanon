@@ -29,8 +29,8 @@ export async function maintain(db, files) {
   const pending = await db.all("SELECT world,id,object_key FROM pictures WHERE mime LIKE 'image/%' AND width IS NULL AND object_key IS NOT NULL LIMIT 8");
   for (const row of pending) {
     const file = await files.get(row.object_key);
-    if (!file) continue;
-    const { width, height } = dimensions(new Uint8Array(await file.arrayBuffer()));
+    // A missing object counts as unreadable, so it can't hold the queue.
+    const { width, height } = file ? dimensions(new Uint8Array(await file.arrayBuffer())) : { width: 0, height: 0 };
     await db.run('UPDATE pictures SET width=?,height=? WHERE world=? AND id=? AND width IS NULL',
       [width, height, row.world, row.id]);
   }
