@@ -52,7 +52,7 @@ Optional **Settings → Doorbell** sends signed hints about player edits to your
 | --- | --- |
 | `W` `A` `S` `D`, arrows | Move. Left and right arrows turn. `Shift` runs. |
 | Mouse | Look, after clicking the view or pressing `Q`. `Q` or `Esc` frees the mouse; `Q` again takes it back, where the browser allows it (otherwise click the view). |
-| `E`, `Enter`, click | Use what the centre square is on: it must be on the thing itself (or within 5 cm of it), with nothing in front, and within 3.6 m. `E` again closes it. Tab moves into its text field, where letters are text. |
+| `E`, `Enter`, click | Use what the centre square is on: it must be on the thing itself (or within 5 cm of it), with nothing in front, and within 3.6 m measured along the floor for wall pieces and from the eye for other pieces. `E` again closes it. Tab moves into its text field, where letters are text. |
 | `P` | Pair or arrange a door. E or click travels through it, even while carrying. |
 | `F` | Full screen on and off (or the Full screen button at the top). `Esc` also leaves it. |
 | `M` | The map. Choose any floor’s landing or room by button, or click the current floor plan. Choose a flagged piece below the plan to stand in front of it. |
@@ -97,6 +97,17 @@ The first checks movement, turning and pointer release and return around the map
 - In saved mode, `pnpm play saved q notice:short shot notice:room shot notice:long shot notice:near shot notice:edge shot` writes to one local Study sign over MCP. The first three keep the same viewpoint. The last two test a nearby clock and a wall edge. Each waits for the text and footprint via `window.__wc.writing(id)`. Open with E, then use `click:Edit Control+a type:Welcome Enter type:everyone Control+Enter shot Escape shot`.
 - `shot` saves a PNG under ignored `shots/`. `reload` refreshes the page. `events` reads recent edits in saved mode. In saved mode, `leave` presses Escape and waits for the menu, and `resume` re-enters the world in Retro. Use `arrange` to expand the actions in a widget dialog. Each step reports the pose (x, z, yaw, pitch), target, crosshair, carry status and placement reason, pointer lock and panel state. Check these alongside the picture. Retro with fixed resolution is for functional checks. Judge Smooth on real hardware.
 In saved mode, `painting` uploads a yellow sun on blue over MCP, hangs it in the study and faces it after the live update.
+
+## Wall height
+
+In a saved world, press V and choose **Wall height**. The hall and its passage share a height. Each landing and ordinary room can have its own. Hover over a map destination to check it. Walls take pieces up to 2.6–8 m in steps of 0.1 m, with 3 m as the default. Move high pieces before lowering a ceiling. See [the world format](docs/world-format.md) for metres and cells.
+
+`heights` adds low and tall rooms beside the Study and sets the hall to 2.6 m. Use `door:low` or `door:tall`, then `pitch:radians` to look up. `resize:7.8` edits the tall room via MCP and `wall:8` uses the open V panel. Both check that the player stayed put. After placing a sign at 7 m, `lower` checks the refusal and `high` aims back up at it from the same line. `upstairs:8` gives the new landing an 8 m wall. The two-floor stress walk includes an 8 m room upstairs.
+
+```sh
+pnpm play saved heights door:low shot walk:w:3.3 shot pitch:0.45 shot door:study shot walk:w:3.3 shot pitch:0.45 shot door:tall shot walk:w:3.3 shot pitch:0.65 shot resize:7.8 v wall:8 shot Escape stand:39:13:0:1.064 b type:sign ArrowDown Enter shot g places lower walk:s:2 shot walk:w:2 high e shot Escape g shot Escape goto:outside walk:s:4 pitch:0.47 shot upstairs:8 finddoor:hall through shot
+pnpm play saved heights stand:29:24:3.142:0.14 shot stand:29:24:0:0.14 shot stand:39:24:0:0.14 shot v wall:8 Escape stand:29:24:3.142:0.35 shot walk:w:6 shot stand:29:33:0:0.15 shot
+```
 
 ## Floors
 

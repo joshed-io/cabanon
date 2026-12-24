@@ -41,7 +41,7 @@ await localGame(async (browser, origin) => {
     const state = await page.evaluate(() => {
       if (!window.__wc) return { menu: !!document.querySelector('a[href^="?world="]') };
       const { player: { x, z, yaw, pitch }, zone, target, open, mapOpen, catalogue, hand } = window.__wc.state();
-      return { floor: window.__wc.state().floor, showroom: window.__wc.state().showroom, audio: window.__wc.audio(), pose: [x, z, yaw, pitch].map(n => +n.toFixed(3)), zone, target, open, mapOpen, catalogue,
+      return { height: window.__wc.state().height, floor: window.__wc.state().floor, showroom: window.__wc.state().showroom, audio: window.__wc.audio(), pose: [x, z, yaw, pitch].map(n => +n.toFixed(3)), zone, target, open, mapOpen, catalogue,
         aimed: document.querySelector('.crosshair')?.dataset.on, carrying: !!hand, issue: window.__wc.state().issue, reason: hand && window.__wc.state().reason, locked: !!document.pointerLockElement, dialog: document.querySelector('dialog[open]')?.innerText.slice(0, 120) };
     });
     console.log(action, JSON.stringify(state));
@@ -352,10 +352,49 @@ await localGame(async (browser, origin) => {
         await page.waitForFunction(before => window.__wc.audio().effects.step > before && !window.__wc.state().crossing, before);
         break;
       }
+      case 'heights': {
+        await account.mcp('update_room', { id: 'hall', height: 2.6 });
+        for (const [name, height] of [['low', 2.6], ['tall', 8]]) {
+          const { id } = await account.mcp('create_room', { name, height });
+          fixtures.set(name, id);
+          for (const [kind, x] of [['window', 2], ['bookshelf', 6]])
+            await account.mcp('create_thing', { kind, place: { room: id, surface: 'back', x, y: 1.5 } });
+        }
+        await page.waitForFunction(id => window.__wc.rooms().includes(id), fixtures.get('tall'), { timeout: 60000 });
+        break;
+      }
+      case 'resize':
+      case 'wall': {
+        const before = await page.evaluate(() => window.__wc.state().player);
+        if (cmd === 'resize') await account.mcp('update_room', { id: fixtures.get('tall'), height: Number(value) });
+        else await page.selectOption('#room-height', value);
+        await page.waitForFunction(h => window.__wc.state().height === h, Number(value));
+        const after = await page.evaluate(() => window.__wc.state().player);
+        assert.equal(before.x, after.x);
+        assert.equal(before.z, after.z);
+        break;
+      }
+      case 'pitch':
+      case 'high': {
+        await page.evaluate(pitch => {
+          const { x, z, yaw } = window.__wc.state().player;
+          window.__wc.stand(x, z, yaw, pitch ?? Math.atan2(5.4, z - 10));
+        }, value ? Number(value) : null);
+        if (cmd === 'high') await page.waitForFunction(id => window.__wc.state().target === id, fixtures.get('high'));
+        break;
+      }
+      case 'lower': {
+        const id = fixtures.get('tall');
+        const sign = (await account.mcp('get_world')).things.find(t => t.place.room === id && t.kind === 'sign');
+        assert.equal(sign?.place.y, 7);
+        fixtures.set('high', sign.id);
+        await assert.rejects(account.mcp('update_room', { id, height: 4 }), e => e.message.includes(sign.id));
+        break;
+      }
       case 'upstairs': {
         assert(account);
         const { landing } = await account.mcp('create_room', { name: 'Loft', floor: 2, sound: 'bells' });
-        await account.mcp('update_room', { id: landing.id, sound: 'harp' });
+        await account.mcp('update_room', { id: landing.id, sound: 'harp', ...(value ? {height:Number(value)} : {}) });
         await page.waitForFunction(() => window.__wc.state().floors === 2, null, { timeout: 60000 });
         break;
       }
@@ -393,7 +432,7 @@ await localGame(async (browser, origin) => {
             const { x, z, yaw } = wc.state().player;
             wc.stand(x, z + Math.cos(yaw) * 4, yaw, 0);
           }
-        }, value);
+        }, fixtures.get(value) ?? value);
         break;
       case 'resolved': {
         const audio = await page.evaluate(() => window.__wc.audio());
