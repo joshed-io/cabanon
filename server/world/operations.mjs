@@ -193,7 +193,7 @@ async function run(db, actor, name, args, origin, now) {
     if (name === 'delete_room') {
       const removable = old.kind === 'hall' && old.floor > 1 && old.floor === top &&
         !rooms.some(r => r !== old && r.floor === top);
-      check((!special(old) || removable) && !inside.length, 'Only empty ordinary rooms or an empty top landing without rooms can be removed. Move or delete first: ' + inside.map(t => t.kind + ' ' + t.id).join(', '));
+      check((!special(old) || removable) && !inside.length, 'Only empty ordinary rooms or an empty top landing without rooms can be removed' + (inside.length ? '. Move or delete first: ' + inside.map(t => t.kind + ' ' + t.id).join(', ') : ''));
       checkPlan(rooms.filter(r => r !== old));
       change('room.deleted', { room: id }, [], 'DELETE FROM rooms WHERE world=? AND id=?', w.id, id);
       return finish({ id });
