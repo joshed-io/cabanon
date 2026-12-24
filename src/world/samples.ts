@@ -4,8 +4,16 @@ import { nearest, spaces, wallBoxes } from '../../shared/space.mjs';
 import { isoDay } from '../widgets/dates';
 import { framed, frameLooks, kinds, styles, type Shape } from '../../shared/kinds.mjs';
 import type { Snapshot, Content, RoomRow, Thing, Entry } from './schema';
+
+function sunset() {
+  const video = typeof document === 'undefined' ? null : document.createElement('video');
+  if (video && !video.canPlayType('video/webm; codecs="vp9, opus"') &&
+      video.canPlayType('video/mp4; codecs="avc1.42C00C, mp4a.40.2"')) return '/demo/sunset.mp4';
+  return '/demo/sunset.webm';
+}
+
 const examples: Record<Shape, Content> = {
-  video: {url:'/demo/sunset.webm', mode:'loop', caption:'Sun over the water'},
+  video: {url:sunset(), mode:'loop', caption:'Sun over the water'},
   door: {},
   duration: {minutes: 12},
   words: { text: 'Take a moment. What can wait until tomorrow?' },

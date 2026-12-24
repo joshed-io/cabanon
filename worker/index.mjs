@@ -1,3 +1,4 @@
+import { isSunset, sunsetResponse } from '../server/sunset.mjs';
 import { createApi } from '../server/api.mjs';
 import { createStore, d1 } from '../server/store.mjs';
 
@@ -42,6 +43,13 @@ export default {
         waitUntil: (promise) => ctx.waitUntil(promise),
         address: request.headers.get('cf-connecting-ip') ?? 'unknown',
       });
+    }
+    if (isSunset(url.pathname) && ['GET', 'HEAD'].includes(request.method)) {
+      // Read the complete asset even if the binding starts honouring Range.
+      const asset = await env.ASSETS.fetch(new Request(request.url));
+      if (asset.status !== 200) return asset;
+      return sunsetResponse(url.pathname, new Uint8Array(await asset.arrayBuffer()),
+        request.headers.get('range'), request.method === 'HEAD');
     }
     return env.ASSETS.fetch(request);
   },

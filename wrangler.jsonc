@@ -11,8 +11,8 @@
     "binding": "ASSETS",
     // Anything that isn't a file is the app itself.
     "not_found_handling": "single-page-application",
-    // Only /api/* and /mcp wakes the Worker; every other request is a static file.
-    "run_worker_first": ["/api/*", "/mcp"]
+    // Serve byte ranges for the Library clips before static asset handling.
+    "run_worker_first": ["/api/*", "/mcp", "/demo/sunset.webm", "/demo/sunset.mp4"]
   },
   // The Worker's own lines (a failure's route and status) are kept. The line
   // Cloudflare would add per request, with its address and headers, is not.

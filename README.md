@@ -232,7 +232,15 @@ With a built server running, the last command measures the doorway, centre and p
 
 Choose **video** on the Library map. The middle sunset loops silently. On the right, E or click plays and pauses the film. On the left, E opens the missing file's panel. P opens the large player, mode, caption and Arrange. Upload files through MCP. See [video on the wall](docs/mcp.md#video-on-the-wall) for file limits, aspect ratios and FFmpeg commands.
 
-The local fixture is an eight-second 320×180 VP9/Opus WebM generated with FFmpeg using a moving sun, waves and a quiet 440 Hz test tone. In saved play, `videos` uploads two copies and a neighbouring painting. `mode:ref:play` replaces content over MCP. `screen:ref:loop|playing|paused|poster` waits for the corresponding playback and mixer state. `screen:all:away` checks teardown. `six` hangs seven loops and counts WebGL draws. `screen:all:six` requires all seven in view, six muted and moving and one still at zero. Inspect `__wc.videos()` and `__wc.audio().film`.
+The local fixture is an eight-second 320×180 VP9/Opus WebM generated with FFmpeg using a moving sun, waves and a quiet 440 Hz test tone. The Library prefers this WebM when `canPlayType` reports VP9 and Opus support. Otherwise it uses the H.264/AAC copy if supported. Rebuild that copy with:
+
+```sh
+ffmpeg -i public/demo/sunset.webm -c:v libx264 -pix_fmt yuv420p -profile:v baseline -crf 24 -c:a aac -b:a 48k -movflags +faststart public/demo/sunset.mp4
+```
+
+Only the two sunset assets use `server/sunset.mjs`. Keep both paths in `assets.run_worker_first`. After building, run `pnpm start` and `pnpm exec wrangler dev --local --port 8788` in separate terminals. Run `node scripts/sunset-check.mjs` to compare full and partial responses against both files and check 416 on both servers. Pass a deployed origin as an argument to check it instead.
+
+In saved play, `videos` uploads two copies and a neighbouring painting. `mode:ref:play` replaces content over MCP. `screen:ref:loop|playing|paused|poster` waits for the corresponding playback and mixer state. `screen:all:away` checks teardown. `six` hangs seven loops and counts WebGL draws. `screen:all:six` requires all seven in view, six muted and moving and one still at zero. Inspect `__wc.videos()` and `__wc.audio().film`.
 
 ```sh
 # Optional for slow software renderers. Keep the viewport, reduce pixel density and use software compositing.

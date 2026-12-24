@@ -111,3 +111,19 @@ it('refreshes an aimed door when only the other side changes', () => {
   snapshot.things = snapshot.things.filter(t=>t!==target);
   expect(route()).toBeUndefined();
 });
+
+it.each([true, false])('selects both Library sunsets with WebM support set to %s', async supported => {
+  const canPlayType = (type: string) => supported || type.startsWith('video/mp4') ? 'probably' : '';
+  vi.stubGlobal('document', { createElement: () => ({ canPlayType }) });
+  try {
+    vi.resetModules();
+    const { sampleWorld } = await import('./samples');
+    const videos = sampleWorld('library').things.filter(t => t.kind === 'video');
+    const url = '/demo/sunset.' + (supported ? 'webm' : 'mp4');
+    expect(videos.find(t => t.id === 'video-empty')?.content?.url).toBe('data:video/webm;base64,AAAA');
+    expect(videos.filter(t => t.id !== 'video-empty').map(t => t.content?.url)).toEqual([url, url]);
+  } finally {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  }
+});

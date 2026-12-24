@@ -11,6 +11,8 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { send as sendDoorbell } from './send.mjs';
+import { readFile } from 'node:fs/promises';
+import { isSunset, sunsetResponse } from './sunset.mjs';
 import { disk } from './disk.mjs';
 import { maintain } from './files.mjs';
 import { createApi } from './api.mjs';
@@ -76,6 +78,10 @@ async function serveApi(req, res, url) {
     duplex: hasBody ? 'half' : undefined,
   });
   const response = await api(request, { waitUntil: () => {}, address: req.socket.remoteAddress ?? 'unknown' });
+  return sendResponse(res, response);
+}
+
+function sendResponse(res, response) {
   res.writeHead(response.status, Object.fromEntries(response.headers));
   if (!response.body) return res.end();
   Readable.fromWeb(response.body)
@@ -83,7 +89,7 @@ async function serveApi(req, res, url) {
     .pipe(res);
 }
 
-function serveStatic(req, res, url) {
+async function serveStatic(req, res, url) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method_not_allowed' });
   if (!existsSync(DIST))
     return send(res, 503, 'The client is not built yet. Run `pnpm build`.', { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -99,6 +105,9 @@ function serveStatic(req, res, url) {
   if (!existsSync(file) || !statSync(file).isFile()) {
     if (extname(rel)) return send(res, 404, { error: 'not_found' });
     file = join(DIST, 'index.html');
+  }
+  if (isSunset(url.pathname)) {
+    return sendResponse(res, sunsetResponse(url.pathname, await readFile(file), req.headers.range, req.method === 'HEAD'));
   }
   const type = MIME[extname(file)] ?? 'application/octet-stream';
   const hashed = file.includes(`${join(DIST, 'assets')}`);
@@ -121,7 +130,7 @@ const server = createServer(async (req, res) => {
   }
   try {
     if (url.pathname === '/mcp' || url.pathname.startsWith('/api/')) await serveApi(req, res, url);
-    else serveStatic(req, res, url);
+    else await serveStatic(req, res, url);
   } catch (e) {
     if (url.pathname.includes('/pictures/')) console.error(`${req.method} picture -> 502`);
     else console.error(`${req.method} ${url.pathname} -> 502: ${e?.message ?? e}`);
