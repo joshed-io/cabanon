@@ -80,6 +80,7 @@ export function parse(s, v, path = 'arguments') {
   return v;
 }
 const room = {
+  floor: int(1, 10),
   sound: id,
   volume: num(0, 1),
   name: id,
@@ -105,7 +106,7 @@ export const tools = {
   get_thing: tool('Read a thing with its place and full content.', { id }, ['id']),
   create_room: tool('Add a fixed room. Dimensions in 2 m cells, default 4 by 4.', room, ['name']),
   update_room: tool('Change room details without displacing its things. Sound (including hall and yard): ' + soundChoices, { id, ...room }, ['id']),
-  delete_room: tool('Remove an empty ordinary room.', { id }, ['id']),
+  delete_room: tool('Remove an empty ordinary room or an empty top landing with no rooms.', { id }, ['id']),
   create_thing: tool(
     'Add an object. Omit place for automatic placement or pass place with room and optional surface and centre.',
     create,
@@ -148,6 +149,8 @@ export const guide = {
     'start_upload({type:"sound"}): PUT MP3 to the private url with Content-Type audio/mpeg. After 201 use update_room with id, sound (returned id, a name from sounds or none) and optional volume 0–1. Pictures and sounds share 100 slots.',
     'Check existing refs before writing. Each ref is unique across this world.',
     'Place centres in metres. Walls are 3 m high. On floor y runs away from door, turn is clockwise quarter turns. Supply both x and y or neither.',
+    'Floors 1–10, 50 rooms total including halls and yard. create_room({name:"Loft",floor:2}) adds the next floor if needed and returns its new hall as landing. Default floor 1. No gaps. update_room with a different floor appends an ordinary room there and can also create the next floor. Only delete an empty top landing after removing its rooms.',
+    'Use the id of the hall on that floor from get_world. Each passage starts afresh. Landing coordinates match the ground hall.',
     'Hall only: use end for the far wall (follows it as rooms change), never back. Left x and floor y are metres from the entrance. Right x = 2 * hall.depth minus distance from entrance, negative in the passage. Elsewhere use back, never end.',
     'Words preserve line breaks, # headings, bold, italics and lists. A sign face grows from 1.4 × 1 up to 3.2 × 2.1 m (notes up to 1.8 × 2.1), times size. Leave space around the centre. When space runs out, E reads the whole text.',
     'Leave the full 2 m doorway and first metre of floor clear. Whole footprints checked. Move conflicting things before changing rooms. Old hall/back pieces keep posts until moved.',

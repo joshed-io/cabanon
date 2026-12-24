@@ -19,6 +19,7 @@ export function starter(owner, name, now) {
       'rooms',
       {
         id: kind,
+        floor: 1,
         name: kind[0].toUpperCase() + kind.slice(1),
         kind,
         order,

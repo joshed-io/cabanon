@@ -99,7 +99,7 @@ async function run(db, actor, name, args, origin, now) {
     await db.commit(w.seq, changes);
     return { ...result, seq: w.seq + changes.length };
   }
-  const rooms = (await db.all('SELECT data FROM rooms WHERE @scope')).map(decode).sort(roomOrder);
+  const rooms = (await db.all('SELECT data FROM rooms WHERE @scope')).map(row => ({ floor: 1, ...decode(row) })).sort(roomOrder);
   const things = (await db.all('SELECT data FROM things WHERE @scope')).map(decode);
   const roomFor = (id) => rooms.find((r) => r.id === id);
   if (name === 'get_world') return { ...w, settings: JSON.parse(w.settings), rooms, things };
@@ -127,30 +127,51 @@ async function run(db, actor, name, args, origin, now) {
       }
     }
   }
-  if (name === 'create_room') {
-    check(rooms.length < 50, 'Remove an empty room first (50 maximum)');
-    const room = { id: randomId(), kind: 'room', style: 'cabin', order: rooms.length, width: 4, depth: 4, note: '', ...a };
-    checkPlan([...rooms, room]);
+  const top = Math.max(...rooms.map(r => r.floor));
+  function insert(room) {
     change('room.created', { room: room.id }, Object.keys(room), 'INSERT INTO rooms VALUES(?,?,?)', w.id, room.id, json(room));
-    return finish(room);
+  }
+  function destination(floor, adding) {
+    check(floor <= top + 1, 'Create Floor ' + (top + 1) + ' first');
+    check(rooms.length + Number(adding) + Number(floor > top) <= 50, 'Remove an empty room first (50 maximum)');
+    if (floor <= top) return {};
+    const landing = { id: randomId(), name: 'Floor ' + floor, floor, kind: 'hall', style: 'cabin', order: 0, width: 4, depth: 4, note: '' };
+    rooms.push(landing);
+    insert(landing);
+    return { landing };
+  }
+  const appendOrder = floor => 1 + Math.max(0, ...rooms.filter(r => r.floor === floor).map(r => r.order));
+  if (name === 'create_room') {
+    const floor = a.floor ?? 1;
+    const added = destination(floor, true);
+    const room = { id: randomId(), kind: 'room', style: 'cabin', floor, order: appendOrder(floor), width: 4, depth: 4, note: '', ...a };
+    checkPlan([...rooms, room]);
+    insert(room);
+    return finish({ ...room, ...added });
   }
   if (['delete_room', 'update_room'].includes(name)) {
     const old = roomFor(id);
     check(old, 'Use a room id from get_world', 404);
     const inside = things.filter((t) => t.place?.room === id);
     if (name === 'delete_room') {
-      check(!special(old) && !inside.length, 'Only empty ordinary rooms can be removed');
+      const removable = old.kind === 'hall' && old.floor > 1 && old.floor === top &&
+        !rooms.some(r => r !== old && r.floor === top);
+      check((!special(old) || removable) && !inside.length, 'Only empty ordinary rooms or an empty top landing without rooms can be removed');
       checkPlan(rooms.filter(r => r !== old));
       change('room.deleted', { room: id }, [], 'DELETE FROM rooms WHERE world=? AND id=?', w.id, id);
       return finish({ id });
     }
     check(!special(old) || !a.kind, 'Keep the hall and yard kinds');
+    check(!special(old) || a.floor === undefined, 'Keep halls and yard on their floor');
     const r = { ...old, ...a };
-    if (r.width !== old.width || r.depth !== old.depth || r.order !== old.order) checkPlan(rooms.map(row => row === old ? r : row));
-    const keys = Object.keys(a).filter((k) => old[k] !== r[k]);
+    const moving = r.floor !== old.floor;
+    const added = moving ? destination(r.floor, false) : {};
+    if (moving) r.order = appendOrder(r.floor);
+    if (moving || r.width !== old.width || r.depth !== old.depth || r.order !== old.order) checkPlan(rooms.map(row => row === old ? r : row));
+    const keys = Object.keys(r).filter((k) => old[k] !== r[k]);
     if (keys.length)
       change('room.updated', { room: id }, keys, 'UPDATE rooms SET data=? WHERE world=? AND id=?', json(r), w.id, id);
-    return finish(r);
+    return finish({ ...r, ...added });
   }
 
   function unique(ref, id) {

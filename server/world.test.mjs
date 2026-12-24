@@ -609,3 +609,50 @@ it('stores timer minutes through both doors and refuses invalid durations', asyn
   await play('set_content', { id, content: { minutes: 12 } });
   expect((await call('get_thing', { id })).content).toEqual({ minutes: 12 });
 });
+
+it('creates and removes contiguous floors atomically for both writers', async () => {
+  await db.run("UPDATE rooms SET data=json_remove(data,'$.floor')", []);
+  const before = await call('get_world');
+  expect(before.rooms.every(r => r.floor === 1)).toBe(true);
+  for (const floor of [0, 1.5, 3, 11]) await call('create_room', { name: 'Gap', floor }, token, /floor|Floor/);
+  const loft = await call('create_room', { name: 'Loft', floor: 2 });
+  const hall = loft.landing;
+  expect(hall).toMatchObject({ name: 'Floor 2', kind: 'hall', floor: 2, width: 4, depth: 4 });
+  const { events } = await play('list_events', { after: before.seq });
+  expect(events.map(e => [e.actor, e.type, e.room])).toEqual([hall.id, loft.id].map(id => ['home', 'room.created', id]));
+  for (const id of ['yard', 'hall', hall.id]) await call('update_room', { id, floor: 1 }, token, /floor/);
+  await call('delete_room', { id: hall.id }, token, /empty/);
+  const moved = await play('update_room', { id: 'study', floor: 2, order: 0 });
+  expect(moved.order).toBeGreaterThan(loft.order);
+  const upper = await play('update_room', { id: 'study', floor: 3 });
+  await call('delete_room', { id: loft.id });
+  await call('delete_room', { id: hall.id }, token, /top/);
+  await call('update_room', { id: 'study', floor: 1 });
+  await call('delete_room', { id: upper.landing.id });
+  const note = await call('create_thing', { kind: 'note', place: { room: hall.id } });
+  await call('delete_room', { id: hall.id }, token, /empty/);
+  await call('delete_thing', { id: note.id });
+  await call('delete_room', { id: hall.id });
+  expect((await call('get_world')).rooms).toHaveLength(3);
+});
+
+it('checks both passages for shortening and new doorways when moving rooms', async () => {
+  const { id, landing } = await call('create_room', { name: 'Loft', floor: 2 });
+  const hang = (surface, x) => call('create_thing', { kind: 'note', place: { room: landing.id, surface, x, y: 1.5 } });
+  await expect(hang('left', 13)).rejects.toThrow(/doorway|overlapping/);
+  const far = await hang('left', 15);
+  await call('update_room', { id, floor: 1 }, token, /Move thing/);
+  await call('delete_thing', { id: far.id });
+  await hang('right', -5);
+  await call('update_room', { id: 'study', floor: 2 }, token, /Move thing/);
+  expect((await call('get_world')).rooms.find(r => r.id === 'study').floor).toBe(1);
+});
+
+it('counts the landing toward the world cap and never leaves half a floor', async () => {
+  for (let n = 0; n < 46; n++) await call('create_room', { name: 'Room ' + n });
+  await call('create_room', { name: 'Extra', floor: 2 }, token, /50 maximum/);
+  expect((await call('get_world')).rooms).toHaveLength(49);
+  await call('update_room', { id: 'study', floor: 2 });
+  await call('update_room', { id: 'study', floor: 3 }, token, /50 maximum/);
+  expect((await call('get_world')).rooms).toHaveLength(50);
+});

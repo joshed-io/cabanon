@@ -80,6 +80,7 @@ function cleanState(body) {
   const state = {
     v: 1,
     room,
+    ...(Number.isInteger(body.floor) && body.floor >= 1 && body.floor <= 10 ? { floor: body.floor } : {}),
     ...(roomName ? { roomName } : {}),
     x: num(body.x),
     z: num(body.z),

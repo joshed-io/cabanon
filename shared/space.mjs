@@ -9,11 +9,17 @@ function halves(kind, { size, turn }, footprint = kinds[kind].footprint) {
 // Inputs in display order. Cell indices here start at the inside of the
 // front wall. Door intervals are in metres as seen facing each wall.
 export function spaces(rooms) {
-  const hall = rooms.find(r => r.kind === 'hall');
+  const plan = new Map();
+  for (const hall of rooms.filter(r => r.kind === 'hall')) {
+    passage(plan, hall, rooms.filter(r => (r.floor ?? 1) === (hall.floor ?? 1)));
+  }
+  return plan;
+}
+
+function passage(plan, hall, rooms) {
   const foyer = hall.depth;
   const cursor = { north: foyer, south: foyer };
-  const doors = [['front', hall.width * 2 - 2]];
-  const plan = new Map();
+  const doors = hall.floor > 1 ? [] : [['front', hall.width * 2 - 2]];
   for (const r of rooms) {
     if (r.kind === 'hall') continue;
     if (r.kind === 'yard') {
@@ -29,7 +35,6 @@ export function spaces(rooms) {
     plan.set(r.id, { ...r, side, start, doors: [['front', 2 * (north ? r.width - cell - 1 : cell)]] });
   }
   plan.set(hall.id, { ...hall, doors, len: Math.max(foyer + 2, cursor.north - 1, cursor.south - 1) });
-  return plan;
 }
 
 // Reserve the whole bay (including the room label) and a metre of
