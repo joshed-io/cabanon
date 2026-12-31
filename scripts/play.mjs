@@ -295,10 +295,10 @@ await localGame(async (browser, origin) => {
         break;
       }
       case 'see': {
-        const id = fixtures.get(value);
+        const id = account ? fixtures.get(value) : value;
         assert(id);
         await page.waitForFunction(([id,d]) => window.__wc.face(id,d) && window.__wc.state().target === id, [id, Number(amount ?? (id === fixtures.get('desk') ? .8 : 1.8))]);
-        if (value === 'url' || value === 'upload') await waitPhoto(id);
+        if (value === 'url' || value === 'upload' || value.endsWith('-life')) await waitPhoto(id);
         break;
       }
       case 'editcard': {

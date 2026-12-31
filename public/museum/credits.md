@@ -41,6 +41,53 @@ Each JPEG is a scaled reproduction of a public-domain work. The Met marks its Op
 | [136018](136018.jpg) | Johan Barthold Jongkind | [The Towpath](https://www.nga.gov/collection/art-object-page.136018.html) | 1864 | National Gallery of Art, Washington | Public domain, open access |
 | [35086](35086.jpg) | Jean-Baptiste-Camille Corot | [River View](https://www.nga.gov/collection/art-object-page.35086.html) | 1868/1872 | National Gallery of Art, Washington | Public domain, open access |
 | [40237](40237.jpg) | Edgar Degas | [Edouard Manet, Bust-Length Portrait  (Manet en buste)](https://www.nga.gov/collection/art-object-page.40237.html) | 1864/1865 | National Gallery of Art, Washington | Public domain, open access |
+| [66433](66433.jpg) | Auguste Renoir | [Claude Monet](https://www.nga.gov/collection/art-object-page.66433.html) | 1872 | National Gallery of Art, Washington | Public domain, open access |
+| [61374](61374.jpg) | Claude Monet | [The Bridge at Argenteuil](https://www.nga.gov/collection/art-object-page.61374.html) | 1874 | National Gallery of Art, Washington | Public domain, open access |
+| [52188](52188.jpg) | Claude Monet | [Bridge at Argenteuil on a Gray Day](https://www.nga.gov/collection/art-object-page.52188.html) | c. 1876 | National Gallery of Art, Washington | Public domain, open access |
+| [61379](61379.jpg) | Claude Monet | [Woman with a Parasol - Madame Monet and Her Son](https://www.nga.gov/collection/art-object-page.61379.html) | 1875 | National Gallery of Art, Washington | Public domain, open access |
+| [52189](52189.jpg) | Claude Monet | [The Artist's Garden at Vétheuil](https://www.nga.gov/collection/art-object-page.52189.html) | 1881 | National Gallery of Art, Washington | Public domain, open access |
+| [66425](66425.jpg) | Claude Monet | [Cliffs at Pourville](https://www.nga.gov/collection/art-object-page.66425.html) | 1882 | National Gallery of Art, Washington | Public domain, open access |
+| [46652](46652.jpg) | Claude Monet | [Banks of the Seine, Vétheuil](https://www.nga.gov/collection/art-object-page.46652.html) | 1880 | National Gallery of Art, Washington | Public domain, open access |
+| [39759](39759.jpg) | Auguste Renoir | [Oarsmen at Chatou](https://www.nga.gov/collection/art-object-page.39759.html) | 1879 | National Gallery of Art, Washington | Public domain, open access |
+| [42935](42935.jpg) | Auguste Renoir | [The Mussel Harvest](https://www.nga.gov/collection/art-object-page.42935.html) | 1879 | National Gallery of Art, Washington | Public domain, open access |
+| [46533](46533.jpg) | Auguste Renoir | [Girl with a Hoop](https://www.nga.gov/collection/art-object-page.46533.html) | 1885 | National Gallery of Art, Washington | Public domain, open access |
+| [46681](46681.jpg) | Auguste Renoir | [A Girl with a Watering Can](https://www.nga.gov/collection/art-object-page.46681.html) | 1876 | National Gallery of Art, Washington | Public domain, open access |
+| [52204](52204.jpg) | Auguste Renoir | [Madame Monet and Her Son](https://www.nga.gov/collection/art-object-page.52204.html) | 1874 | National Gallery of Art, Washington | Public domain, open access |
+| [52205](52205.jpg) | Auguste Renoir | [Picking Flowers](https://www.nga.gov/collection/art-object-page.52205.html) | 1875 | National Gallery of Art, Washington | Public domain, open access |
+| [52207](52207.jpg) | Auguste Renoir | [Young Woman Braiding Her Hair](https://www.nga.gov/collection/art-object-page.52207.html) | 1876 | National Gallery of Art, Washington | Public domain, open access |
+| [73867](73867.jpg) | Edgar Degas | [Self-Portrait](https://www.nga.gov/collection/art-object-page.73867.html) | c. 1855 | National Gallery of Art, Washington | Public domain, open access |
+| [52169](52169.jpg) | Edgar Degas | [Dancers Backstage](https://www.nga.gov/collection/art-object-page.52169.html) | 1876/1883 | National Gallery of Art, Washington | Public domain, open access |
+| [52170](52170.jpg) | Edgar Degas | [Dancers at the Old Opera House](https://www.nga.gov/collection/art-object-page.52170.html) | c. 1877 | National Gallery of Art, Washington | Public domain, open access |
+| [52171](52171.jpg) | Edgar Degas | [Ballet Dancers](https://www.nga.gov/collection/art-object-page.52171.html) | c. 1877 | National Gallery of Art, Washington | Public domain, open access |
+| [53532](53532.jpg) | Edgar Degas | [Woman Ironing](https://www.nga.gov/collection/art-object-page.53532.html) | begun c. 1876, completed c. 1887 | National Gallery of Art, Washington | Public domain, open access |
+| [57514](57514.jpg) | Edgar Degas | [The Loge](https://www.nga.gov/collection/art-object-page.57514.html) | c. 1883 | National Gallery of Art, Washington | Public domain, open access |
+| [93045](93045.jpg) | Edgar Degas | [The Dance Lesson](https://www.nga.gov/collection/art-object-page.93045.html) | c. 1879 | National Gallery of Art, Washington | Public domain, open access |
+| [66488](66488.jpg) | Edgar Degas | [Three Dancers Resting](https://www.nga.gov/collection/art-object-page.66488.html) | c. 1880 | National Gallery of Art, Washington | Public domain, open access |
+| [45976](45976.jpg) | Edgar Degas | [Jockey](https://www.nga.gov/collection/art-object-page.45976.html) | c. 1898 | National Gallery of Art, Washington | Public domain, open access |
+| [93011](93011.jpg) | Edgar Degas | [Hortense Valpinçon](https://www.nga.gov/collection/art-object-page.93011.html) | 1883 | National Gallery of Art, Washington | Public domain, open access |
+| [42668](42668.jpg) | Camille Pissarro | [Self-Portrait (Camille Pissarro, par lui-meme)](https://www.nga.gov/collection/art-object-page.42668.html) | c. 1890 | National Gallery of Art, Washington | Public domain, open access |
+| [46674](46674.jpg) | Camille Pissarro | [Peasant Woman](https://www.nga.gov/collection/art-object-page.46674.html) | 1880 | National Gallery of Art, Washington | Public domain, open access |
+| [66429](66429.jpg) | Camille Pissarro | [The Fence](https://www.nga.gov/collection/art-object-page.66429.html) | 1872 | National Gallery of Art, Washington | Public domain, open access |
+| [72886](72886.jpg) | Camille Pissarro | [Landscape at Les Pâtis, Pontoise](https://www.nga.gov/collection/art-object-page.72886.html) | 1868 | National Gallery of Art, Washington | Public domain, open access |
+| [46689](46689.jpg) | Alfred Sisley | [The Banks of the Oise](https://www.nga.gov/collection/art-object-page.46689.html) | 1877/1878 | National Gallery of Art, Washington | Public domain, open access |
+| [62641](62641.jpg) | Alfred Sisley | [First Snow at Veneux-Nadon](https://www.nga.gov/collection/art-object-page.62641.html) | 1878 | National Gallery of Art, Washington | Public domain, open access |
+| [52227](52227.jpg) | Alfred Sisley | [Meadow](https://www.nga.gov/collection/art-object-page.52227.html) | 1875 | National Gallery of Art, Washington | Public domain, open access |
+| [66426](66426.jpg) | Berthe Morisot | [Hanging the Laundry out to Dry](https://www.nga.gov/collection/art-object-page.66426.html) | 1875 | National Gallery of Art, Washington | Public domain, open access |
+| [52193](52193.jpg) | Berthe Morisot | [Young Woman with a Straw Hat](https://www.nga.gov/collection/art-object-page.52193.html) | 1884 | National Gallery of Art, Washington | Public domain, open access |
+| [46660](46660.jpg) | Berthe Morisot | [In the Dining Room](https://www.nga.gov/collection/art-object-page.46660.html) | 1886 | National Gallery of Art, Washington | Public domain, open access |
+| [46571](46571.jpg) | Mary Cassatt | [The Loge](https://www.nga.gov/collection/art-object-page.46571.html) | c. 1878-1880 | National Gallery of Art, Washington | Public domain, open access |
+| [52163](52163.jpg) | Mary Cassatt | [Children Playing on the Beach](https://www.nga.gov/collection/art-object-page.52163.html) | 1884 | National Gallery of Art, Washington | Public domain, open access |
+| [61368](61368.jpg) | Mary Cassatt | [Little Girl in a Blue Armchair](https://www.nga.gov/collection/art-object-page.61368.html) | 1878 | National Gallery of Art, Washington | Public domain, open access |
+| [46570](46570.jpg) | Mary Cassatt | [Woman with a Fan](https://www.nga.gov/collection/art-object-page.46570.html) | c. 1878/1879 | National Gallery of Art, Washington | Public domain, open access |
+| [66404](66404.jpg) | Gustave Caillebotte | [Skiffs](https://www.nga.gov/collection/art-object-page.66404.html) | 1877 | National Gallery of Art, Washington | Public domain, open access |
+| [110067](110067.jpg) | Gustave Caillebotte | [Dahlias, Garden at Petit Gennevilliers](https://www.nga.gov/collection/art-object-page.110067.html) | 1893 | National Gallery of Art, Washington | Public domain, open access |
+| [m671456](m671456.jpg) | Gustave Caillebotte | [Chrysanthemums in the Garden at Petit-Gennevilliers](https://www.metmuseum.org/art/collection/search/671456) | 1893 | The Metropolitan Museum of Art | CC0 |
+| [Gus4](Gus4.jpg) | Gustave Caillebotte | [Portrait de l’artiste](https://www.musee-orsay.fr/fr/oeuvres/portrait-de-lartiste-1346) | c. 1892 | Musée d’Orsay | [Public domain](https://commons.wikimedia.org/wiki/File:Caillebotteautoportrait.jpg) |
+| [Gus7](Gus7.jpg) | Gustave Caillebotte | [Raboteurs de parquets](https://www.musee-orsay.fr/fr/oeuvres/raboteurs-de-parquets-105) | 1875 | Musée d’Orsay | [Public domain](https://commons.wikimedia.org/wiki/File:Gustave_Caillebotte_-_The_Floor_Planers_-_Google_Art_Project.jpg) |
+| [Gus8](Gus8.jpg) | Gustave Caillebotte | [Young Man at His Window](https://www.getty.edu/news/getty-museum-acquires-gustave-caillebotte-s-iconic-young-man-at-his-window) | 1876 | J. Paul Getty Museum | [Public domain](https://commons.wikimedia.org/wiki/File:Gustave_Caillebotte_-_Jeune_homme_%C3%A0_sa_fen%C3%AAtre_%28B_32%29.jpg) |
+| [Gus9](Gus9.jpg) | Gustave Caillebotte | [Paris Street, Rainy Day](https://www.artic.edu/artworks/20684/paris-street-rainy-day) | 1877 | Art Institute of Chicago | [Public domain](https://commons.wikimedia.org/wiki/File:Gustave_Caillebotte_-_Paris_Street%3B_Rainy_Day_-_Google_Art_Project.jpg) |
+| [Pie73](Pie73.jpg) | Auguste Renoir | [Self-Portrait](https://harvardartmuseums.org/art/299808) | 1876 | Harvard Art Museums | [Public domain](https://commons.wikimedia.org/wiki/File:Renoir%2C_Pierre-Auguste_-_Self-portrait_-_Harvard_Art_Museums.Fogg_Museum.jpg) |
+| [Ber7](Ber7.jpg) | Édouard Manet | [Berthe Morisot au bouquet de violettes](https://www.musee-orsay.fr/en/artworks/berthe-morisot-au-bouquet-de-violettes-100102) | 1872 | Musée d’Orsay | [Public domain](https://commons.wikimedia.org/wiki/File:Edouard_Manet_-_Berthe_Morisot_With_a_Bouquet_of_Violets_-_Google_Art_Project.jpg) |
 
 ## Further reading
 

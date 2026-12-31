@@ -1,6 +1,6 @@
 import { hangWall } from '../../shared/hang.mjs';
 import works from './art.json';
-import { ground } from './exhibition';
+import { ground, painters } from './exhibition';
 import type { Snapshot, Content, RoomRow, Thing } from './schema';
 
 function picture(key:string) {
@@ -30,7 +30,7 @@ export function museum(): Snapshot {
       const pictures=keys.map((id)=>({id,...picture(id),look,
         size:size ? size : undefined}));
       const {placed,unplaced}=hangWall({width:2*(i?depth:width),height:height!},pictures,
-        {ordered:!!size,density:size?'airy':'dense',seed:[34,115,143][i],gap:size?.65:.05});
+        {ordered:!!size,density:size?'airy':'dense',seed:[34,115,143][i],gap:size ? (keys.length===2 ? 1.35 : .65) : .05});
       if(unplaced.length) throw Error('Incomplete wall in '+room+': '+unplaced);
       for(const {id,x,y,size} of placed) {
         const image=picture(id);
@@ -38,12 +38,16 @@ export function museum(): Snapshot {
       }
     });
   }
+  function door(id:string,to:string,surface:string,x:number,title:string) {
+    put(id,'door',title,surface,x,1.15,{to});
+  }
   const g=ground;
   room('hall','The break','stone','piano',3,4,3,'hall');
   sign('welcome',g.title,'# '+g.title+'\n'+g.welcome,'left',6,'banner');
   sign('visit','Your visit',g.visit,'right',2);
   sign('credits','Picture credits',g.credits,'end',3,'plaque','https://github.com/joshed-io/cabanon/blob/main/public/museum/credits.md');
-  put('history','timeline','January 1 marks a year only','left',17,1.5,{items:g.timeline.map(([date,text])=>({id:date!,date,text:text!}))});
+  put('history','timeline','1863–1927 · Jan 1 marks year only','left',17,1.5,{items:g.timeline.map(([date,text])=>({id:date!,date,text:text!}))});
+  door('up','down','left',2,'The painters');
   room('yard','Garden','cabin','birds',5,5,3,'yard');
   decor('tree',1,2); decor('tree',8,7); decor('bench',2,6);
   decor('hedge',8,3,1,1.6);
@@ -64,5 +68,21 @@ export function museum(): Snapshot {
   decor('bench',7,4.6);
   sign('leroy','A critic laughs',g.opening.text);
   sign('sun','Le Havre',g.opening.caption,'front',8);
+  floor=2;
+  room('painters','The painters','study','keys',3,4,3,'hall');
+  door('down','up','left',2,'The break');
+  sign('guide','1874–1886','Six rooms, six viewpoints. Turn back towards each door for the portrait and open it to meet the painter.','right',6,'banner');
+  for(const p of painters) {
+    room(p.id,p.name,p.style,p.sound);
+    hang(p.walls,p.frame,1.16);
+    sign(p.id+'-voice',p.name,p.quote,'front',2,'plaque',p.source);
+    put(p.id+'-life','card',p.label??p.name,'front',8.7,1.5,{text:p.life,url:picture(p.portrait).url});
+    put(p.id+'-table',p.kind,p.table,'floor',3,4.4,{
+      pictures:p.pictures?.map(picture),
+      cards:p.recall?.map(key=>({id:key,front:works[key as keyof typeof works].title,back:works[key as keyof typeof works].artist})),
+      pages:p.pages?.map(([title,text],i)=>({id:String(i),title,text:text!})),
+      prompt:p.question,options:p.choices?.map(text=>({id:text,text})),
+    });
+  }
   return {id:'demo',name:g.title,rooms,things,seq:0,settings:{time:'day',yard:true,last_place:null}};
 }

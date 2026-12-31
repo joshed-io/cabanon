@@ -124,6 +124,7 @@ pnpm play library q exhibit:door:empty shot exhibit:door:typical shot through ex
 Press M to travel between floors, including with a piece in hand. The yard is on Floor 1. Only the current floor is drawn. Resume remembers the floor and spot. See [Floors in MCP](docs/mcp.md#floors) to add a landing.
 
 The saved playtest step `upstairs` creates Loft over MCP and sets its landing sound. The printed state includes `floor`. This walk uses the map, hangs a note on the landing, opens it, reloads upstairs and moves the note downstairs. The demo walk crosses the front door both ways.
+To climb in the museum use `pnpm play demo see:up through door:monet walk:w:3.5 loaded:6 shot see:monet-life e shot`. The painters’ lives and sources are on the entrance wall.
 
 ```sh
 pnpm play saved q upstairs m shot "click:Floor 2" listen:harp shot m click:Loft listen:bells shot m "click:Floor 2" b type:note ArrowDown Enter g events stand:15:16:-1.571:0 approach:w e shot Escape reload shot q g m click:Study g events shot m click:Hall shot

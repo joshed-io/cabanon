@@ -257,5 +257,334 @@
     "date": "1864/1865",
     "width": 836,
     "height": 1024
+  },
+  "66433": {
+    "title": "Claude Monet",
+    "artist": "Auguste Renoir",
+    "date": "1872",
+    "width": 829,
+    "height": 1024
+  },
+  "61374": {
+    "title": "The Bridge at Argenteuil",
+    "artist": "Claude Monet",
+    "date": "1874",
+    "width": 1024,
+    "height": 768
+  },
+  "52188": {
+    "title": "Bridge at Argenteuil on a Gray Day",
+    "artist": "Claude Monet",
+    "date": "c. 1876",
+    "width": 1024,
+    "height": 771
+  },
+  "61379": {
+    "title": "Woman with a Parasol - Madame Monet and Her Son",
+    "artist": "Claude Monet",
+    "date": "1875",
+    "width": 826,
+    "height": 1024
+  },
+  "52189": {
+    "title": "The Artist's Garden at Vétheuil",
+    "artist": "Claude Monet",
+    "date": "1881",
+    "width": 818,
+    "height": 1024
+  },
+  "66425": {
+    "title": "Cliffs at Pourville",
+    "artist": "Claude Monet",
+    "date": "1882",
+    "width": 1024,
+    "height": 611
+  },
+  "46652": {
+    "title": "Banks of the Seine, Vétheuil",
+    "artist": "Claude Monet",
+    "date": "1880",
+    "width": 1024,
+    "height": 746
+  },
+  "39759": {
+    "title": "Oarsmen at Chatou",
+    "artist": "Auguste Renoir",
+    "date": "1879",
+    "width": 1024,
+    "height": 833
+  },
+  "42935": {
+    "title": "The Mussel Harvest",
+    "artist": "Auguste Renoir",
+    "date": "1879",
+    "width": 1024,
+    "height": 848
+  },
+  "46533": {
+    "title": "Girl with a Hoop",
+    "artist": "Auguste Renoir",
+    "date": "1885",
+    "width": 609,
+    "height": 1024
+  },
+  "46681": {
+    "title": "A Girl with a Watering Can",
+    "artist": "Auguste Renoir",
+    "date": "1876",
+    "width": 738,
+    "height": 1024
+  },
+  "52204": {
+    "title": "Madame Monet and Her Son",
+    "artist": "Auguste Renoir",
+    "date": "1874",
+    "width": 1024,
+    "height": 753
+  },
+  "52205": {
+    "title": "Picking Flowers",
+    "artist": "Auguste Renoir",
+    "date": "1875",
+    "width": 1024,
+    "height": 854
+  },
+  "52207": {
+    "title": "Young Woman Braiding Her Hair",
+    "artist": "Auguste Renoir",
+    "date": "1876",
+    "width": 853,
+    "height": 1024
+  },
+  "73867": {
+    "title": "Self-Portrait",
+    "artist": "Edgar Degas",
+    "date": "c. 1855",
+    "width": 777,
+    "height": 1024
+  },
+  "52169": {
+    "title": "Dancers Backstage",
+    "artist": "Edgar Degas",
+    "date": "1876/1883",
+    "width": 779,
+    "height": 1024
+  },
+  "52170": {
+    "title": "Dancers at the Old Opera House",
+    "artist": "Edgar Degas",
+    "date": "c. 1877",
+    "width": 802,
+    "height": 1024
+  },
+  "52171": {
+    "title": "Ballet Dancers",
+    "artist": "Edgar Degas",
+    "date": "c. 1877",
+    "width": 926,
+    "height": 1024
+  },
+  "53532": {
+    "title": "Woman Ironing",
+    "artist": "Edgar Degas",
+    "date": "begun c. 1876, completed c. 1887",
+    "width": 827,
+    "height": 1024
+  },
+  "57514": {
+    "title": "The Loge",
+    "artist": "Edgar Degas",
+    "date": "c. 1883",
+    "width": 1024,
+    "height": 587
+  },
+  "93045": {
+    "title": "The Dance Lesson",
+    "artist": "Edgar Degas",
+    "date": "c. 1879",
+    "width": 1024,
+    "height": 443
+  },
+  "66488": {
+    "title": "Three Dancers Resting",
+    "artist": "Edgar Degas",
+    "date": "c. 1880",
+    "width": 1024,
+    "height": 773
+  },
+  "45976": {
+    "title": "Jockey",
+    "artist": "Edgar Degas",
+    "date": "c. 1898",
+    "width": 772,
+    "height": 1024
+  },
+  "93011": {
+    "title": "Hortense Valpinçon",
+    "artist": "Edgar Degas",
+    "date": "1883",
+    "width": 710,
+    "height": 1024
+  },
+  "42668": {
+    "title": "Self-Portrait (Camille Pissarro, par lui-meme)",
+    "artist": "Camille Pissarro",
+    "date": "c. 1890",
+    "width": 971,
+    "height": 1024
+  },
+  "46674": {
+    "title": "Peasant Woman",
+    "artist": "Camille Pissarro",
+    "date": "1880",
+    "width": 831,
+    "height": 1024
+  },
+  "66429": {
+    "title": "The Fence",
+    "artist": "Camille Pissarro",
+    "date": "1872",
+    "width": 1024,
+    "height": 840
+  },
+  "72886": {
+    "title": "Landscape at Les Pâtis, Pontoise",
+    "artist": "Camille Pissarro",
+    "date": "1868",
+    "width": 1024,
+    "height": 830
+  },
+  "46689": {
+    "title": "The Banks of the Oise",
+    "artist": "Alfred Sisley",
+    "date": "1877/1878",
+    "width": 1024,
+    "height": 849
+  },
+  "62641": {
+    "title": "First Snow at Veneux-Nadon",
+    "artist": "Alfred Sisley",
+    "date": "1878",
+    "width": 1024,
+    "height": 767
+  },
+  "52227": {
+    "title": "Meadow",
+    "artist": "Alfred Sisley",
+    "date": "1875",
+    "width": 1024,
+    "height": 762
+  },
+  "66426": {
+    "title": "Hanging the Laundry out to Dry",
+    "artist": "Berthe Morisot",
+    "date": "1875",
+    "width": 1024,
+    "height": 831
+  },
+  "52193": {
+    "title": "Young Woman with a Straw Hat",
+    "artist": "Berthe Morisot",
+    "date": "1884",
+    "width": 861,
+    "height": 1024
+  },
+  "46660": {
+    "title": "In the Dining Room",
+    "artist": "Berthe Morisot",
+    "date": "1886",
+    "width": 832,
+    "height": 1024
+  },
+  "46571": {
+    "title": "The Loge",
+    "artist": "Mary Cassatt",
+    "date": "c. 1878-1880",
+    "width": 811,
+    "height": 1024
+  },
+  "52163": {
+    "title": "Children Playing on the Beach",
+    "artist": "Mary Cassatt",
+    "date": "1884",
+    "width": 777,
+    "height": 1024
+  },
+  "61368": {
+    "title": "Little Girl in a Blue Armchair",
+    "artist": "Mary Cassatt",
+    "date": "1878",
+    "width": 1024,
+    "height": 686
+  },
+  "46570": {
+    "title": "Woman with a Fan",
+    "artist": "Mary Cassatt",
+    "date": "c. 1878/1879",
+    "width": 778,
+    "height": 1024
+  },
+  "66404": {
+    "title": "Skiffs",
+    "artist": "Gustave Caillebotte",
+    "date": "1877",
+    "width": 1024,
+    "height": 781
+  },
+  "110067": {
+    "title": "Dahlias, Garden at Petit Gennevilliers",
+    "artist": "Gustave Caillebotte",
+    "date": "1893",
+    "width": 733,
+    "height": 1024
+  },
+  "m671456": {
+    "title": "Chrysanthemums in the Garden at Petit-Gennevilliers",
+    "artist": "Gustave Caillebotte",
+    "date": "1893",
+    "width": 386,
+    "height": 625
+  },
+  "Gus4": {
+    "title": "Portrait de l’artiste",
+    "artist": "Gustave Caillebotte",
+    "date": "c. 1892",
+    "width": 653,
+    "height": 831
+  },
+  "Gus7": {
+    "title": "Raboteurs de parquets",
+    "artist": "Gustave Caillebotte",
+    "date": "1875",
+    "width": 1024,
+    "height": 719
+  },
+  "Gus8": {
+    "title": "Young Man at His Window",
+    "artist": "Gustave Caillebotte",
+    "date": "1876",
+    "width": 700,
+    "height": 1024
+  },
+  "Gus9": {
+    "title": "Paris Street, Rainy Day",
+    "artist": "Gustave Caillebotte",
+    "date": "1877",
+    "width": 1024,
+    "height": 776
+  },
+  "Pie73": {
+    "title": "Self-Portrait",
+    "artist": "Auguste Renoir",
+    "date": "1876",
+    "width": 796,
+    "height": 1024
+  },
+  "Ber7": {
+    "title": "Berthe Morisot au bouquet de violettes",
+    "artist": "Édouard Manet",
+    "date": "1872",
+    "width": 754,
+    "height": 1024
   }
 }
