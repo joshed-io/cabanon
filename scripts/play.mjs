@@ -9,7 +9,7 @@ import { localGame, starter } from './local-game.mjs';
 
 const [mode = 'demo', ...steps] = process.argv.slice(2);
 assert(['demo', 'gallery', 'library', 'stress', 'stressGallery', 'saved'].includes(mode), 'Choose demo, gallery, library, stress, stressGallery or saved');
-await localGame(async (browser, origin) => {
+await localGame(async (browser, origin, dataDir) => {
   const page = await browser.newPage({ deviceScaleFactor:process.env.PLAY_SOFTWARE === '1' ? .35 : 1, viewport: { width: 900, height: 600 } });
   page.setDefaultTimeout(15000);
   if (steps.includes('six')) await page.addInitScript(() => {
@@ -293,6 +293,20 @@ await localGame(async (browser, origin) => {
         ] });
         for (const t of (await account.mcp('get_world')).things) if (t.ref) fixtures.set(t.ref, t.id);
         await page.waitForFunction(id => window.__wc.widgets().includes(id), fixtures.get('upload'));
+        break;
+      }
+      case 'migrate': {
+        assert(account);
+        const { openSqlite } = await import('../server/sqlite.mjs');
+        const { seedRetired } = await import('./retired-fixture.mjs');
+        const path = dataDir+'/game.db';
+        const db = await openSqlite(path);
+        try {
+          for (const t of await seedRetired(db,account.world)) fixtures.set(t.ref,t.id);
+        } finally { db.close(); }
+        (await openSqlite(path)).close();
+        await page.reload();
+        await ready();
         break;
       }
       case 'see': {

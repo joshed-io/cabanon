@@ -1,0 +1,22 @@
+// Only use with a disposable local database. Replay the migration on old rows.
+
+export async function seedRetired(db, world) {
+  const signs = ['poster','chalkboard'].map((kind,i)=>({
+    kind, title:i ? 'Question' : 'Reading', flag:!!i,
+    place:{room:'study', surface:'back', x:2+i*4, y:1.5, size:1, turn:0},
+    content:{text:i ? 'What comes next?' : 'A walk in the woods'},
+  }));
+  const desk = {
+    kind:'journal', title:'Field notes', flag:false,
+    place:{room:'study',surface:'floor',x:4,y:4,size:1,turn:0},
+    content:{lines:[
+      {id:'z',at:'2026-12-30',who:'Ada',text:'Morning light'},
+      {id:'a',at:'2026-12-31',text:'Snow at dusk'},
+    ]},
+  };
+  const rows = [...signs,desk].map(t=>({...t,id:t.kind,ref:t.kind}));
+  for (const {content,...t} of rows)
+    await db.run('INSERT INTO things VALUES (?,?,?,?)',[world,t.id,JSON.stringify(t),JSON.stringify(content)]);
+  await db.run("DELETE FROM _migrations WHERE name='0010_retire_kinds.sql'");
+  return rows;
+}

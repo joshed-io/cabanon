@@ -27,7 +27,7 @@ export async function localGame(run) {
     assert(origin, 'Missing local server address');
     browser = await chromium.launch(process.env.PLAY_SOFTWARE === '1'
       ? {args:['--disable-gpu-compositing','--disable-gpu-vsync']} : {});
-    await run(browser, origin);
+    await run(browser, origin, dir);
   } finally {
     server.kill();
     await Promise.all([closed, browser?.close()]);
