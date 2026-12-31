@@ -181,7 +181,7 @@ pnpm play saved q m click:Study sign:repeat shot sign:apart shot
 
 Choose Sign in B and use E → Arrange → Change look for plaque, banner, chalk or neon. The Library shows all four finishes on the Words wall. The catalogue, Library and MCP share 46 kinds. Migration 0010 converts saved posters and chalkboards to signs and journal lines to dated diary pages. See [the MCP examples](docs/mcp.md#signs-study-and-counters).
 
-In saved play, `migrate` seeds the three retired kinds in a disposable local Study and replays migration 0010. Open the converted pieces and edit the banner with this walk.
+In saved play, `migrate` seeds the three retired kinds in a disposable local Study and replays migrations 0010 and 0011. The diary shows the day of a player entry without its timestamp or player signature. Unrecognised dates show “Undated” on the desk and keep the original label in the panel. Use `migrate:undated` to try the label `today`. Open the converted pieces and edit the banner with this walk.
 
 ```sh
 pnpm play saved migrate q m click:Study see:poster shot e shot click:Edit Control+a type:Revised Control+Enter shot Escape see:chalkboard shot e shot Escape see:journal:0.85 shot e shot

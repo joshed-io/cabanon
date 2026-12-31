@@ -1,3 +1,4 @@
+import { readDate } from '../dates';
 import { title } from '../../game/lettering';
 type DiaryBody = { title?: string; colour?: string };
 
@@ -29,18 +30,24 @@ export default function Diary({ p, style }: LookProps<DiaryBody>) {
         ctx.fillStyle = 'rgba(60,40,20,0.28)';
         ctx.fillRect(w / 2 - 0.7, 0, 1.4, h);
         // The left page: the book's name, the weekday, the day large, the month.
-        const d = new Date(`${day}T12:00:00`);
+        const parsed = readDate(day);
         ctx.fillStyle = '#2b2118';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         title(ctx, widget.label, 5, 4, w / 2 - 10, 30, 10);
         ctx.globalAlpha = 1;
-        ctx.font = `10px ${FONT}`;
-        ctx.fillText(d.toLocaleDateString('en-GB', { weekday: 'long' }), w / 4, 42);
-        ctx.font = `bold 40px ${FONT}`;
-        ctx.fillText(String(d.getDate()), w / 4, 70);
-        ctx.font = `10px ${FONT}`;
-        ctx.fillText(d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }), w / 4, 98);
+        if (parsed?.precision === 'day') {
+          const d = parsed.date;
+          ctx.font = `10px ${FONT}`;
+          ctx.fillText(d.toLocaleDateString('en-GB', { weekday: 'long' }), w / 4, 42);
+          ctx.font = `bold 40px ${FONT}`;
+          ctx.fillText(String(d.getDate()), w / 4, 70);
+          ctx.font = `10px ${FONT}`;
+          ctx.fillText(d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }), w / 4, 98);
+        } else {
+          ctx.font = `italic 12px ${FONT}`;
+          ctx.fillText('Undated', w / 4, 70);
+        }
         // The right page: today's words, in a hand.
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';

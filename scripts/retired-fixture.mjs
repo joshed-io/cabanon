@@ -11,12 +11,12 @@ export async function seedRetired(db, world) {
     place:{room:'study',surface:'floor',x:4,y:4,size:1,turn:0},
     content:{lines:[
       {id:'z',at:'2026-12-30',who:'Ada',text:'Morning light'},
-      {id:'a',at:'2026-12-31',text:'Snow at dusk'},
+      {id:'a',at:'2026-12-31T17:42:10.512Z',who:'player',text:'Snow at dusk'},
     ]},
   };
   const rows = [...signs,desk].map(t=>({...t,id:t.kind,ref:t.kind}));
   for (const {content,...t} of rows)
     await db.run('INSERT INTO things VALUES (?,?,?,?)',[world,t.id,JSON.stringify(t),JSON.stringify(content)]);
-  await db.run("DELETE FROM _migrations WHERE name='0010_retire_kinds.sql'");
+  await db.run("DELETE FROM _migrations WHERE name IN ('0010_retire_kinds.sql','0011_diary_days.sql')");
   return rows;
 }

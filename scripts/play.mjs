@@ -305,6 +305,7 @@ await localGame(async (browser, origin, dataDir) => {
           for (const t of await seedRetired(db,account.world)) fixtures.set(t.ref,t.id);
         } finally { db.close(); }
         (await openSqlite(path)).close();
+        if (value === 'undated') await account.mcp('update_items', {id:fixtures.get('journal'), items:[{id:'a',date:'today'}]});
         await page.reload();
         await ready();
         break;
