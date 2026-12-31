@@ -13,7 +13,7 @@ try {
   const inside = async () => assert(await modal.evaluate((d) => d.contains(document.activeElement)));
   const opener = page.locator('.hud button').last();
   await page.goto('http://127.0.0.1:8787/?demo&pixels=chunky&steady');
-  await page.waitForFunction(() => window.__wc?.widgets().length);
+  await page.waitForFunction(() => window.__wc?.scene() && window.__wc.widgets().length);
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await opener.focus();
   await key('q');
@@ -130,7 +130,7 @@ try {
   console.log('Keyboard travel, filter, arrows and carry passed');
 
   await page.goto('http://127.0.0.1:8787/?library&pixels=chunky&steady');
-  await page.waitForFunction(() => window.__wc?.widgets().length);
+  await page.waitForFunction(() => window.__wc?.scene() && window.__wc.widgets().length);
   const centred = async (kind) => {
     const box = await modal.boundingBox();
     assert(Math.abs(box.y * 2 + box.height - page.viewportSize().height) <= 2, kind + ' is centred');

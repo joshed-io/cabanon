@@ -12,7 +12,7 @@ pnpm build
 pnpm start
 ```
 
-Open `http://127.0.0.1:8787`. Try the Impressionism museum at `/?demo`, `/?gallery` or `/?library` without signing in. Create an account to keep your own hall, study, yard and welcome sign. SQLite creates and migrates `.data/game.db` on startup. Stop with Ctrl+C. Restart with `pnpm start` from the same checkout. Keep the entire data directory private and backed up while the server is stopped. Set `DATA_DIR` to an absolute path for persistent storage across releases.
+Open `http://127.0.0.1:8787`. Try the Impressionism museum at `/?demo` or the Kind library at `/?library` without signing in. Create an account to keep your own hall, study, yard and welcome sign. SQLite creates and migrates `.data/game.db` on startup. Stop with Ctrl+C. Restart with `pnpm start` from the same checkout. Keep the entire data directory private and backed up while the server is stopped. Set `DATA_DIR` to an absolute path for persistent storage across releases.
 
 `HOST` and `PORT` override the listen address. Keep the default loopback binding for local use. For remote use terminate HTTPS at a reverse proxy, preserve the original Host and set `SECURE_COOKIES=1`. Signups are open. Restrict access at the proxy for a private installation. Protect outbound networking too if enabling webhooks in a private network.
 
@@ -219,19 +219,29 @@ node scripts/draw-calls.mjs --gallery --budget
 
 With a built server running, the last command measures `?stressGallery`, one 6 × 4 cell room with 60 distinct generated studies. It estimates unique scene canvas texture memory as RGBA8 plus mipmaps after all 60 load. It excludes CPU copies and driver overhead.
 
-## Gallery
+## Impressionism museum
 
-Open [Gallery](https://cabanon.joshed.workers.dev/?gallery) from the start page. M lists The Salon, The Cabinet and The Long Room. Each room uses the same [wall planner](shared/hang.mjs) as [hang_wall](docs/mcp.md#hang-a-wall). Wall pictures and videos show their nameplates within 3.6 m horizontally, including the top row. The same rule applies in saved worlds. Open a print with E to see its title. [Credits](public/gallery/credits.md) cover all 90 original prints.
+Open [Looking at light](https://cabanon.joshed.workers.dev/?demo) without signing in. Old `?gallery` links open the same museum. The rooms move forward in time as you climb. E opens a work or uses a door. M jumps to any room. Changes last until reload.
 
-`loaded:N` waits for N loaded pictures across rooms visited. In local saved play, `salon:dense` uploads eight JPEGs, stages the paintings automatically and arranges them around a sign. `salon:airy` reuses them in one row. Use `salon:dense:12` to hang twelve instead and `see:art0:1` to face the first from one metre. With one in hand, `above` aims just above the sign.
+- **The break** starts in a six-metre Salon. Compare the dense gilt wall with the row in Boulevard des Capucines. Visit the refused works and the garden.
+- **The painters** has six rooms. Look back at each entrance for the portrait, biography and source. Monet’s extra door leads directly to Water Lilies.
+- **Light and after** pairs repeated views, then follows the painters who took the brushstroke in new directions. Test your memory in the reading room.
+
+Edit [texts and selections](src/world/exhibition.ts) and [catalogue](src/world/art.json) separately from [placement](src/world/museum.ts). The [credits](public/museum/credits.md) cover 104 local images including portraits and studies. The [wall planner](shared/hang.mjs) also drives [hang_wall](docs/mcp.md#hang-a-wall). The museum requests catalogue order on airy walls. The large lily panels have individual sizes. Plates appear within 3.6 m horizontally, including high rows.
+
+`loaded:N` waits for at least N wall pictures across rooms visited on this floor. `see:id` waits until the sample piece is targeted. In saved play the same step takes a fixture ref. `tick` checks the first box. In a disposable account `salon:dense` uploads eight museum JPEGs and arranges them around a sign. `salon:airy` reuses them in one row. Set `salon:dense:12` to use twelve instead. With one in hand, `above` aims just above the sign.
 
 ```sh
-pnpm play gallery q door:salon walk:w:3.5 loaded:60 shot stand:16:9:0:0.21 shot stand:20:6:1.571:0.16 shot stand:12:6:-1.571:0.16 shot stand:16:5:0:0.68 shot door:cabinet walk:w:3.5 loaded:77 shot stand:13:22.6:3.142:0 shot stand:10.6:25:-1.571:0 shot stand:15.4:25:1.571:0 shot pitch:0.29 shot door:long walk:w:3.5 loaded:90 shot stand:26:22.4:3.142:0 shot stand:28:25:-1.571:0 shot stand:24:25:1.571:0 shot pitch:0.33 shot
-pnpm play saved q salon:dense loaded:8 shot salon:airy loaded:8 shot see:art0 g above shot g places goto:study shot
+pnpm play demo see:welcome shot door:salon walk:w:3.5 loaded:20 pitch:0.45 shot door:refused walk:w:3.5 loaded:28 shot door:opening walk:w:3.5 loaded:36 shot see:Imp1 e shot
+pnpm play demo see:up through shot door:monet walk:w:3.5 loaded:6 shot door:renoir walk:w:3.5 loaded:13 shot door:degas walk:w:3.5 loaded:19 shot door:rivers walk:w:3.5 loaded:25 shot door:gaze walk:w:3.5 loaded:32 shot door:caillebotte walk:w:3.5 loaded:38 shot see:monet-life shot e shot
+pnpm play gallery see:up through door:monet walk:w:3.5 loaded:6 see:to-pond through loaded:3 shot door:lilies walk:w:3.5 shot door:series walk:w:3.5 loaded:10 shot walk:w:11 shot see:bridge e shot Escape door:after walk:w:3.5 loaded:15 shot door:reading walk:w:3.5 shot see:quiz:1 e shot Escape m shot click:Garden shot
+pnpm play demo m "click:The reading room" see:visit-list e tick shot Escape see:memory e click:Edit type:Sunrise "click:Save text" shot Escape see:memory g shot Escape reload m "click:The reading room" see:memory e shot Escape see:visit-list e shot
+pnpm play saved salon:dense loaded:8 shot salon:airy loaded:8 shot see:art0 g above shot g places goto:study shot
 node scripts/draw-calls.mjs --salon --budget
+node scripts/draw-calls.mjs --demo --budget
 ```
 
-With a built server running, the last command measures the doorway, centre and perimeter, including upward views. The default two-floor budget runs it too. Timings are milliseconds from entry to the first frame with blank faces, first loaded print and all 60. The canvas estimate counts RGBA8 and mipmaps, excluding driver overhead and CPU copies.
+With a built server running, `--salon` measures the doorway and perimeter including both back corners looking up. The default stress budget runs this too. `--demo` adds every room entrance and centre, the garden, both landings and passage stops. Salon timings cover the blank shell, first picture and all 20. The canvas estimate counts RGBA8 and mipmaps, excluding driver overhead and CPU copies.
 
 ## Video on the wall
 

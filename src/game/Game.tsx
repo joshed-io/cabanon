@@ -210,6 +210,10 @@ function installDebug(layout: Layout, world: World): () => void {
     },
     audio: soundState,
     videos: videoState,
+    roomBounds: () => layout.plans.map(({room,x0,z0,w,d,side})=>({
+      id:room.id, x:x0*CELL, z:z0*CELL, width:w*CELL, depth:d*CELL, side,
+      photos:room.widgets.filter(w=>w.kind==='painting'||w.kind==='gallery').map(w=>w.id),
+    })),
     rooms: () => layout.plans.map((p) => p.room.id),
     writing: (id: string) => {
       const p = layout.placements.find(p => p.widget.id === id);

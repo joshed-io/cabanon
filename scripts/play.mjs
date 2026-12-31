@@ -1,3 +1,4 @@
+import museumArt from '../src/world/art.json' with {type:'json'};
 import { soundFile } from '../shared/sounds.mjs';
 import { kinds } from '../shared/kinds.mjs';
 // Play the local build in short, replayable steps. See README for the command vocabulary.
@@ -140,7 +141,7 @@ await localGame(async (browser, origin) => {
             const {url,picture}=await account.mcp('start_upload');
             assert.equal(new URL(url).origin,origin);
             const upload=await fetch(url,{method:'PUT',headers:{'Content-Type':'image/jpeg'},
-              body:readFileSync('public/gallery/'+i+'.jpg')});
+              body:readFileSync('public/museum/'+Object.keys(museumArt)[i]+'.jpg')});
             assert.equal(upload.status,201);
             things.push({ref:'art'+i,kind:'painting',title:'Study '+i,content:{pictures:[{picture}]}});
           }
@@ -358,11 +359,11 @@ await localGame(async (browser, origin) => {
         break;
       }
       case 'tick': {
-        assert(account && clipId);
+        assert((account && clipId) || mode === 'demo' || mode === 'gallery');
         const box=page.getByRole('checkbox').first();
         await box.click();
         await page.waitForFunction(()=>document.querySelector('.item input')?.checked);
-        assert.equal((await account.mcp('get_thing',{id:clipId})).content.items[0].done,true);
+        if (account) assert.equal((await account.mcp('get_thing',{id:clipId})).content.items[0].done,true);
         break;
       }
       case 'piece': {

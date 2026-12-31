@@ -29,7 +29,7 @@ import assert from 'node:assert/strict';
 const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
 const base = process.env.GAME_URL ?? 'http://127.0.0.1:8787';
-const where = flag('--salon') ? 'gallery' : flag('--showroom') || flag('--library') ? 'library' : flag('--demo') ? 'demo' : flag('--gallery') ? 'stressGallery' : 'stress';
+const where = flag('--salon') ? 'demo' : flag('--showroom') || flag('--library') ? 'library' : flag('--demo') ? 'demo' : flag('--gallery') ? 'stressGallery' : 'stress';
 const multi = where === 'stress' && !args.some(a => /^https?:/.test(a)) && !flag('--single');
 const url = args.find((a) => /^https?:/.test(a)) ?? `${base}/?${multi ? 'stressFloors' : where}&pixels=retro&steady`;
 
@@ -133,8 +133,18 @@ try {
     }
   }
 
-  let salon = where === 'gallery';
+  let salon = where === 'demo';
   await measureFloor();
+  if (flag('--demo')) {
+    salon = false;
+    for(const [floor,name] of [[2,'The painters'],[3,'Light and after']]) {
+      await page.keyboard.press('m');
+      await page.getByRole('button',{name,exact:true}).click();
+      await page.waitForFunction(f=>window.__wc.state().floor===f,floor);
+      await settle();
+      await measureFloor();
+    }
+  }
   if (multi) {
     await page.keyboard.press('m');
     await page.getByRole('button', { name: 'Floor 2', exact: true }).click();
@@ -144,7 +154,7 @@ try {
     await measureFloor();
     if (flag('--budget')) {
       salon = true;
-      await page.goto(base+'/?gallery&pixels=retro&steady');
+      await page.goto(base+'/?demo&pixels=retro&steady');
       await page.waitForFunction(()=>window.__wc?.scene(),null,{timeout:90000});
       await settle();
       await measureFloor();
@@ -172,6 +182,11 @@ try {
       ...rooms.filter((_, i) => !flag('--quick') || i % 5 === 0).map((r) => ({ place: r, go: r, looks: around(8) })),
     ];
 
+    const bounds = await page.evaluate(()=>window.__wc.roomBounds());
+    if (flag('--demo')) {
+      for (const {id,x,z,width,depth} of bounds)
+        places.push({place:id+' centre',at:{x:x+width/2,z:z+depth/2,yaw:0},looks:around(8)});
+    }
     if (salon) {
       // The room shell must draw even while every print is still pending.
       const timing = await page.evaluate(()=>new Promise((resolve,reject)=>{
@@ -185,9 +200,9 @@ try {
             if(o.name==='empty-photo') blanks++;
           });
           const elapsed=Math.round(performance.now()-start);
-          if(window.__frames>initial && window.__wc.state().zone===1 && blanks>=60 && !count) shell ??= elapsed;
+          if(window.__frames>initial && window.__wc.state().zone===1 && blanks>=20 && !count) shell ??= elapsed;
           if(count) first ??= elapsed;
-          if(count===60) return resolve({shell,first,all:elapsed,frames:window.__frames-initial});
+          if(count>=20) return resolve({shell,first,all:elapsed,frames:window.__frames-initial});
           if(elapsed>60000) return reject(Error('Salon did not load'));
           requestAnimationFrame(sample);
         }
@@ -195,12 +210,12 @@ try {
       }));
       console.log('Salon load (ms)', timing);
       assert(timing.shell!==undefined, 'Expected a frame with empty prints');
-      places.splice(0,places.length,{place:'Salon doorway',go:'salon',looks:around(8)});
-      for(const [x,z] of [[16,6],[11,8],[11,3],[16,3],[21,3],[21,8]])
-        places.push({place:'Salon '+x+','+z,at:{x,z,yaw:0},looks:around(8).map(l=>({...l,pitch:.35}))});
-      // The peak is in the back corners, looking up into two full walls at once.
-      for(const x of [10.4,21.6])
-        places.push({place:'Salon corner '+x,at:{x,z:2.4,yaw:0},looks:around(8).map(l=>({...l,pitch:.5}))});
+      if (!flag('--demo')) places.splice(0,places.length,{place:'Salon doorway',go:'salon',looks:around(8)});
+      const {x,z,width,depth}=bounds.find(r=>r.id==='salon');
+      if (!flag('--demo')) places.push({place:'Salon centre',at:{x:x+width/2,z:z+depth/2,yaw:0},looks:around(8)});
+      for(const [dx,dz] of [[width/2,1],[width/2,depth-1],[.4,.4],[width-.4,.4],[.4,depth-1],[width-.4,depth-1]])
+        places.push({place:'Salon '+dx+','+dz,at:{x:x+dx,z:z+dz,yaw:0},
+          plates:dx===width/2 ? dz===1 : undefined, looks:around(8).map(l=>({...l,pitch:.5}))});
     }
     if (where === 'library') {
       await page.evaluate(()=>window.__wc.goto('showroom'));
@@ -227,7 +242,17 @@ try {
       await page.waitForTimeout(timed ? 1500 : 300);
       await settle();
       // Catch a sample that meets budget by omitting the plates altogether.
-      if (salon && spec.at?.x === 16) {
+      if (flag('--demo') && spec.go) {
+        const ids=bounds.find(r=>r.id===spec.go)?.photos;
+        if(ids?.length) await page.waitForFunction(ids=>{
+          const pending=new Set(ids);
+          window.__wc.scene().traverse(o=>{
+            if(pending.has(o.userData.widgetId) && o.getObjectByName('wall-photo')) pending.delete(o.userData.widgetId);
+          });
+          return !pending.size;
+        },ids);
+      }
+      if (spec.plates !== undefined) {
         const labels = await page.evaluate(() => {
           const ids = [];
           window.__wc.scene().traverseVisible(o => {
@@ -235,17 +260,17 @@ try {
           });
           return ids;
         });
-        for (const id of ['print-24', 'print-13']) // eye level and top row
-          assert.equal(labels.includes(id), spec.at.z === 3, id + ' plate at ' + place);
+        for (const id of ['m435754', 'm435831']) // eye level and top row
+          assert.equal(labels.includes(id), spec.plates, id + ' plate at ' + place);
       }
       if ((salon || where === 'stressGallery') && spec.go === 'salon') {
-        await page.waitForFunction(() => {
+        await page.waitForFunction(expected => {
           const maps = new Set();
           window.__wc.scene().traverse(o => {
             if (o.material?.map?.isCanvasTexture && o.name === "wall-photo") maps.add(o.material.map);
           });
-          return maps.size >= 60;
-        }, null, {timeout: 90000});
+          return maps.size >= expected;
+        }, salon ? 20 : 60, {timeout: 90000});
         await page.waitForTimeout(1500);
         console.log('Unique scene canvas textures (RGBA8 incl. mipmaps, MiB)', await page.evaluate(() => {
           const maps = new Set();

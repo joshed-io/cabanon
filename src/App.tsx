@@ -437,9 +437,8 @@ export function App() {
           <section className="stack">
             <h2>Explore without saving</h2>
             <div className="row">
-              <a href="?demo">Walk the demo</a>
+              <a href="?demo">Walk the demo · Impressionism</a>
               <a href="?library">Kind library</a>
-              <a href="?gallery">Gallery</a>
             </div>
             <Picture />
           </section>

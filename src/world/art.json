@@ -80,71 +80,71 @@
     "title": "The Birth of Venus",
     "artist": "Alexandre Cabanel",
     "date": "1875",
-    "width": 599,
-    "height": 355
+    "width": 1024,
+    "height": 607
   },
   "m435832": {
     "title": "Florentine Poet",
     "artist": "Alexandre Cabanel",
     "date": "1861",
-    "width": 599,
-    "height": 359
+    "width": 1024,
+    "height": 614
   },
   "m435752": {
     "title": "Young Mother Gazing at Her Child",
     "artist": "William Bouguereau",
     "date": "1871",
-    "width": 460,
-    "height": 624
+    "width": 755,
+    "height": 1024
   },
   "m435753": {
     "title": "The Proposal",
     "artist": "William Bouguereau",
     "date": "1872",
-    "width": 430,
-    "height": 624
+    "width": 706,
+    "height": 1024
   },
   "m435754": {
     "title": "Breton Brother and Sister",
     "artist": "William Bouguereau",
     "date": "1871",
-    "width": 431,
-    "height": 625
+    "width": 707,
+    "height": 1024
   },
   "m437050": {
     "title": "Soldier Playing the Theorbo",
     "artist": "Ernest Meissonier",
     "date": "1865",
-    "width": 471,
-    "height": 624
+    "width": 774,
+    "height": 1024
   },
   "m437051": {
     "title": "A General and His Aide-de-camp",
     "artist": "Ernest Meissonier",
     "date": "1869",
-    "width": 599,
-    "height": 417
+    "width": 1024,
+    "height": 713
   },
   "m437052": {
     "title": "1807, Friedland",
     "artist": "Ernest Meissonier",
     "date": "ca. 1861–75",
-    "width": 599,
-    "height": 330
+    "width": 1024,
+    "height": 564
   },
   "m436482": {
     "title": "Prayer in the Mosque",
     "artist": "Jean-Léon Gérôme",
     "date": "by 1874",
-    "width": 528,
-    "height": 624
+    "width": 867,
+    "height": 1024
   },
   "m440723": {
     "title": "Bashi-Bazouk",
     "artist": "Jean-Léon Gérôme",
     "date": "1868–69",
-    "width": 509,
-    "height": 624
+    "width": 835,
+    "height": 1024
   },
   "162261": {
     "title": "View of Medinet El-Fayoum",
@@ -171,8 +171,8 @@
     "title": "Going to Market",
     "artist": "Constant Troyon",
     "date": "1860",
-    "width": 506,
-    "height": 624
+    "width": 830,
+    "height": 1024
   },
   "30230": {
     "title": "The Eel Gatherers",
@@ -542,8 +542,8 @@
     "title": "Chrysanthemums in the Garden at Petit-Gennevilliers",
     "artist": "Gustave Caillebotte",
     "date": "1893",
-    "width": 386,
-    "height": 625
+    "width": 633,
+    "height": 1024
   },
   "Gus4": {
     "title": "Portrait de l’artiste",
@@ -586,5 +586,145 @@
     "date": "1872",
     "width": 754,
     "height": 1024
+  },
+  "46524": {
+    "title": "Rouen Cathedral, West Façade",
+    "artist": "Claude Monet",
+    "date": "1894",
+    "width": 662,
+    "height": 1024
+  },
+  "46654": {
+    "title": "Rouen Cathedral, West Façade, Sunlight",
+    "artist": "Claude Monet",
+    "date": "1894",
+    "width": 671,
+    "height": 1024
+  },
+  "46658": {
+    "title": "Waterloo Bridge, Gray Day",
+    "artist": "Claude Monet",
+    "date": "1903",
+    "width": 1024,
+    "height": 660
+  },
+  "61377": {
+    "title": "Waterloo Bridge, London, at Dusk",
+    "artist": "Claude Monet",
+    "date": "1904",
+    "width": 1024,
+    "height": 657
+  },
+  "61378": {
+    "title": "Waterloo Bridge, London, at Sunset",
+    "artist": "Claude Monet",
+    "date": "1904",
+    "width": 1024,
+    "height": 722
+  },
+  "46523": {
+    "title": "The Houses of Parliament, Sunset",
+    "artist": "Claude Monet",
+    "date": "1903",
+    "width": 1024,
+    "height": 904
+  },
+  "74796": {
+    "title": "The Japanese Footbridge",
+    "artist": "Claude Monet",
+    "date": "1899",
+    "width": 1024,
+    "height": 825
+  },
+  "46623": {
+    "title": "Brittany Landscape",
+    "artist": "Paul Gauguin",
+    "date": "1888",
+    "width": 1024,
+    "height": 812
+  },
+  "m435878": {
+    "title": "Mont Sainte-Victoire",
+    "artist": "Paul Cézanne",
+    "date": "ca. 1902–6",
+    "width": 1024,
+    "height": 607
+  },
+  "m436535": {
+    "title": "Wheat Field with Cypresses",
+    "artist": "Vincent van Gogh",
+    "date": "1889",
+    "width": 1024,
+    "height": 815
+  },
+  "Wat27": {
+    "title": "Water Lily Pond",
+    "artist": "Claude Monet",
+    "date": "1900",
+    "width": 1024,
+    "height": 907
+  },
+  "Wat143": {
+    "title": "Water Lilies",
+    "artist": "Claude Monet",
+    "date": "1919",
+    "width": 1024,
+    "height": 554
+  },
+  "Wat160": {
+    "title": "Water Lilies (Agapanthus)",
+    "artist": "Claude Monet",
+    "date": "c. 1915–26",
+    "width": 1024,
+    "height": 505
+  },
+  "Pop1": {
+    "title": "The Four Trees",
+    "artist": "Claude Monet",
+    "date": "1891",
+    "width": 1024,
+    "height": 979
+  },
+  "Pop6": {
+    "title": "Effet de vent, série des peupliers",
+    "artist": "Claude Monet",
+    "date": "1891",
+    "width": 738,
+    "height": 1024
+  },
+  "Hay1": {
+    "title": "Stacks of Wheat (End of Summer)",
+    "artist": "Claude Monet",
+    "date": "1890–91",
+    "width": 1024,
+    "height": 607
+  },
+  "Hay15": {
+    "title": "Stacks of Wheat (Sunset, Snow Effect)",
+    "artist": "Claude Monet",
+    "date": "1890–91",
+    "width": 1024,
+    "height": 666
+  },
+  "Hou8": {
+    "title": "The Houses of Parliament (Effect of Fog)",
+    "artist": "Claude Monet",
+    "date": "1903–4",
+    "width": 1024,
+    "height": 906
+  },
+  "A_S1": {
+    "title": "A Sunday on La Grande Jatte — 1884",
+    "artist": "Georges Seurat",
+    "date": "1884–86",
+    "width": 1024,
+    "height": 682
+  },
+  "Pau11": {
+    "title": "Les Andelys, Côte d’Aval",
+    "artist": "Paul Signac",
+    "date": "1886",
+    "width": 1024,
+    "height": 669
   }
 }
