@@ -147,11 +147,15 @@ await localGame(async (browser, origin) => {
   console.log('Free Escape saved position and facing');
   for (const name of ['demo', 'library']) {
     await page.goto(origin + '/?' + name + '&pixels=retro&steady');
-    await page.waitForFunction(() => window.__wc?.widgets().length);
+    // Zone zero also describes the unmounted scene. Wait for the player and
+    // keyboard listeners before moving to the hall and requesting pointer lock.
+    await page.waitForFunction(zone => window.__wc?.scene() && window.__wc.state().zone === zone,
+      name === 'library' ? 1 : 0);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     // Face a clear part of the hall wall in each sample.
     await page.evaluate(name => {
       const wc = window.__wc, hall = wc.hall();
-      const [x,z] = name === "demo" ? [9,2] : [4,3];
+      const [x,z] = name === 'demo' ? [9,2] : [4,3];
       wc.stand(hall.x0 + x, hall.z0 + z, 0, 0);
     }, name);
     await page.waitForFunction(() => window.__wc.state().zone === 0);
