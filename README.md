@@ -128,7 +128,7 @@ To climb in the museum use `pnpm play demo see:up through door:monet walk:w:3.5 
 
 ```sh
 pnpm play saved q upstairs m shot "click:Floor 2" listen:harp shot m click:Loft listen:bells shot m "click:Floor 2" b type:note ArrowDown Enter g events stand:15:16:-1.571:0 approach:w e shot Escape reload shot q g m click:Study g events shot m click:Hall shot
-pnpm play demo q shot door:salon walk:w:3.5 shot door:yard walk:w:4 shot walk:s:5 shot
+pnpm play demo q shot door:salon walk:w:3 shot door:yard walk:w:4 shot walk:s:5 shot
 ```
 
 ## Photo cards
@@ -151,7 +151,7 @@ The playtest prints the number of decoded effects, their gain, the last effect a
 ```sh
 pnpm play saved q listen:piano prefetch v resolved:piano shot Escape music:study:keys music:hall:room listen:keys door:study walk:w:3.5 listen:keys:resume v resolved:keys shot choose-music:birds listen:birds shot Escape bad-music:rain
 pnpm play saved q listen:piano prefetch music:study:harp door:study walk:w:3.5 listen:harp v shot choose-music:bells listen:bells shot Escape door:yard listen:piano bad-music:rain music:hall:strings listen:strings music:yard:flute door:yard walk:w:4 listen:flute
-pnpm play demo q listen:piano door:salon walk:w:3.5 listen:keys walk:s:3.5 listen:piano:resume door:yard walk:w:4 listen:birds shot
+pnpm play demo q listen:piano door:salon walk:w:3 listen:keys walk:s:3.5 listen:piano:resume door:yard walk:w:4 listen:birds shot
 pnpm play saved q mp3 door:study walk:w:3.5 listen:upload painting shot v volume:37 click:Mute master:0 shot Escape reload q v click:Unmute Escape master:0.37
 ```
 
@@ -240,7 +240,7 @@ Edit [texts and selections](src/world/exhibition.ts) and [catalogue](src/world/a
 `loaded:N` waits for at least N wall pictures across rooms visited on this floor. `see:id` waits until the sample piece is targeted. In saved play the same step takes a fixture ref. `tick` checks the first box. In a disposable account `salon:dense` uploads eight museum JPEGs and arranges them around a sign. `salon:airy` reuses them in one row. Set `salon:dense:12` to use twelve instead. With one in hand, `above` aims just above the sign.
 
 ```sh
-pnpm play demo see:welcome shot door:salon walk:w:3.5 loaded:20 pitch:0.45 shot door:refused walk:w:3.5 loaded:28 shot door:opening walk:w:3.5 loaded:36 shot see:Imp1 e shot
+pnpm play demo see:welcome shot door:salon walk:w:3 loaded:20 pitch:0.45 shot door:refused walk:w:3.5 loaded:28 shot door:opening walk:w:3.5 loaded:36 shot see:Imp1 e shot
 pnpm play demo see:up through shot door:monet walk:w:3.5 loaded:6 shot door:renoir walk:w:3.5 loaded:13 shot door:degas walk:w:3.5 loaded:19 shot door:rivers walk:w:3.5 loaded:25 shot door:gaze walk:w:3.5 loaded:32 shot door:caillebotte walk:w:3.5 loaded:38 shot see:monet-life shot e shot
 pnpm play gallery see:up through door:monet walk:w:3.5 loaded:6 see:to-pond through loaded:3 shot door:lilies walk:w:3.5 shot door:series walk:w:3.5 loaded:10 shot walk:w:11 shot see:bridge e shot Escape door:after walk:w:3.5 loaded:15 shot door:reading walk:w:3.5 shot see:quiz:1 e shot Escape m shot click:Garden shot
 pnpm play demo m "click:The reading room" see:visit-list e tick shot Escape see:memory e click:Edit type:Sunrise "click:Save text" shot Escape see:memory g shot Escape reload m "click:The reading room" see:memory e shot Escape see:visit-list e shot

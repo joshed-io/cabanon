@@ -161,7 +161,7 @@ Women had less freedom than their male colleagues to wander Paris alone. These a
     source: 'https://en.wikipedia.org/wiki/Gustave_Caillebotte#Legacy',
     life: `Gustave Caillebotte studied law before turning to painting. An inheritance gave him the means to work, buy his friends’ pictures and help pay for exhibitions. In 1876 he showed his floor scrapers at the second independent show. Their bent backs repeat across a floor that seems to slide towards us.
 
-In the rainy street next door, the paving stones perform a similar trick. Follow the joints between them. The city pulls away into the distance while a stranger passes almost close enough to brush your shoulder.
+In the rainy street beside them, the paving stones perform a similar trick. Follow the joints between them. The city pulls away into the distance while a stranger passes almost close enough to brush your shoulder.
 
 Later he devoted much of his time to boating and gardening at Petit Gennevilliers. The flowers here are among the last things he painted. At the table, follow the journey of the pictures he owned after his death in 1894.`,
     table: 'A collection for Paris',
