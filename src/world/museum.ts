@@ -1,3 +1,4 @@
+import type { Finishes } from './style';
 import { hangWall } from '../../shared/hang.mjs';
 import works from './art.json';
 import { ground, painters, late } from './exhibition';
@@ -12,8 +13,22 @@ export function museum(): Snapshot {
   const rooms: RoomRow[] = [],
     things: Thing[] = [];
   let floor = 1;
+  const hall: Finishes = { wall: 'ashlar', wallColour: '#d5cbb6', floor: 'marble', floorColour: '#b8af9e',
+    ceiling: 'cornice', trim: '#b29e79', light: 'bright' };
+  const roomsById: Record<string, Finishes> = {
+    hall, painters: hall, light: hall,
+    refused: { wallColour: '#c4b8a0', ceiling: 'cornice', trim: '#978468' },
+    opening: { wallColour: '#996c5b', ceiling: 'cornice', ceilingColour: '#d3c8b7', trim: '#805e46' },
+    series: { wallColour: '#c6c7be', floor: 'terrazzo', floorColour: '#aba99c' },
+    lilies: { wallColour: '#ecece5', floor: 'terrazzo', floorColour: '#c1c0b7', trim: '#c8c6b8' },
+    after: { wallColour: '#a9aaa0', floor: 'herringbone', floorColour: '#ae875d', ceiling: 'cornice' },
+  };
+  for (const p of painters) roomsById[p.id] = {
+    wall: 'dado', wallColour: p.wallColour, ceiling: 'cornice', ceilingColour: '#c4beae',
+    floorColour: '#93785d', trim: '#806b50', light: 'warm',
+  };
   function room(id: string, name: string, style: string, sound: string, width = 5, depth = 4, height = 3, kind = 'gallery') {
-    rooms.push({ id, name, kind, style, sound, width, depth, height, order: rooms.length, floor, note: name });
+    rooms.push({ id, name, kind, style, finishes: roomsById[id], sound, width, depth, height, order: rooms.length, floor, note: name });
   }
   function put(
     id: string,
@@ -85,7 +100,7 @@ export function museum(): Snapshot {
     return rows.map(([title, text], i) => ({ id: String(i), title, text: text! }));
   }
   const g = ground;
-  room('hall', 'The break', 'stone', 'piano', 3, 4, 3, 'hall');
+  room('hall', 'The break', 'modern', 'piano', 3, 4, 3, 'hall');
   sign('welcome', g.title, '# ' + g.title + '\n' + g.welcome, 'left', 6, 'banner');
   sign('visit', 'Your visit', g.visit, 'right', 2);
   sign(
@@ -108,28 +123,28 @@ export function museum(): Snapshot {
   decor('hedge', 8, 3, 1, 1.6);
   for (const x of [1, 2.4, 7, 8.5]) decor('flowers', x, 4.9);
   put('garden', 'sign', 'Giverny', 'back', 3, 1.55, { text: g.garden, url: picture(g.gardenImage).url });
-  room('salon', g.salon.name, 'parlour', 'keys', 5, 3, 6);
+  room('salon', g.salon.name, 'salon', 'keys', 5, 3, 6);
   hang(g.salon.walls, 'gilt', 0);
   decor('bench', 5, 3.7);
   sign('jury', 'The jury', g.salon.text);
   sign('version', 'Look again', g.salon.caption, 'front', 8);
-  room('refused', g.refused.name, 'study', 'strings');
+  room('refused', g.refused.name, 'modern', 'strings');
   hang(g.refused.walls, 'wood');
   decor('bench', 3, 4.6);
   sign('refusals', '1863', g.refused.text);
   put('manet', 'card', g.refused.artist, 'front', 8, 1.5, { text: g.refused.life, url: picture(g.refused.portrait).url });
-  room('opening', g.opening.name, 'gallery', 'harp');
+  room('opening', g.opening.name, 'salon', 'harp');
   hang(g.opening.walls, 'oak');
   decor('bench', 7, 4.6);
   sign('leroy', 'A critic laughs', g.opening.text);
   sign('sun', 'Le Havre', g.opening.caption, 'front', 8);
   floor = 2;
-  room('painters', 'The painters', 'study', 'keys', 3, 4, 3, 'hall');
+  room('painters', 'The painters', 'modern', 'keys', 3, 4, 3, 'hall');
   door('down', 'up', 'left', 2, 'The break');
   sign('guide', '1874–1886', g.guide, 'right', 6, 'banner');
   door('up-three', 'back-two', 'right', 2, 'Light and after');
   for (const p of painters) {
-    room(p.id, p.name, p.style, p.sound);
+    room(p.id, p.name, 'salon', p.sound);
     if (p.id === 'monet') door('to-pond', 'to-monet', 'front', 6.9, 'Water Lilies');
     hang(p.walls, p.frame, 1.16);
     sign(p.id + '-voice', p.name, p.quote, 'front', 2, 'plaque', p.source);
@@ -143,14 +158,14 @@ export function museum(): Snapshot {
     });
   }
   floor = 3;
-  room('light', 'Light and after', 'stone', 'bells', 3, 4, 3, 'hall');
+  room('light', 'Light and after', 'modern', 'bells', 3, 4, 3, 'hall');
   door('back-two', 'up-three', 'left', 2, 'The painters');
   sign('guide-three', '1886–1926', late.arrival, 'right', 6, 'banner');
-  room('series', 'The series', 'gallery', 'strings', 5, 7, 3.6);
+  room('series', 'The series', 'modern', 'strings', 5, 7, 3.6);
   hang(late.series, 'oak', 1.23);
   sign('edge', 'One more look', late.seriesText);
   put('bridge', 'gallery', 'Waterloo Bridge · Monet', 'front', 8, 1.5, { pictures: late.bridge.map(picture) }, 1.4, 'oak');
-  room('lilies', 'Water Lilies', 'gallery', 'none', 7, 5, 5);
+  room('lilies', 'Water Lilies', 'modern', 'none', 7, 5, 5);
   for (const [i, key] of late.lilies.entries()) {
     const image = picture(key);
     put(
@@ -169,11 +184,11 @@ export function museum(): Snapshot {
   decor('bench', 10, 5.5);
   sign('quiet', 'Giverny', late.quiet, 'front', 3);
   door('to-monet', 'to-pond', 'front', 11, 'Monet');
-  room('after', 'After Impressionism', 'study', 'flute');
+  room('after', 'After Impressionism', 'modern', 'flute');
   hang(late.after, 'wood', 1.36);
   sign('dots', '1886', late.dots);
   sign('directions', 'Beyond the dot', late.directions, 'front', 8);
-  room('reading', 'The reading room', 'cabin', 'keys', 5, 4);
+  room('reading', 'The reading room', 'library', 'keys', 5, 4);
   put('shelf', 'bookshelf', 'Books', 'back', 1.5, 1.2);
   put('window', 'window', 'Window', 'back', 8.5, 1.5);
   decor('lamp', 8.7, 2);

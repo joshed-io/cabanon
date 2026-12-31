@@ -606,6 +606,55 @@ await localGame(async (browser, origin, dataDir) => {
         assert.equal(before.z, after.z);
         break;
       }
+      case 'surfaces':
+        console.log('Surface cache', await page.evaluate(() => window.__wc.surfaceMemory()));
+        break;
+      case 'oldroom': {
+        assert(account);
+        const { openSqlite } = await import('../server/sqlite.mjs');
+        const path = dataDir + '/game.db';
+        const db = await openSqlite(path);
+        const before = await page.evaluate(() => window.__wc.roomStyle());
+        try {
+          await db.run("UPDATE rooms SET data=json_remove(data,'$.finishes') WHERE world=? AND id='hall'", [account.world]);
+          await db.run("DELETE FROM _migrations WHERE name='0012_room_finishes.sql'");
+        } finally { db.close(); }
+        (await openSqlite(path)).close();
+        await page.reload();
+        await ready();
+        assert.deepEqual(await page.evaluate(() => window.__wc.roomStyle()),before);
+        const { rooms } = await account.mcp('get_world');
+        assert.deepEqual(rooms.find(r => r.id === 'hall').finishes,{});
+        break;
+      }
+      case 'pondbench':
+        await page.evaluate(() => {
+          const room = window.__wc.roomBounds().find(r => r.id === 'lilies');
+          const south = room.side === 'south';
+          window.__wc.stand(room.x + (south ? room.width - 4 : 4),
+            room.z + (south ? 5.5 : room.depth - 5.5), (south ? Math.PI : 0) - Math.atan2(3, room.depth - 5.5), .12);
+        });
+        break;
+      case 'dress': {
+        const parts = {wall:'damask', floor:'herringbone', ceiling:'coffers', light:'bright',
+          wallColour:'#567366', floorColour:'#af865c', ceilingColour:'#e6d9c8', trim:'#654631'};
+        if (value === 'ui') {
+          await page.getByText('Room finishes', {exact:true}).click();
+          await page.selectOption('#preset','library');
+          for (const [k,v] of Object.entries(parts)) {
+            if (v.startsWith('#')) await page.getByLabel(k.replace('Colour',' colour'), {exact:true}).fill(v);
+            else await page.selectOption('#finish-' + k,v);
+          }
+          await page.getByRole('button',{name:'Apply finishes'}).click();
+        } else if (value === 'mcp') {
+          await account.mcp('update_room',{id:'study', style:'modern', finishes:{wall:'ashlar', floor:'marble', ceiling:'laylight',
+            wallColour:'#cecbba',floorColour:'#bda998',ceilingColour:'#ede5da',trim:'#957852'}});
+        }
+        await page.waitForFunction(w => window.__wc.roomStyle()?.wall === w, value === 'mcp' ? 'ashlar' : 'damask');
+        if (value !== 'mcp') assert.deepEqual(await page.evaluate(p => Object.fromEntries(
+          Object.keys(p).map(k => [k,window.__wc.roomStyle()[k]])),parts),parts);
+        break;
+      }
       case 'pitch':
       case 'high': {
         await page.evaluate(pitch => {
