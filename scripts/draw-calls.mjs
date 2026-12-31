@@ -202,17 +202,26 @@ try {
       for(const x of [10.4,21.6])
         places.push({place:'Salon corner '+x,at:{x,z:2.4,yaw:0},looks:around(8).map(l=>({...l,pitch:.5}))});
     }
-    if (flag('--showroom')) {
-      await page.keyboard.press('m');
-      await page.getByRole('button', { name: 'bench', exact: true }).click();
-      await page.keyboard.press('l');
-      await page.waitForFunction(() => window.__wc.state().showroom === 'ready', null, { timeout: 60000 });
-      const room = rooms[await page.evaluate(() => window.__wc.state().zone) - 1];
-      places.splice(0, places.length, { place: room, go: room, looks: around(12, true) });
+    if (where === 'library') {
+      await page.evaluate(()=>window.__wc.goto('showroom'));
+      if (flag('--showroom')) {
+        await page.keyboard.press('l');
+        await page.waitForFunction(() => window.__wc.state().showroom === 'ready', null, { timeout: 60000 });
+      }
+      const {x,z} = await page.evaluate(()=>window.__wc.state().player);
+      places.length = 0;
+      for (const mode of flag('--showroom') ? ['typical'] : ['typical','full','empty']) {
+        places.push({place:mode+' doorway',mode,go:'showroom',looks:around(12,true)},
+          {place:mode+' centre',at:{x,z:z-7,yaw:0},looks:around(12,true)});
+      }
     }
     const rows = [];
     for (const spec of places) {
       const { place } = spec;
+      if (spec.mode) {
+        if (spec.mode !== "typical") await page.keyboard.press("t");
+        await page.waitForFunction(m=>window.__wc.state().library===m,spec.mode);
+      }
       if (spec.go) await page.evaluate((r) => window.__wc.goto(r), spec.go);
       else await page.evaluate(([x, z, yaw]) => window.__wc.stand(x, z, yaw, 0), [spec.at.x, spec.at.z, spec.at.yaw]);
       await page.waitForTimeout(timed ? 1500 : 300);

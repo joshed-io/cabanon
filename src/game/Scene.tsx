@@ -1,3 +1,4 @@
+import { LibraryLabels } from './LibraryLabels';
 import { Component, type ReactNode, Suspense, lazy, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -266,7 +267,7 @@ function Things({
 }) {
   const style = layout.styles[zone]!;
   const enabled = useGame(s => s.showroom !== 'off');
-  const preview = source.id === 'library' && layout.plans[zone - 1]?.room.name === 'bench' && enabled;
+  const preview = source.id === 'library' && layout.plans[zone - 1]?.room.id === 'showroom' && enabled;
   const bench = preview ? layout.props.find(p => p.zone === zone && p.decor.type === 'bench') : undefined;
   // Frame mouldings share the room bake. Faces keep their own images.
   const photos = layout.placements.filter(p => p.zone === zone && (p.widget.kind === 'painting' || p.widget.kind === 'gallery' || p.widget.kind === 'video'));
@@ -278,6 +279,7 @@ function Things({
   );
   return (
     <>
+      {source.id === 'library' && (zone === 1 || layout.hallId === 'landing') && <LibraryLabels layout={layout} zone={zone} />}
       {preview ? (
         <AssetBoundary fallback={painted}>
           <Suspense fallback={painted}>

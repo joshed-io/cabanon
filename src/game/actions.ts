@@ -3,6 +3,12 @@ import type { Source } from '../source/types';
 import { buildKey } from './Carry';
 import { game, paused, toggleShowroom } from './store';
 
+export function cycleLibrary() {
+  const {library, hand, crossing} = game.get();
+  if (!hand && !crossing && !paused())
+    game.set({library:library==='typical'?'full':library==='full'?'empty':'typical',target:null});
+}
+
 export function interact() {
   if (paused()) return;
   const { target, hand } = game.get();
@@ -21,6 +27,8 @@ export function actionKey(e: KeyboardEvent, source: Source) {
   const { target, hand } = game.get();
   if (e.code === 'KeyP' && (target?.kind === 'door' || target?.kind === 'video') && !hand) {
     if (!e.repeat) game.set({ open: target });
+  } else if (source.id === 'library' && e.code === 'KeyT') {
+    if (!e.repeat) cycleLibrary();
   } else if (source.id === 'library' && e.code === 'KeyL') {
     if (!e.repeat) toggleShowroom();
   } else if (e.code === 'KeyV') {

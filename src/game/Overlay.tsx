@@ -1,3 +1,4 @@
+import { cycleLibrary } from './actions';
 import { playable } from './videos';
 import { Dialog } from '../ui/Dialog';
 import { Arrange, CarryHint } from './BuildPanel';
@@ -28,6 +29,7 @@ export function whereIs(layout: Layout, p: Placement): string {
 
 export function Hud({ onExit }: { onExit: () => void }) {
   const { world, layout, source } = useGameContext();
+  const mode = useGame(s => s.library);
   const showroom = useGame(s => s.showroom);
   const target = useGame((s) => s.target);
   const zone = useGame((s) => s.zone);
@@ -39,10 +41,13 @@ export function Hud({ onExit }: { onExit: () => void }) {
     <div className="hud">
       <div className="hud-top">
         <span className="where">
-          <b>{world.name}</b> › {zoneName(layout, zone)}
+          {source.id === 'library' ? zoneName(layout, zone) : <><b>{world.name}</b> › {zoneName(layout, zone)}</>}
         </span>
         <span className="hud-buttons">
-          {source.id === 'library' && layout.plans[zone - 1]?.room.name === 'bench' && (
+          {source.id === 'library' && <button disabled={carrying} onClick={cycleLibrary}>
+            {mode[0]!.toUpperCase()+mode.slice(1)} <kbd>T</kbd>
+          </button>}
+          {source.id === 'library' && layout.plans[zone - 1]?.room.id === 'showroom' && (
             <button onClick={toggleShowroom} aria-pressed={showroom !== 'off'}>
               {showroom === 'loading' ? 'Loading…' : showroom === 'failed' ? 'Unavailable' : showroom === 'ready' ? 'Use painted' : 'Real materials'} <kbd>L</kbd>
             </button>
@@ -125,7 +130,7 @@ export function Modal() {
 
 /** The floor plan from above, and what needs attention. Click a room to go to its door, or a flagged widget to stand in front of it. */
 export function MapOverlay({ travel }: { travel: (trip: { landing: string; room: string }) => void }) {
-  const { layout, world } = useGameContext();
+  const { layout, world, source } = useGameContext();
   const open = useGame((s) => s.mapOpen);
   const canvas = useRef<HTMLCanvasElement>(null);
   const S = Math.max(8, Math.min(44, Math.floor(Math.min(1000 / layout.cols, 560 / layout.rows))));
@@ -247,7 +252,12 @@ export function MapOverlay({ travel }: { travel: (trip: { landing: string; room:
     game.set({ mapOpen: false });
   };
   const goTo = (p: (typeof flagged)[number]['p']) => {
-    Object.assign(player, poseFacing(p, undefined, aimPoint(interactables.get(p.widget.id))));
+    const pose = poseFacing(p, undefined, aimPoint(interactables.get(p.widget.id)));
+    if (source.id === 'library' && p.mount === 'floor') {
+      const pitch: Record<string,number> = {bench:-.55, table:-.43, rug:-.7, rock:-.6, flowers:-.58};
+      pose.pitch = pitch[p.widget.kind] ?? pose.pitch;
+    }
+    Object.assign(player, pose);
     game.set({ mapOpen: false });
   };
   return (
@@ -271,6 +281,16 @@ export function MapOverlay({ travel }: { travel: (trip: { landing: string; room:
           </div>;
         })}
       </section>
+      {source.id === 'library' && layout.hallId === 'hall' && (
+        <section>
+          <h3>Go to an exhibit</h3>
+          <div className="destinations">
+            {layout.placements.filter(p => p.widget.id === p.widget.kind)
+              .sort((a,b)=>a.widget.kind.localeCompare(b.widget.kind))
+              .map(p => <button key={p.widget.id} onClick={()=>goTo(p)}>{p.widget.kind}</button>)}
+          </div>
+        </section>
+      )}
       <canvas
         ref={canvas}
         width={layout.cols * S * dpr}

@@ -1,4 +1,3 @@
-import { kinds } from '../shared/kinds.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import { localGame, starter } from './local-game.mjs';
@@ -149,15 +148,13 @@ await localGame(async (browser, origin) => {
   for (const name of ['demo', 'library']) {
     await page.goto(origin + '/?' + name + '&pixels=retro&steady');
     await page.waitForFunction(() => window.__wc?.widgets().length);
-    // Three examples now fill the Library sign wall. Aim at the free wall behind the trays.
-    const index = name === 'library' ? Object.keys(kinds).indexOf('tray') : 0;
-    if (name === 'demo') {
-      await page.evaluate(() => {
-        const wc = window.__wc, hall = wc.hall();
-        wc.stand(hall.x0 + 9, hall.z0 + 2, 0, 0);
-      });
-    } else await page.evaluate(i => window.__wc.goto('room-'+i),index);
-    await page.waitForFunction(i => window.__wc.state().zone === i, name === 'demo' ? 0 : index+1);
+    // Face a clear part of the hall wall in each sample.
+    await page.evaluate(name => {
+      const wc = window.__wc, hall = wc.hall();
+      const [x,z] = name === "demo" ? [9,2] : [4,3];
+      wc.stand(hall.x0 + x, hall.z0 + z, 0, 0);
+    }, name);
+    await page.waitForFunction(() => window.__wc.state().zone === 0);
     await key('q');
     await page.waitForFunction(() => window.__wc.state().locked);
     await key('b');

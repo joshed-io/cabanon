@@ -1,3 +1,4 @@
+import type { LibraryState } from '../world/samples';
 import { useSyncExternalStore } from 'react';
 import type * as THREE from 'three';
 import type { Hand, preview } from '../world/build';
@@ -8,8 +9,9 @@ import type { Widget } from '../world/schema';
 // rarely and re-renders whoever reads it.
 
 type Showroom = 'off' | 'loading' | 'ready' | 'failed';
-const idle = { crossing: null,  showroom: 'off' as Showroom, soundOpen: false, catalogue: false, hand: null, saving: false, issue: '', dimensions: '', reason: '' };
+const idle = { library: 'typical' as LibraryState, crossing: null,  showroom: 'off' as Showroom, soundOpen: false, catalogue: false, hand: null, saving: false, issue: '', dimensions: '', reason: '' };
 export type GameState = {
+  library: LibraryState;
   crossing: { route: NonNullable<Widget['route']>; phase: 'out' | 'move' | 'in' } | null;
   showroom: Showroom;
   soundOpen: boolean;

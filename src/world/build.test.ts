@@ -1,7 +1,7 @@
 import { fixture } from './fixture.test-support';
 import { expect, test } from 'vitest';
 import { project } from './schema';
-import { sampleWorld, sampleEdit } from './samples';
+import { libraryWorld, sampleWorld, sampleEdit } from './samples';
 import { buildLayout, poseAt } from './layout';
 import { preview, aimPlace } from './build';
 
@@ -96,8 +96,8 @@ test('signs grow around their centre, yielding to a neighbour, wall edge or door
 });
 
 test('clipboard grows with tasks, but a clock keeps its space', () => {
-  const s = sampleWorld('library');
-  const clip = s.things.find(t=>t.id==='checklist-full')!;
+  const s = libraryWorld('full');
+  const clip = s.things.find(t=>t.id==='checklist')!;
   s.things=[clip];
   clip.place.x=4;
   const face=()=>buildLayout(project(s)).placements[0]!.footprint;

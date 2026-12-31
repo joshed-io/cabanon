@@ -5,11 +5,16 @@ import { Game, isPixelMode } from './game/Game';
 import { loadSettings } from './settings';
 import type { Source } from './source/types';
 import { project, type Snapshot } from './world/schema';
-import { sampleWorld, sampleEdit } from './world/samples';
+import { useGame } from './game/store';
+import { libraryWorld, sampleWorld, sampleEdit } from './world/samples';
 import { follow, snapshot } from './world/live';
 
 export default function Walk({ id, sample }: { id?: string; sample?: string }) {
   const [data, set] = useState<Snapshot | undefined>(() => (sample ? sampleWorld(sample) : undefined));
+  // Keep local edits in each example set for the visit.
+  const mode = useGame(s => s.library);
+  const [library, setLibrary] = useState(() => sample === 'library'
+    ? {typical:data!, empty:libraryWorld('empty'), full:libraryWorld('full')} : null);
   const [error, fail] = useState('');
   const source = useMemo<Source>(
     () => ({
@@ -21,14 +26,15 @@ export default function Walk({ id, sample }: { id?: string; sample?: string }) {
       },
       async write(name, args) {
         if (!id) {
-          set((s) => sampleEdit(s!, name, args));
+          if (sample === 'library') setLibrary(s => s && {...s, [mode]:sampleEdit(s[mode],name,args)});
+          else set((s) => sampleEdit(s!, name, args));
           return;
         }
         await operation(id, name, args);
         window.dispatchEvent(new Event('edited'));
       },
     }),
-    [id, sample],
+    [id, sample, mode],
   );
   useEffect(() => {
     if (!id) return;
@@ -77,7 +83,7 @@ export default function Walk({ id, sample }: { id?: string; sample?: string }) {
         <a href="/">Worlds</a>
       </main>
     );
-  return <ActiveFloor data={data} id={id} source={source} error={error} />;
+  return <ActiveFloor data={library?.[mode] ?? data} id={id} source={source} error={error} />;
 }
 
 function ActiveFloor({ data, id, source, error }: { data: Snapshot; id?: string; source: Source; error: string }) {
@@ -106,7 +112,7 @@ function ActiveFloor({ data, id, source, error }: { data: Snapshot; id?: string;
         source={source}
         world={world}
         pixels={isPixelMode(asked) ? asked : pixels}
-        start={startFrom(saved)}
+        start={source.id === 'library' ? layout => ({...layout.plans[0]!.entry,pitch:0}) : startFrom(saved)}
         destination={landing ? trip.room : 'hall'}
         travel={travel}
         steady={params.has('steady')}

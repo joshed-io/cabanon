@@ -13,8 +13,7 @@ await localGame(async (browser, origin) => {
     });
     await page.goto(origin + '/?library&pixels=retro&steady');
     await page.waitForFunction(() => window.__wc?.scene());
-    await page.keyboard.press('m');
-    await page.getByRole('button', { name: 'bench', exact: true }).click();
+    await page.waitForFunction(()=>window.__wc.state().zone===1);
     assert.equal(requests, 0);
     await page.keyboard.press('l');
     await page.waitForFunction(s => window.__wc.state().showroom === s, fail ? 'failed' : 'ready');
@@ -22,7 +21,7 @@ await localGame(async (browser, origin) => {
     // Stand 1.9 m in front and look at the seat.
     const id = await page.evaluate(() => {
       const wc = window.__wc;
-      const id = wc.widgets()[wc.state().zone - 1]; // one piece per Library room
+      const id = 'bench';
       wc.face(id);
       const { x, z, yaw } = wc.state().player;
       wc.stand(x, z, yaw, -0.55);

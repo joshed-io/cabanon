@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const browser = await chromium.launch();
 try {
-  const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
+  const page = await browser.newPage({ deviceScaleFactor:process.env.PLAY_SOFTWARE === '1' ? .25 : 1, viewport: { width: 900, height: 600 } });
   page.setDefaultTimeout(20000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -135,9 +135,8 @@ try {
     const box = await modal.boundingBox();
     assert(Math.abs(box.y * 2 + box.height - page.viewportSize().height) <= 2, kind + ' is centred');
   };
-  for (const [i, kind] of Object.keys(kinds).entries()) {
-    // The sample has three things in the hall and yard before one per kind.
-    assert(await page.evaluate((id) => window.__wc.open(id), 'thing-' + (i + 3)), kind);
+  for (const kind of Object.keys(kinds)) {
+    assert(await page.evaluate((id) => window.__wc.open(id), kind), kind);
     await modal.waitFor();
     await inside();
     await centred(kind);

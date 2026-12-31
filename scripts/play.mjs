@@ -55,7 +55,7 @@ await localGame(async (browser, origin) => {
     const state = await page.evaluate(() => {
       if (!window.__wc) return { menu: !!document.querySelector('a[href^="?world="]') };
       const { player: { x, z, yaw, pitch }, zone, target, open, mapOpen, catalogue, hand } = window.__wc.state();
-      return { videos:window.__wc.videos(), draws:window.draws, height: window.__wc.state().height, floor: window.__wc.state().floor, showroom: window.__wc.state().showroom, audio: window.__wc.audio(), pose: [x, z, yaw, pitch].map(n => +n.toFixed(3)), zone, target, open, mapOpen, catalogue,
+      return { library:window.__wc.state().library, videos:window.__wc.videos(), draws:window.draws, height: window.__wc.state().height, floor: window.__wc.state().floor, showroom: window.__wc.state().showroom, audio: window.__wc.audio(), pose: [x, z, yaw, pitch].map(n => +n.toFixed(3)), zone, target, open, mapOpen, catalogue,
         aimed: document.querySelector('.crosshair')?.dataset.on, frame: hand?.look, carrying: !!hand, dimensions: hand && window.__wc.state().dimensions, issue: window.__wc.state().issue, reason: hand && window.__wc.state().reason, locked: !!document.pointerLockElement, dialog: document.querySelector('dialog[open]')?.innerText.slice(0, 120) };
     });
     console.log(action, JSON.stringify(state));
@@ -67,15 +67,29 @@ await localGame(async (browser, origin) => {
     switch (cmd) {
       case 'exhibit': {
         assert.equal(mode, 'library');
-        const id = amount === 'typical' ? 'thing-' + (Object.keys(kinds).indexOf(value) + 3) : value + '-' + amount;
+        assert(kinds[value],value);
+        const special = ['video','door'].includes(value);
+        if (amount) {
+          assert(['empty','typical','full'].includes(amount));
+          for (let i=0;i<2 && await page.evaluate(()=>window.__wc.state().library)!==amount;i++)
+            await page.keyboard.press('t');
+          await page.waitForFunction(mode=>window.__wc.state().library===mode,amount);
+        }
+        const id = special && amount && amount!=='typical' ? value+'-'+amount : value;
         const distance = ['calendar', 'timer', 'tray', 'documents', 'jar', 'frame', 'photobook', 'book', 'diary', 'answerphone'].includes(
           value,
         )
           ? 0.86
           : 1.9;
+        // Use the player's map shortcut for furniture baked into the room.
+        if (!kinds[value].shape && value !== 'clock') {
+          await page.keyboard.press('m');
+          await page.getByRole('button',{name:value,exact:true}).click();
+          break;
+        }
         // Entering a cold room mounts the target before its precise aim point exists.
         await page.waitForFunction(([id, d]) => window.__wc.face(id, d) && window.__wc.state().target === id, [id, distance]);
-        if (value === 'card' && amount !== 'empty') await waitPhoto(id);
+        if (value === 'card' && await page.evaluate(()=>window.__wc.state().library !== 'empty')) await waitPhoto(id);
         break;
       }
       case 'loaded': {

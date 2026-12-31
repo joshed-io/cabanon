@@ -103,10 +103,84 @@ function exhibit(shape: Shape, kind: string, full: boolean): Content {
       return sample;
   }
 }
+export type LibraryState = 'typical' | 'full' | 'empty';
+
+export function libraryWorld(state: LibraryState = 'typical'): Snapshot {
+  const rooms = [
+    { id:'hall', name:'Hall', kind:'hall', floor:1 },
+    { id:'showroom', name:'Showroom', kind:'gallery', floor:1 },
+    { id:'landing', name:'Floor 2', kind:'hall', floor:2 },
+  ].map((room, order) => ({
+    ...room, order, style:'gallery', note:'', width:4, depth:4,
+    ...(room.id === 'showroom' ? {width:9, depth:8, height:4} : {}),
+  }));
+  const things: Thing[] = [];
+  function title(kind: string) {
+    if (!kinds[kind]!.shape && kind !== 'clock') return kind;
+    if (state === 'empty') return 'Empty ' + kind;
+    if (state === 'full') return kind === 'card'
+      ? 'Sunday morning pancakes with toasted walnuts and honey' : 'A few things to see on the way back home';
+    if (kind === 'card') return 'Berry pancakes';
+    if (kind === 'slate') return 'What is on your mind today as you look back at the week and plan the one ahead?';
+    return kind[0]!.toUpperCase()+kind.slice(1);
+  }
+  function put(kind:string, surface:string, x:number, y=1.5, id=kind) {
+    const shape = kinds[kind]!.shape;
+    const t: Thing = {
+      id, kind, flag:kind==='board',
+      title: title(kind),
+      content: shape && state!=='empty' ? exhibit(shape,kind,state==='full') : null,
+      place:{room:'showroom',surface,x,y,turn:0,size:1},
+    };
+    if (kind==='poster' || kind==='chalkboard') t.place.size = .82;
+    things.push(t);
+    return t;
+  }
+  // Clockwise from the entrance. Leave the full growth envelope around writing.
+  function row(surface:string, names:string, centres:number[], y=1.5) {
+    names.split(' ').forEach((kind,i)=>put(kind,surface,centres[i]!,y));
+  }
+  row('left','sign note card poster chalkboard slate',[1.8,4.45,6.1,8.25,11.05,14.15]);
+  row('back','checklist timeline upcoming month gauge progress chart scoreboard painting gallery',
+    [1.4,3.4,5.1,6.9,8.5,9.9,11.5,13.3,15.1,16.8]);
+  row('right','mailbox choice',[12.8,14.7]);
+  row('front','clock window bookshelf list board',[1.5,3.2,5.4,11.3,13.3]);
+  row('floor','easel tray calendar jar frame photobook',[3,5,7,11,13,15],3);
+  row('floor','book documents diary answerphone journal quiz flashcards',[3,4.6,6.2,7.8,11,13,15],5.55);
+  row('floor','timer lamp plant table bench',[3,5,7,11,14],9);
+  row('floor','tree rock flowers lamppost hedge rug',[3,5,7,11,13,15.2],12.5);
+
+  // Comparisons stay visible through all three states.
+  const missing = put('video','right',1.1,1.5,'video-empty');
+  missing.title = 'Missing file';
+  missing.content = { url:'data:video/webm;base64,AAAA', mode:'play' };
+  const loop = put('video','right',2.7);
+  loop.title = 'Video';
+  loop.content = examples.video;
+  const film = put('video','right',4.4,1.5,'video-full');
+  film.title = 'Sunset';
+  film.look = 'gilt';
+  film.content = { ...examples.video, mode:'play' };
+  frameLooks.forEach((look,i)=>{
+    const print = put('painting','right',6+i*1.2,1.5,'trim-'+look);
+    print.title = print.look = look;
+    print.content = examples.pictures;
+    print.place.size = .68;
+  });
+  const shut = put('door','front',15,1.15,'door-empty');
+  shut.content = null;
+  const up = put('door','front',16.65,1.15);
+  const down = put('door','left',1,1.15,'door-full');
+  down.place.room = 'landing';
+  up.content = {to:down.id};
+  down.content = {to:up.id};
+  return {id:'library',name:'Kind library',rooms,things,seq:0,settings:{time:'day',yard:false,last_place:null}};
+}
+
 export function sampleWorld(id: string): Snapshot {
   if (id === 'demo') return museum();
-  const library = id === 'library',
-    stress = id === 'stress' || id === 'stressFloors';
+  if (id === 'library') return libraryWorld();
+  const stress = id === 'stress' || id === 'stressFloors';
   const names = Object.keys(kinds);
   const interactive = names.filter(k => !stress || (k !== 'door' && k !== 'video')).filter((k) => kinds[k]!.shape || ['clock', 'timer'].includes(k));
   const rooms: RoomRow[] = [],
@@ -118,10 +192,8 @@ export function sampleWorld(id: string): Snapshot {
     const { shape, surfaces } = kinds[kind]!;
     const floor = surfaces[0] === 'floor';
     const surface = floor ? 'floor' : ['back', 'left', 'right'][Math.floor(n / 4)]!;
-    // Leave room to see the entire bench from the showroom doorway.
-    const showroom = library && kind === 'bench' && room !== 'yard';
-    const x = showroom ? 4 : 1 + (n % 4) * 2,
-      y = showroom ? 4.5 : floor ? 2 + Math.floor(n / 4) * 2 : 1.55;
+    const x = 1 + (n % 4) * 2,
+      y = floor ? 2 + Math.floor(n / 4) * 2 : 1.55;
     things.push({
       id: 'thing-' + things.length,
       title: kind[0].toUpperCase() + kind.slice(1),
@@ -194,15 +266,13 @@ export function sampleWorld(id: string): Snapshot {
     ['painting', 'gallery', 'frame', 'photobook', 'poster', 'window'],
     ['chart', 'progress', 'quiz', 'timer', 'list', 'slate', 'journal', 'book'],
   ];
-  for (let i = 0; i < (library ? names.length : stress ? 30 : demo.length); i++) {
+  for (let i = 0; i < (stress ? 30 : demo.length); i++) {
     const r = 'room-' + i;
-    room(r, library ? names[i]! : stress ? 'Room ' + (i + 1) : ['Study', 'Gallery', 'Workshop'][i]!);
-    const group = library
-      ? [names[i]!]
-      : stress
+    room(r, stress ? 'Room ' + (i + 1) : ['Study', 'Gallery', 'Workshop'][i]!);
+    const group = stress
         ? Array.from({ length: 10 }, (_, n) => interactive[(10 * i + n) % interactive.length]!)
         : demo[i]!;
-    group.forEach((k, n) => add(r, k, library ? 1 : n));
+    group.forEach((k, n) => add(r, k, n));
   }
   if (id === 'stressFloors') {
     // Keep the ground stress test identical. Add ten full rooms above it.
@@ -215,64 +285,24 @@ export function sampleWorld(id: string): Snapshot {
       rooms.at(-1)!.floor = 2;
       for (let n = 0; n < 10; n++) add(r, interactive[(10 * i + n) % interactive.length]!, n);
     }
-  }
-  // Keep the original numbered destinations. Flank each example with two extremes.
-  if (library)
-    for (const t of things.slice(3)) {
-      if (!interactive.includes(t.kind)) continue;
-      const shape = kinds[t.kind]!.shape;
-      if (shape) t.content = exhibit(shape, t.kind, false);
-      if (t.kind === 'card') t.title = 'Berry pancakes';
-      if (t.kind === 'slate') t.title = 'What is on your mind today as you look back at the week and plan the one ahead?';
-      t.place.x = 4;
-      if (t.place.surface === 'floor') t.place.y = 4;
-      for (const full of [false, true])
-        things.push({
-          ...t,
-          id: t.kind + (full ? '-full' : '-empty'),
-          place: { ...t.place, x: full ? 6.6 : 1.4 },
-          title: full ? t.kind === 'card' ? 'Sunday morning pancakes with toasted walnuts and honey' : 'A few things to see on the way back home' : 'Empty ' + t.kind,
-          content: full && shape ? exhibit(shape, t.kind, true) : null,
-        });
-    }
-  if (library || id === 'stressFloors') {
-    if (library) {
-      const missing = things.find(t => t.id === 'video-empty')!;
-      missing.title = 'Missing file';
-      missing.content = { url: 'data:video/webm;base64,AAAA', mode:'play' };
-      const film = things.find(t => t.id === 'video-full')!;
-      film.title = 'Sunset';
-      film.look = 'gilt';
-      film.content = { ...examples.video, mode:'play' };
-      const example = things.find(t => t.kind === 'painting')!;
-      frameLooks.forEach((look, i) => things.push({
-        ...example, id: 'trim-' + look, title: look, look,
-        place: { ...example.place, surface: 'left', x: 1 + i * 1.2, size: 0.68 },
-      }));
-      room('landing', 'Floor 2', 'hall');
-      rooms.at(-1)!.floor = 2;
-      for (const t of things.filter(t => t.kind === 'door')) t.place.y = 1.15;
-    } else {
-      // Keep 400 pieces and trade one from each floor for its foyer door.
-      things.splice(299, 1);
-      things.pop();
-      add('hall', 'door', 4);
-      add('landing', 'door', 4);
-    }
-    const pair = things.filter(t => t.kind === 'door' && t.id !== 'door-empty');
+    // Keep 400 pieces and trade one from each floor for its foyer door.
+    things.splice(299, 1);
+    things.pop();
+    add('hall', 'door', 4);
+    add('landing', 'door', 4);
+    const pair = things.filter(t => t.kind === 'door');
     const up = pair[0]!, down = pair[1]!;
-    if (!library) {
-      up.id = 'stress-up';
-      down.id = 'stress-down';
-      up.place.y = 1.15;
-    }
+
+    up.id = 'stress-up';
+    down.id = 'stress-down';
+    up.place.y = 1.15;
     down.place = { ...down.place, room:'landing', surface:'left', x:1, y:1.15 };
     up.content = { to: down.id };
     down.content = { to: up.id };
   }
   return {
     id,
-    name: library ? 'Kind library' : stress ? 'Stress cabin' : 'Lakeside',
+    name: stress ? 'Stress cabin' : 'Lakeside',
     rooms,
     things,
     seq: 0,

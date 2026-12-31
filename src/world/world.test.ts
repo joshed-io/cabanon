@@ -1,7 +1,8 @@
 import { fixture } from './fixture.test-support';
 import { createHash } from 'node:crypto';
 import { it, expect, vi } from 'vitest';
-import { sampleWorld } from './samples';
+import { nearest, spaces, wallBoxes } from '../../shared/space.mjs';
+import { libraryWorld, sampleWorld } from './samples';
 import { project } from './schema';
 import { ascii, blocked, doorArrival, buildLayout, carryOver, zoneAt } from './layout';
 import { follow } from './live';
@@ -10,9 +11,26 @@ it('builds every kind and a stress world with 300 independently placed objects',
   const lib = sampleWorld('library');
   expect(new Set(lib.things.map((t) => t.kind))).toEqual(new Set(Object.keys(kinds)));
   const l = buildLayout(project(lib));
-  expect(l.plans).toHaveLength(Object.keys(kinds).length);
+  expect(l.plans).toHaveLength(1);
   expect(buildLayout(project(sampleWorld('stress'))).placements).toHaveLength(300);
 });
+it.each(['typical','full','empty'] as const)('fits every Library box in %s', state => {
+  const {rooms,things} = libraryWorld(state);
+  const showroom = things.filter(t=>t.place.room==='showroom');
+  expect(new Set(showroom.map(t=>t.kind))).toEqual(new Set(Object.keys(kinds)));
+  for (const room of spaces(rooms).values()) {
+    const boxes = wallBoxes(room,things);
+    for (const t of things.filter(t=>t.place.room===room.id)) {
+      const dims = boxes.get(t.id) ?? kinds[t.kind]!.footprint;
+      expect(nearest(room,things,t.kind,t.place,t.id,boxes,dims),t.id).toEqual(t.place);
+    }
+    if (state==='full' && room.id==='showroom') {
+      for (const id of ['sign','poster','chalkboard','slate']) expect(boxes.get(id),id).toEqual([3.2,2.1]);
+      expect(boxes.get('note')).toEqual([1.8,2.1]);
+    }
+  }
+});
+
 it('uses the stored dimensions and metres from the door on both sides of the hall', () => {
   const s = fixture();
   s.rooms[2]!.width = 7;
@@ -70,7 +88,7 @@ it('projects date fields before legacy prefixes and keeps notices distinct from 
 // Ground grids, including the museum foyer.
 it.each([
   ['demo', 'f2479392a4faa16c923a3750215a34d437248ca4c2619a77dae7d881ab157145'],
-  ['library', '40a582ac7a464c26e497566c9596c2c2bce497598e099bc67206e6d6d7edf8c9'],
+  ['library', '1ae1f141f20e1011a69d50dc6d846620aa795ca3465d75b7b0c22a34f2b5dcdf'],
   ['stress', '7905e9c4fee19298f46d9822e68c812c31bc535cece68b95478357e5914e7fd2'],
 ])('preserves the ground-floor %s grid', (id, digest) => {
   const grid = ascii(buildLayout(project(sampleWorld(id))));
