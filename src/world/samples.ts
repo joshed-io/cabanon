@@ -1,3 +1,4 @@
+import { museum } from './museum';
 import { hangWall } from '../../shared/hang.mjs';
 import prints from './prints.json';
 import { nearest, spaces, wallBoxes } from '../../shared/space.mjs';
@@ -103,6 +104,7 @@ function exhibit(shape: Shape, kind: string, full: boolean): Content {
   }
 }
 export function sampleWorld(id: string): Snapshot {
+  if (id === 'demo') return museum();
   const library = id === 'library',
     stress = id === 'stress' || id === 'stressFloors';
   const names = Object.keys(kinds);

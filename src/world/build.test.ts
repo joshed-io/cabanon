@@ -1,10 +1,11 @@
+import { fixture } from './fixture.test-support';
 import { expect, test } from 'vitest';
 import { project } from './schema';
 import { sampleWorld, sampleEdit } from './samples';
 import { buildLayout, poseAt } from './layout';
 import { preview, aimPlace } from './build';
 
-const layout = buildLayout(project(sampleWorld('demo')));
+const layout = buildLayout(project(fixture()));
 for (const zone of [0, 1, 2, 4]) {
   const f = layout.frames[zone]!;
   for (const surface of ['left', 'right', zone === 0 ? 'end' : 'back', 'front', 'floor']) {
@@ -24,7 +25,7 @@ test('block overlap, wrong surface, bounds and player, ignoring the original whe
   const start = { ...poseAt(f, { room: f.room.id, surface: 'floor', x: 1, y: 5, size: 1, turn: 0 }), y: 1.6 };
   const aim = (kind: string, x = 0, y = 0, id?: string) => preview(f, start, { x, y, z: -3 }, { kind, id, size: 1, turn: 0 })?.reason;
   expect(aim('board')).toBeTruthy();
-  expect(aim('board', 0, 0, 'thing-3')).toBe('');
+  expect(aim('board', 0, 0, 'board')).toBe('');
   expect(aim('board', -0.9)).toBeTruthy();
   expect(aim('bench')).toBe('Aim at the floor');
   expect(aim('bench', 0, -20)).toBe('Step back');
@@ -33,12 +34,12 @@ test('block overlap, wrong surface, bounds and player, ignoring the original whe
 for (const sample of ['demo', 'library']) {
   test(sample + ' preserves content across moves and kind changes without changing the source', () => {
     const s = sampleWorld(sample);
-    const original = s.things.find((t) => t.kind === 'board')!;
+    const original = s.things.find((t) => t.kind === 'timeline')!;
     const place = { ...original.place, surface: 'front', x: 1.2, y: 1.5, size: 0.75 };
     const moved = sampleEdit(s, 'move_thing', { id: original.id, place });
     const swapped = sampleEdit(moved, 'update_thing', { id: original.id, kind: 'checklist' });
     expect(swapped.things.find((t) => t.id === original.id)).toEqual({ ...original, kind: 'checklist', place });
-    expect(original.kind).toBe('board');
+    expect(original.kind).toBe('timeline');
     const removed = sampleEdit(swapped, 'delete_thing', { id: original.id });
     expect(removed.things.some((t) => t.id === original.id)).toBe(false);
     const created = sampleEdit(removed, 'create_thing', { kind: 'list', place });
@@ -51,13 +52,13 @@ test('the threshold sees into either zone but the jamb is not a mounting plane',
   const from = { x: 2 * door.cx + 1, z: 2 * door.cz + 1, y: 1.6 };
   const hand = { kind: 'note', size: 1, turn: 0 };
   const aim = (x: number, z: number) => aimPlace(layout, from, {x, y:0, z}, hand);
-  expect(aim(0,-1)?.place.room).toBe('room-0');
+  expect(aim(0,-1)?.place.room).toBe('Study');
   expect(aim(0,1)?.place.room).toBe('hall');
   expect(aim(1,0)).toBeNull();
 });
 
 test('passage pieces keep their metres and end follows the longer hall', () => {
-  const s = sampleWorld('demo');
+  const s = fixture();
   const hall = layout.frames[0]!;
   const place = { room:'hall', surface:'left', x:10, y:1.6, turn:0, size:1 };
   const left = poseAt(hall,place);
@@ -108,7 +109,7 @@ test('clipboard grows with tasks, but a clock keeps its space', () => {
 });
 
 test('both sides of a low threshold close and the carry ghost reaches a tall wall', () => {
-  const s = sampleWorld('demo');
+  const s = fixture();
   s.rooms.find(r => r.kind === 'hall')!.height = 2.6;
   s.rooms.find(r => r.name === 'Study')!.height = 8;
   const l = buildLayout(project(s));

@@ -24,7 +24,7 @@ function cut(free, {x,y,width,height}, gap) {
 
 const clamp = (x,l,r) => Math.max(l,Math.min(x,r));
 export function hangWall({width,height,left=0,doors=[],pieces=[]}, pictures,
-  {density='dense',gap=.05,seed=1,bottom=.6}={}) {
+  {density='dense',gap=.05,seed=1,bottom=.6,ordered=false}={}) {
   let clear = [{l:left,r:left+width,b:bottom,t:height}];
   for (const x of doors) clear = cut(clear,{x:x+1,y:height/2,width:2,height},gap);
   for (const p of pieces) clear = cut(clear,p,gap);
@@ -32,7 +32,7 @@ export function hangWall({width,height,left=0,doors=[],pieces=[]}, pictures,
   const random = () => ((seed = (Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const works = pictures.map(p => {
     const [w,h] = photoBox('painting',{pictures:[p]},p.look);
-    return {p,w,h,rank:random()};
+    return {p,w,h,rank:ordered ? 0 : random()};
   }).sort((a,b)=>a.rank-b.rank);
   const n = works.length;
   const area = works.reduce((sum,{w,h})=>sum+w*h,0);

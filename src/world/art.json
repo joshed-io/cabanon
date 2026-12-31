@@ -1,0 +1,261 @@
+{
+  "The_F1": {
+    "title": "The Fifer",
+    "artist": "Édouard Manet",
+    "date": "1866",
+    "width": 600,
+    "height": 1024
+  },
+  "Le_D1": {
+    "title": "Le Déjeuner sur l’herbe",
+    "artist": "Édouard Manet",
+    "date": "1863",
+    "width": 1024,
+    "height": 796
+  },
+  "Oly1": {
+    "title": "Olympia",
+    "artist": "Édouard Manet",
+    "date": "1863",
+    "width": 1024,
+    "height": 693
+  },
+  "Imp1": {
+    "title": "Impression, Sunrise",
+    "artist": "Claude Monet",
+    "date": "1872",
+    "width": 1024,
+    "height": 794
+  },
+  "Bou1": {
+    "title": "Boulevard des Capucines",
+    "artist": "Claude Monet",
+    "date": "1873–74",
+    "width": 760,
+    "height": 1024
+  },
+  "The_C1": {
+    "title": "The Cradle",
+    "artist": "Berthe Morisot",
+    "date": "1872",
+    "width": 796,
+    "height": 1024
+  },
+  "loge1": {
+    "title": "La Loge",
+    "artist": "Auguste Renoir",
+    "date": "1874",
+    "width": 819,
+    "height": 1024
+  },
+  "frost1": {
+    "title": "Hoarfrost",
+    "artist": "Camille Pissarro",
+    "date": "1873",
+    "width": 1024,
+    "height": 725
+  },
+  "46599": {
+    "title": "Madame René de Gas",
+    "artist": "Edgar Degas",
+    "date": "1872/1873",
+    "width": 1024,
+    "height": 813
+  },
+  "66436": {
+    "title": "Flood at Port-Marly",
+    "artist": "Alfred Sisley",
+    "date": "1872",
+    "width": 1024,
+    "height": 762
+  },
+  "Paul_C10": {
+    "title": "La Maison du pendu, Auvers-sur-Oise",
+    "artist": "Paul Cézanne",
+    "date": "1873",
+    "width": 1024,
+    "height": 842
+  },
+  "m435831": {
+    "title": "The Birth of Venus",
+    "artist": "Alexandre Cabanel",
+    "date": "1875",
+    "width": 599,
+    "height": 355
+  },
+  "m435832": {
+    "title": "Florentine Poet",
+    "artist": "Alexandre Cabanel",
+    "date": "1861",
+    "width": 599,
+    "height": 359
+  },
+  "m435752": {
+    "title": "Young Mother Gazing at Her Child",
+    "artist": "William Bouguereau",
+    "date": "1871",
+    "width": 460,
+    "height": 624
+  },
+  "m435753": {
+    "title": "The Proposal",
+    "artist": "William Bouguereau",
+    "date": "1872",
+    "width": 430,
+    "height": 624
+  },
+  "m435754": {
+    "title": "Breton Brother and Sister",
+    "artist": "William Bouguereau",
+    "date": "1871",
+    "width": 431,
+    "height": 625
+  },
+  "m437050": {
+    "title": "Soldier Playing the Theorbo",
+    "artist": "Ernest Meissonier",
+    "date": "1865",
+    "width": 471,
+    "height": 624
+  },
+  "m437051": {
+    "title": "A General and His Aide-de-camp",
+    "artist": "Ernest Meissonier",
+    "date": "1869",
+    "width": 599,
+    "height": 417
+  },
+  "m437052": {
+    "title": "1807, Friedland",
+    "artist": "Ernest Meissonier",
+    "date": "ca. 1861–75",
+    "width": 599,
+    "height": 330
+  },
+  "m436482": {
+    "title": "Prayer in the Mosque",
+    "artist": "Jean-Léon Gérôme",
+    "date": "by 1874",
+    "width": 528,
+    "height": 624
+  },
+  "m440723": {
+    "title": "Bashi-Bazouk",
+    "artist": "Jean-Léon Gérôme",
+    "date": "1868–69",
+    "width": 509,
+    "height": 624
+  },
+  "162261": {
+    "title": "View of Medinet El-Fayoum",
+    "artist": "Jean-Léon Gérôme",
+    "date": "c. 1868/1870",
+    "width": 1024,
+    "height": 700
+  },
+  "231331": {
+    "title": "Edouard Delessert",
+    "artist": "Jean-Léon Gérôme",
+    "date": "1864",
+    "width": 706,
+    "height": 1024
+  },
+  "92234": {
+    "title": "The Approaching Storm",
+    "artist": "Constant Troyon",
+    "date": "1849",
+    "width": 1024,
+    "height": 758
+  },
+  "m437846": {
+    "title": "Going to Market",
+    "artist": "Constant Troyon",
+    "date": "1860",
+    "width": 506,
+    "height": 624
+  },
+  "30230": {
+    "title": "The Eel Gatherers",
+    "artist": "Jean-Baptiste-Camille Corot",
+    "date": "1860/1865",
+    "width": 1024,
+    "height": 758
+  },
+  "43430": {
+    "title": "Ville-d'Avray",
+    "artist": "Jean-Baptiste-Camille Corot",
+    "date": "c. 1865",
+    "width": 1024,
+    "height": 773
+  },
+  "46028": {
+    "title": "Saint Sebastian Succored by the Holy Women",
+    "artist": "Jean-Baptiste-Camille Corot",
+    "date": "1874",
+    "width": 683,
+    "height": 1024
+  },
+  "46583": {
+    "title": "Agostina",
+    "artist": "Jean-Baptiste-Camille Corot",
+    "date": "1866",
+    "width": 746,
+    "height": 1024
+  },
+  "35087": {
+    "title": "Washerwomen at the Oise River near Valmondois",
+    "artist": "Charles-François Daubigny",
+    "date": "1865",
+    "width": 1024,
+    "height": 531
+  },
+  "66408": {
+    "title": "Calm Sea",
+    "artist": "Gustave Courbet",
+    "date": "1866",
+    "width": 1024,
+    "height": 862
+  },
+  "43624": {
+    "title": "The Railway",
+    "artist": "Edouard Manet",
+    "date": "1873",
+    "width": 1024,
+    "height": 831
+  },
+  "46637": {
+    "title": "The Old Musician",
+    "artist": "Edouard Manet",
+    "date": "1862",
+    "width": 1024,
+    "height": 775
+  },
+  "52156": {
+    "title": "Beach at Trouville",
+    "artist": "Eugène Boudin",
+    "date": "1864/1865",
+    "width": 1024,
+    "height": 550
+  },
+  "136018": {
+    "title": "The Towpath",
+    "artist": "Johan Barthold Jongkind",
+    "date": "1864",
+    "width": 1024,
+    "height": 738
+  },
+  "35086": {
+    "title": "River View",
+    "artist": "Jean-Baptiste-Camille Corot",
+    "date": "1868/1872",
+    "width": 1024,
+    "height": 812
+  },
+  "40237": {
+    "title": "Edouard Manet, Bust-Length Portrait  (Manet en buste)",
+    "artist": "Edgar Degas",
+    "date": "1864/1865",
+    "width": 836,
+    "height": 1024
+  }
+}

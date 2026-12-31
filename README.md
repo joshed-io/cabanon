@@ -12,7 +12,7 @@ pnpm build
 pnpm start
 ```
 
-Open `http://127.0.0.1:8787`. Try `/?demo`, `/?gallery` or `/?library` without signing in. Create an account to keep your own hall, study, yard and welcome sign. SQLite creates and migrates `.data/game.db` on startup. Stop with Ctrl+C. Restart with `pnpm start` from the same checkout. Keep the entire data directory private and backed up while the server is stopped. Set `DATA_DIR` to an absolute path for persistent storage across releases.
+Open `http://127.0.0.1:8787`. Try the Impressionism museum at `/?demo`, `/?gallery` or `/?library` without signing in. Create an account to keep your own hall, study, yard and welcome sign. SQLite creates and migrates `.data/game.db` on startup. Stop with Ctrl+C. Restart with `pnpm start` from the same checkout. Keep the entire data directory private and backed up while the server is stopped. Set `DATA_DIR` to an absolute path for persistent storage across releases.
 
 `HOST` and `PORT` override the listen address. Keep the default loopback binding for local use. For remote use terminate HTTPS at a reverse proxy, preserve the original Host and set `SECURE_COOKIES=1`. Signups are open. Restrict access at the proxy for a private installation. Protect outbound networking too if enabling webhooks in a private network.
 
@@ -83,7 +83,7 @@ Install Playwright and its Chromium browser, or set PLAYWRIGHT_MODULE to an exis
 
 ```sh
 pnpm play
-pnpm play demo q face:thing-0 e shot e
+pnpm play demo q face:welcome e shot e
 pnpm play saved q m click:Study b type:note ArrowDown Enter g events approach:w e shot
 pnpm play library -
 ```
@@ -92,7 +92,7 @@ The first checks movement, turning and pointer release and return around the map
 
 - Press a Playwright key like `q`, `b`, `Escape` or `Control+Enter`. Use `type:hello` in a field or `click:Study` for an exact button name.
 - `walk:w:1` holds W until displacement reaches at least one metre. `turn:ArrowLeft:0.5` uses radians. `approach:w` holds W until something comes into reach under the crosshair. These use real keyboard input and fail after eight seconds if blocked. Expect overshoot on slow machines.
-- `list` prints room and widget IDs. `goto:room-0` and `face:thing-0` reposition the player directly. Use these for setup, never as evidence a route is walkable.
+- `list` prints room and widget IDs. `goto:salon` and `face:welcome` reposition the player directly. Use these for setup, never as evidence a route is walkable.
 - `stand:x:z:yaw:pitch` sets up an exact test view in world metres and radians. In saved mode, `places` prints stored placements after checking every id reached the scene, `extend` adds a seven-cell room over MCP and `refuse` simulates a conflict on the next player create. Try `pnpm play saved q door:study b type:note ArrowDown Enter shot stand:26:24:0:0 g places extend reload places shot`.
 - In saved mode, `pnpm play saved q notice:short shot notice:room shot notice:long shot notice:near shot notice:edge shot` writes to one local Study sign over MCP. The first three keep the same viewpoint. The last two test a nearby clock and a wall edge. Each waits for the text and footprint via `window.__wc.writing(id)`. Open with E, then use `click:Edit Control+a type:Welcome Enter type:everyone Control+Enter shot Escape shot`.
 - `shot` saves a PNG under ignored `shots/`. `reload` refreshes the page. `events` reads recent edits in saved mode. In saved mode, `leave` presses Escape and waits for the menu, and `resume` re-enters the world in Retro. Use `arrange` to expand the actions in a widget dialog. Each step reports the pose (x, z, yaw, pitch), target, crosshair, carry status and placement reason, pointer lock and panel state. Check these alongside the picture. Retro with fixed resolution is for functional checks. Judge Smooth on real hardware.
@@ -127,7 +127,7 @@ The saved playtest step `upstairs` creates Loft over MCP and sets its landing so
 
 ```sh
 pnpm play saved q upstairs m shot "click:Floor 2" listen:harp shot m click:Loft listen:bells shot m "click:Floor 2" b type:note ArrowDown Enter g events stand:15:16:-1.571:0 approach:w e shot Escape reload shot q g m click:Study g events shot m click:Hall shot
-pnpm play demo q shot door:room-0 walk:w:3.5 shot door:yard walk:w:4 shot walk:s:5 shot
+pnpm play demo q shot door:salon walk:w:3.5 shot door:yard walk:w:4 shot walk:s:5 shot
 ```
 
 ## Photo cards
@@ -150,7 +150,7 @@ The playtest prints the number of decoded effects, their gain, the last effect a
 ```sh
 pnpm play saved q listen:piano prefetch v resolved:piano shot Escape music:study:keys music:hall:room listen:keys door:study walk:w:3.5 listen:keys:resume v resolved:keys shot choose-music:birds listen:birds shot Escape bad-music:rain
 pnpm play saved q listen:piano prefetch music:study:harp door:study walk:w:3.5 listen:harp v shot choose-music:bells listen:bells shot Escape door:yard listen:piano bad-music:rain music:hall:strings listen:strings music:yard:flute door:yard walk:w:4 listen:flute
-pnpm play demo q listen:piano door:room-0 walk:w:3.5 listen:keys walk:s:3.5 listen:piano:resume door:yard walk:w:4 listen:birds shot
+pnpm play demo q listen:piano door:salon walk:w:3.5 listen:keys walk:s:3.5 listen:piano:resume door:yard walk:w:4 listen:birds shot
 pnpm play saved q mp3 door:study walk:w:3.5 listen:upload painting shot v volume:37 click:Mute master:0 shot Escape reload q v click:Unmute Escape master:0.37
 ```
 

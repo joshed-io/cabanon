@@ -151,8 +151,13 @@ await localGame(async (browser, origin) => {
     await page.waitForFunction(() => window.__wc?.widgets().length);
     // Three examples now fill the Library sign wall. Aim at the free wall behind the trays.
     const index = name === 'library' ? Object.keys(kinds).indexOf('tray') : 0;
-    await page.evaluate(i => window.__wc.goto('room-'+i),index);
-    await page.waitForFunction(i => window.__wc.state().zone === i+1,index);
+    if (name === 'demo') {
+      await page.evaluate(() => {
+        const wc = window.__wc, hall = wc.hall();
+        wc.stand(hall.x0 + 9, hall.z0 + 2, 0, 0);
+      });
+    } else await page.evaluate(i => window.__wc.goto('room-'+i),index);
+    await page.waitForFunction(i => window.__wc.state().zone === i, name === 'demo' ? 0 : index+1);
     await key('q');
     await page.waitForFunction(() => window.__wc.state().locked);
     await key('b');

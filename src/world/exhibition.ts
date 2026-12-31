@@ -1,0 +1,40 @@
+// The order within an airy wall is the visitor's left to right.
+export const ground = {
+  title: 'Looking at light',
+  welcome: 'Start with the Salon. Cross the passage to see what changed when painters chose their own walls.',
+  visit: 'E opens a work. M shows the map. Outside, follow the path to the garden.',
+  credits: 'Open the catalogue for dates, collections and public-domain image sources.',
+  timeline: [
+    ['1863-05-15','A show for the refused'],
+    ['1869-01-01','Monet and Renoir paint La Grenouillère'],
+    ['1870-07-19','War with Prussia, 1870–71'],
+    ['1872-01-01','Impression, Sunrise'],
+    ['1874-04-15','First independent exhibition'],
+    ['1886-05-15','Eighth and final exhibition'],
+    ['1890-01-01','The grain stacks, 1890–91'],
+    ['1894-02-21','Caillebotte leaves art to France'],
+    ['1926-12-05','Monet dies at Giverny'],
+    ['1927-05-17','Water Lilies open at the Orangerie'],
+  ],
+  salon: {
+    name:'The Salon',
+    walls:['m435831 m435832 m435752 m435753 m435754 m437050 m437051 m437052','m436482 m440723 162261 231331 92234 m437846','30230 43430 46028 46583 35087 66408'],
+    text:'A jury chose the Paris Salon. To be “skied” meant hanging so high that your work might go unseen. Look up, then try to read a face.',
+    caption:'Salon painters, imagined together here. Cabanel’s Venus is a later version of his 1863 success.',
+  },
+  refused: {
+    name:'The refused',
+    walls:['Le_D1 Oly1 The_F1','43624 46637','52156 136018 35086'],
+    text:'In 1863 the emperor let the public judge rejected works. Manet’s picnic hung in that show. Two years later Olympia caused a scandal inside the Salon itself.',
+    artist:'Édouard Manet',
+    portrait:'40237',
+    life:'Manet knew the Louvre well. His picnic borrows a group of figures from a Renaissance print, but the men wear the clothes of contemporary Paris. The woman on the grass meets your eye. What part do you play in this gathering?\n\nAcross the room, the girl in *The Railway* turns away. The engine is hidden too. A fence, a cloud of steam and the direction of her gaze do the work of a train.\n\nYounger painters gathered around Manet in Paris. He continued to seek recognition at the Salon and never exhibited with the Impressionists. The beach and river views here suggest another route away from the studio, through the practice of painting in the open air.',
+  },
+  opening: {
+    name:'Boulevard des Capucines, 1874',
+    walls:['Bou1 Imp1 The_C1','loge1 46599','frost1 66436 Paul_C10'],
+    text:'In Nadar’s former studio, artists hung their own show. On 25 April 1874 Louis Leroy mocked Monet’s “impression” in Le Charivari. The nickname stuck.',
+    caption:'Works from the exhibition and its circle. Find the orange sun, then follow the broken marks straight down into the water.',
+  },
+  garden:'Watch the gaps between branches. At Giverny, Monet planted a garden that would give him new pictures for decades.',
+};

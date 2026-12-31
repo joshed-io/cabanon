@@ -21,7 +21,7 @@ try {
   await held();
   for (const shortcut of ['e', 'm', 'b', 'v']) {
     for (const via of ['Escape', shortcut, 'outside', 'button']) {
-      if (shortcut === 'e') await page.evaluate(() => window.__wc.open('thing-0'));
+      if (shortcut === 'e') await page.evaluate(() => window.__wc.open('welcome'));
       else await key(shortcut);
       await modal.waitFor();
       await page.waitForFunction(() => !document.pointerLockElement);

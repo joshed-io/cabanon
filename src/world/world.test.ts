@@ -1,3 +1,4 @@
+import { fixture } from './fixture.test-support';
 import { createHash } from 'node:crypto';
 import { it, expect, vi } from 'vitest';
 import { sampleWorld } from './samples';
@@ -13,7 +14,7 @@ it('builds every kind and a stress world with 300 independently placed objects',
   expect(buildLayout(project(sampleWorld('stress'))).placements).toHaveLength(300);
 });
 it('uses the stored dimensions and metres from the door on both sides of the hall', () => {
-  const s = sampleWorld('demo');
+  const s = fixture();
   s.rooms[2]!.width = 7;
   s.rooms[2]!.depth = 6;
   for (const t of s.things) {
@@ -66,12 +67,12 @@ it('projects date fields before legacy prefixes and keeps notices distinct from 
   });
 });
 
-// Digests of ascii(buildLayout(...)) at 1895630, before floors, except Library with the Door and Video rooms.
+// Ground grids, including the museum foyer.
 it.each([
-  ['demo', 'd068b747fcee9c9ddceaaa6c31c43be8b77b3d4cb98b782835b1ea64776021b2'],
+  ['demo', 'f2479392a4faa16c923a3750215a34d437248ca4c2619a77dae7d881ab157145'],
   ['library', '40a582ac7a464c26e497566c9596c2c2bce497598e099bc67206e6d6d7edf8c9'],
   ['stress', '7905e9c4fee19298f46d9822e68c812c31bc535cece68b95478357e5914e7fd2'],
-])('preserves the single-floor %s grid', (id, digest) => {
+])('preserves the ground-floor %s grid', (id, digest) => {
   const grid = ascii(buildLayout(project(sampleWorld(id))));
   expect(createHash('sha256').update(grid).digest('hex')).toBe(digest);
 });

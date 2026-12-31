@@ -79,11 +79,11 @@ await localGame(async (browser, origin) => {
         break;
       }
       case 'loaded': {
-        assert(['gallery','saved','stressGallery'].includes(mode));
+        assert(['demo','gallery','saved','stressGallery'].includes(mode));
         await page.waitForFunction(n => {
           let count = 0;
           window.__wc.scene().traverse(o => { if (o.name === 'wall-photo') count++; });
-          return count === n;
+          return count >= n;
         }, Number(value ?? 60), {timeout: 60000});
         break;
       }
