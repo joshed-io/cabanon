@@ -161,7 +161,7 @@ Card reserves 1.2 × 1.5 m times size. A short title leaves a square centre crop
 
 ## Signs, study and counters
 
-The catalogue has 46 choices. The Library and MCP still accept all 49 kinds, including `poster`, `chalkboard` and `journal`. For a banner use `create_thing({"kind":"sign","look":"banner","content":{"text":"Welcome"}})`. Use `update_thing` with the id, kind `sign` and a top-level `look` of `plaque`, `banner`, `chalk` or `neon`. The finish survives a whole text replacement. An existing ref in a batch receives only content.
+The catalogue, Library and MCP share the same 46 kinds. Use `diary` for dated pages. For a banner use `create_thing({"kind":"sign","look":"banner","content":{"text":"Welcome"}})`. Use `update_thing` with the id, kind `sign` and a top-level `look` of `plaque`, `banner`, `chalk` or `neon`. The finish survives a whole text replacement. An existing ref in a batch receives only content.
 
 - A tray counts unfinished items. Patch an individual tick by id with `update_items`. Documents count pages. A gallery shows the first picture and the total.
 - Use `flashcards` with `{"prompt":"Recall","cards":[{"id":"lake","front":"The lake","back":"Le lac"}]}`. Turning a card doesn't write an answer. Use quiz for a question on a stand and choice for options on a wall.

@@ -61,6 +61,11 @@ export function parse(s, v, path = 'arguments') {
     return values;
   }
   if (s.type === 'integer' ? !Number.isSafeInteger(v) : typeof v !== s.type) bad();
+  if (s.enum === catalogue) {
+    if (v === 'poster') check(false, 'Use sign with look banner');
+    if (v === 'chalkboard') check(false, 'Use sign with look chalk');
+    if (v === 'journal') check(false, 'Use diary with pages');
+  }
   if (s.enum && !s.enum.includes(v)) bad();
   if (typeof v === 'number')
     check(v >= s.minimum && v <= s.maximum, path + ' must be between ' + s.minimum + ' and ' + s.maximum);
@@ -98,7 +103,7 @@ const room = {
 const place = obj({ room: id, surface: one([...walls, 'floor']), x: num(), y: num(), size: num(0.25, 6), turn: int(0, 3) }, [
   'room',
 ]);
-const details = { look: str(), title: label, flag: bool, ref: id, kind: one(Object.keys(kinds)) };
+const details = { look: str(), title: label, flag: bool, ref: id, kind: one(catalogue) };
 const content = { type: 'object', description: 'Use get_guide for the shape of this kind.' };
 const create = { ...details, place, content };
 
@@ -159,7 +164,7 @@ export const guide = {
     'Film: ffmpeg -i input.mov -vf scale=-2:720 -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart film.mp4',
     'Card has a fixed 1.2 × 1.5 m face. Example: {"kind":"card","title":"Pancakes","content":{"text":"**Serves two**","url":"https://example.org/photo.jpg","link":"https://example.org/recipe"}}. Any words kind takes one optional picture (uploaded id) or url, never both. Only card shows it on the wall.',
     'Painting, gallery and desk frame accept top-level look from frameLooks. Default wood. update_thing changes a frame in place. move_thing can set it with the place. Total additions in metres including clearance are wood 0.1888, gilt 0.38, black or white 0.46, oak 0.24, none 0.072. Desk footprint stays fixed.',
-    'Use kind sign with top-level look plaque (default), banner, chalk or neon. Old poster, chalkboard and journal kinds still work. Change look with update_thing.',
+    'Use kind sign with top-level look plaque (default), banner, chalk or neon. Change look with update_thing.',
     'Timer content is {minutes:12} for twelve minutes. Without content it defaults to five. Only the duration is shared. Tray ticks use update_items. Flashcards use question.cards.',
     'start_upload({type:"sound"}): PUT MP3 to the private url with Content-Type audio/mpeg. After 201 use update_room with id, sound (returned id, a name from sounds or none) and optional volume 0–1. Pictures, videos and sounds share 300 slots.',
     'Check existing refs before writing. Each ref is unique across this world.',

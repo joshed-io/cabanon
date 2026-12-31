@@ -18,6 +18,7 @@ it.each(['typical','full','empty'] as const)('fits every Library box in %s', sta
   const {rooms,things} = libraryWorld(state);
   const showroom = things.filter(t=>t.place.room==='showroom');
   expect(new Set(showroom.map(t=>t.kind))).toEqual(new Set(Object.keys(kinds)));
+  expect(showroom.filter(t=>t.kind==='sign').map(t=>t.look ?? 'plaque')).toEqual(['plaque','banner','chalk','neon']);
   for (const room of spaces(rooms).values()) {
     const boxes = wallBoxes(room,things);
     for (const t of things.filter(t=>t.place.room===room.id)) {
@@ -25,7 +26,7 @@ it.each(['typical','full','empty'] as const)('fits every Library box in %s', sta
       expect(nearest(room,things,t.kind,t.place,t.id,boxes,dims),t.id).toEqual(t.place);
     }
     if (state==='full' && room.id==='showroom') {
-      for (const id of ['sign','poster','chalkboard','slate']) expect(boxes.get(id),id).toEqual([3.2,2.1]);
+      for (const id of ['sign','sign-banner','sign-chalk','sign-neon','slate']) expect(boxes.get(id),id).toEqual([3.2,2.1]);
       expect(boxes.get('note')).toEqual([1.8,2.1]);
     }
   }

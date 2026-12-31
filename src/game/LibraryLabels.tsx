@@ -1,7 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { CanvasTexture, PlaneGeometry, SRGBColorSpace } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { catalogue } from '../../shared/kinds.mjs';
 import type { Layout } from '../world/layout';
 
 // One atlas and one draw for the whole room, including the floor strips.
@@ -37,7 +36,7 @@ function labels(layout: Layout, zone: number) {
   };
   for (const {widget:w,x,z,rotY} of layout.placements.filter(p=>p.zone===zone && !p.widget.id.startsWith('local-'))) {
     const name = names[w.id] ?? (w.id.startsWith('trim-') ? w.title :
-      catalogue.includes(w.kind) ? w.kind : w.kind+' · legacy');
+      w.kind==='sign' ? 'sign · '+w.look : w.kind);
     if (w.place.surface==='floor') {
       const offset = w.kind==='rug' ? .96 : .72;
       plate(name,x+Math.sin(rotY)*offset,.015,z+Math.cos(rotY)*offset,rotY,1.44,true);

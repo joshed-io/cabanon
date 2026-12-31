@@ -179,7 +179,15 @@ pnpm play saved q m click:Study sign:repeat shot sign:apart shot
 
 ## Study and counters
 
-Choose Sign in B and use E → Arrange → Change look for plaque, banner, chalk or neon. Old posters, chalkboards and journals remain in the Library and in saved worlds. See [the MCP examples](docs/mcp.md#signs-study-and-counters).
+Choose Sign in B and use E → Arrange → Change look for plaque, banner, chalk or neon. The Library shows all four finishes on the Words wall. The catalogue, Library and MCP share 46 kinds. Migration 0010 converts saved posters and chalkboards to signs and journal lines to dated diary pages. See [the MCP examples](docs/mcp.md#signs-study-and-counters).
+
+In saved play, `migrate` seeds the three retired kinds in a disposable local Study and replays migration 0010. Open the converted pieces and edit the banner with this walk.
+
+```sh
+pnpm play saved migrate q m click:Study see:poster shot e shot click:Edit Control+a type:Revised Control+Enter shot Escape see:chalkboard shot e shot Escape see:journal:0.85 shot e shot
+pnpm play library q shot m click:sign shot see:sign-banner shot see:sign-chalk shot see:sign-neon shot exhibit:slate shot b type:poster shot
+```
+
 
 E opens a deck on its first card. Space flips it and the left and right arrows change cards. Trays show a paper at a time. Set a jar, progress bar or gauge directly, or use −1 and +1. Set a timer in whole minutes, then Start. Reset to change the length.
 

@@ -159,7 +159,7 @@ try {
       await key('Enter');
       await modal.locator('[aria-pressed=true]').waitFor();
     }
-    if (['note', 'list', 'book', 'journal', 'choice'].includes(kind)) {
+    if (['note', 'list', 'book', 'answerphone', 'choice'].includes(kind)) {
       const field = modal.locator('textarea');
       if (['note', 'choice'].includes(kind)) await modal.locator('.edit-start').click();
       await field.fill('keyboard draft');

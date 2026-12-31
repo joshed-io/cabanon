@@ -1,7 +1,7 @@
 import { museum } from './museum';
 import { nearest, spaces, wallBoxes } from '../../shared/space.mjs';
 import { isoDay } from '../widgets/dates';
-import { framed, frameLooks, kinds, styles, type Shape } from '../../shared/kinds.mjs';
+import { framed, frameLooks, signLooks, kinds, styles, type Shape } from '../../shared/kinds.mjs';
 import type { Snapshot, Content, RoomRow, Thing, Entry } from './schema';
 
 function sunset() {
@@ -130,7 +130,6 @@ export function libraryWorld(state: LibraryState = 'typical'): Snapshot {
       content: shape && state!=='empty' ? exhibit(shape,kind,state==='full') : null,
       place:{room:'showroom',surface,x,y,turn:0,size:1},
     };
-    if (kind==='poster' || kind==='chalkboard') t.place.size = .82;
     things.push(t);
     return t;
   }
@@ -138,13 +137,18 @@ export function libraryWorld(state: LibraryState = 'typical'): Snapshot {
   function row(surface:string, names:string, centres:number[], y=1.5) {
     names.split(' ').forEach((kind,i)=>put(kind,surface,centres[i]!,y));
   }
-  row('left','sign note card poster chalkboard slate',[1.8,4.45,6.1,8.25,11.05,14.15]);
+  row('left','sign note card slate',[1.8,4.45,6.1,14.25]);
+  signLooks.slice(1).forEach((look,i)=>{
+    const sign = put('sign','left',7.85+i*1.9,1.5,'sign-'+look);
+    sign.look = look;
+    sign.place.size = .56;
+  });
   row('back','checklist timeline upcoming month gauge progress chart scoreboard painting gallery',
     [1.4,3.4,5.1,6.9,8.5,9.9,11.5,13.3,15.1,16.8]);
   row('right','mailbox choice',[12.8,14.7]);
   row('front','clock window bookshelf list board',[1.5,3.2,5.4,11.3,13.3]);
   row('floor','easel tray calendar jar frame photobook',[3,5,7,11,13,15],3);
-  row('floor','book documents diary answerphone journal quiz flashcards',[3,4.6,6.2,7.8,11,13,15],5.55);
+  row('floor','book documents diary answerphone quiz flashcards',[3,4.6,6.2,7.8,12,14.5],5.55);
   row('floor','timer lamp plant table bench',[3,5,7,11,14],9);
   row('floor','tree rock flowers lamppost hedge rug',[3,5,7,11,13,15.2],12.5);
 

@@ -8,7 +8,7 @@ function group(shape, names, width, height, surfaces = walls) {
   for (const name of names.split(' ')) kinds[name] = { shape, surfaces, footprint: [width, height] };
 }
 const floor = ['floor'];
-group('words', 'sign note poster chalkboard slate', 1.4, 1);
+group('words', 'sign note slate', 1.4, 1);
 group('words', 'easel', 1, 0.8, floor);
 group('list', 'list board checklist timeline', 1.5, 1.3);
 group('list', 'tray calendar', 1, 0.8, floor);
@@ -19,7 +19,7 @@ group('pictures', 'painting gallery', 1.3848, 1.0858);
 group('pictures', 'frame photobook', 1, 0.8, floor);
 group('pages', 'book documents diary', 1, 0.8, floor);
 group('feed', 'mailbox', 1.2, 1);
-group('feed', 'answerphone journal', 1, 0.8, floor);
+group('feed', 'answerphone', 1, 0.8, floor);
 group('question', 'choice', 1.4, 1);
 group('question', 'quiz flashcards', 1, 0.8, floor);
 group(null, 'clock', 0.6, 0.6);
@@ -37,7 +37,7 @@ kinds.timer.shape = 'duration';
 export const frameLooks = ['wood', 'gilt', 'black', 'white', 'oak', 'none'];
 export const framed = kind => ['painting', 'gallery', 'video', 'frame'].includes(kind);
 export const signLooks = ['plaque', 'banner', 'chalk', 'neon'];
-export const catalogue = Object.keys(kinds).filter(k => !['poster','chalkboard','journal'].includes(k));
+export const catalogue = Object.keys(kinds);
 kinds.month.shape = 'list';
 kinds.month.legacyShape = 'series';
 for (const kind of ['timeline', 'upcoming', 'month', 'calendar']) kinds[kind].requires = ['date'];

@@ -133,7 +133,7 @@ it('patches one item in place, adds and removes by id, and whole writes replace 
 it('edits pages and lines through either door, validating the resulting shape', async () => {
   for (const [kind, key, fields] of [
     ['diary', 'pages', { title: 'Today' }],
-    ['journal', 'lines', { at: 'today' }],
+    ['mailbox', 'lines', { at: 'today' }],
   ]) {
     const { id } = await play('create_thing', { kind });
     await call('update_items', { id, items: [{ id: 'a', text: 'Start', ...fields }] });
@@ -203,8 +203,8 @@ it('checks bounds, collisions, compatible swaps and empty rooms', async () => {
   await call('delete_thing', { id: second.id });
   await call('delete_room', { id: room.id });
 });
-it('caps feeds and ignores identical line retries', async () => {
-  const { id } = await call('create_thing', { kind: 'journal' });
+it.each(['mailbox','answerphone'])('caps %s feeds and ignores identical line retries', async kind => {
+  const { id } = await call('create_thing', { kind });
   const lines = Array.from({ length: 100 }, (_, i) => ({ id: String(i), text: 'ok', at: 'today' }));
   await call('add_lines', { id, lines });
   const extra = { id, lines: [{ ...lines[0], id: 'extra' }] };
@@ -590,19 +590,21 @@ it('checks dates through both doors, including patches and look changes', async 
   expect((await call('get_thing',{id})).content).toEqual(legacy);
 });
 
-it('keeps sign finishes apart from writing and accepts legacy kinds', async () => {
+it('keeps sign finishes apart from writing and rejects retired kinds', async () => {
   const guide = await call('get_guide');
   expect(guide.catalogue).toHaveLength(46);
   const content = { text: 'Read me' };
   const { id } = await call('create_thing', { kind: 'sign', look: 'banner', content });
   await play('set_content', { id, content: { text: 'New words' } });
   expect((await call('get_thing', { id })).look).toBe('banner');
-  for (const kind of ['poster', 'chalkboard', 'sign']) {
-    await play('update_thing', { id, kind });
+  expect(Object.keys(guide.kinds)).toEqual(guide.catalogue);
+  for (const [kind, hint] of [['poster', /Use sign with look banner/], ['chalkboard', /Use sign with look chalk/], ['journal', /Use diary/]]) {
+    await call('create_thing', {kind}, token, hint);
+    await call('update_thing', {id,kind}, token, hint);
+    await call('upsert_things', {things:[{ref:'retired',kind,content}]}, token, hint);
     expect((await call('get_thing', { id })).content.text).toBe('New words');
   }
   expect((await play('update_thing', { id, look: 'neon' })).look).toBe('neon');
-  await call('create_thing', { kind: 'journal', content: { lines: [] } });
 });
 it('stores timer minutes through both doors and refuses invalid durations', async () => {
   const { id } = await call('create_thing', { kind: 'timer' });

@@ -1,4 +1,4 @@
-import { frameLooks, kinds } from '../shared/kinds.mjs';
+import { frameLooks, kinds, signLooks } from '../shared/kinds.mjs';
 import { localGame } from './local-game.mjs';
 import assert from 'node:assert/strict';
 
@@ -18,6 +18,7 @@ await localGame(async (browser, origin) => {
   });
   await page.goto(origin + '/?library&pixels=retro&steady');
   await page.waitForFunction(() => window.__wc?.scene());
+  assert.equal(Object.keys(kinds).length,46);
   let faces = 1, pixelsChecked = 0; // include the return door below
   for (const mode of ['typical','full','empty']) {
     if (mode !== 'typical') await page.keyboard.press('t');
@@ -31,13 +32,15 @@ await localGame(async (browser, origin) => {
       .filter(id=>id!=='door-full');
     if (mode==='typical') ids.push(...frameLooks.map(look=>'trim-'+look));
     faces += ids.length;
+    // Check the three additional finishes separately from the kind count.
+    ids.push(...signLooks.slice(1).map(look=>'sign-'+look));
     const result = await page.evaluate(({ids,mode}) => {
       const failed = [];
       let pixels = 0;
       for (const id of ids) {
-        // A sign, poster or chalkboard with words shows the words, not its title.
+        // A sign with words shows the words, not its title.
         const w = window.__wc.writing(id);
-        const worded = ['sign', 'poster', 'chalkboard'].includes(w?.kind) && w.text?.trim();
+        const worded = w?.kind === 'sign' && w.text?.trim();
         const label = w?.kind === 'door' ? (id === 'door-empty' ? 'Closed' : 'Floor 2') : worded ? w.text.trim().split(/\r?\n/)[0].replace(/^[#*+-]+\s*/, '').split(/\s+/).slice(0, 3).join(' ') : w?.title;
         const full = mode==='full', empty = mode==='empty';
         const count = empty ? 0 : full ? 12 : 2;
@@ -87,7 +90,8 @@ await localGame(async (browser, origin) => {
     });
     return found;
   });
-  console.log(faces, 'faces checked,', pixelsChecked, 'lettered texture pixels in Retro');
+  assert.equal(faces,108);
+  console.log(faces, 'faces plus 9 sign finish checks,', pixelsChecked, 'lettered texture pixels in Retro');
   assert.deepEqual(errors, []);
 
 });

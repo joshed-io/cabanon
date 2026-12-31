@@ -103,7 +103,7 @@ export function asWidget(t: Thing, id: string): Widget {
   return {
     ...body,
     ...t,
-    look: framed(type) ? t.look ?? 'wood' : type === 'sign' ? t.look ?? 'plaque' : type === 'poster' ? 'banner' : ['slate', 'chalkboard'].includes(type) ? 'chalk' : 'plaque',
+    look: framed(type) ? t.look ?? 'wood' : type === 'sign' ? t.look ?? 'plaque' : type === 'slate' ? 'chalk' : 'plaque',
     label,
     type,
     shape,
