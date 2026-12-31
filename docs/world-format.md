@@ -110,3 +110,17 @@ ffmpeg -i input.mov -vf scale=-2:720 -c:v libx264 -pix_fmt yuv420p -c:a aac -mov
 ```
 
 Default `loop` is silent. The nearest six loops run in the current room and others show their first frame. With `play`, E or click plays or pauses one film with sound. The room quiets while the film plays. Ending restores the poster and leaving stops playback. P opens native controls, caption, mode and Arrange. Use `set_content` with the full content to change mode remotely. Uploads come through MCP.
+
+## Room finishes
+
+A room's style names cabin, study, gallery, stone, workshop, parlour, salon, modern or library. Migration 0012 adds empty `finishes` to existing indoor room JSON. Unspecified parts inherit the preset. The same [operation](mcp.md#room-finishes) serves both writers.
+
+| Override | Allowed values |
+| --- | --- |
+| wall | logs, brick, stone, plaster, wallpaper, panels, paint, dado, damask, fabric, wainscot, ashlar |
+| floor | boards, parquet, flagstones, checker, concrete, carpet, herringbone, wide, marble, terrazzo |
+| ceiling | beams, flat, cornice, coffers, laylight |
+| wallColour, floorColour, ceilingColour, trim | Six hex digits prefixed by `#` |
+| light | warm, cool, bright, dim |
+
+The new ceilings paint a crown on the wall. A laylight replaces the hanging fixture with luminous glass and raises the light source. Trim colours the rails and mouldings where present. The ground hall still influences exterior cladding. Light alone leaves the surface cache key unchanged. Only the active floor's surface sets are retained.

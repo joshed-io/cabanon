@@ -98,6 +98,20 @@ The first checks movement, turning and pointer release and return around the map
 - `shot` saves a PNG under ignored `shots/`. `reload` refreshes the page. `events` reads recent edits in saved mode. In saved mode, `leave` presses Escape and waits for the menu, and `resume` re-enters the world in Retro. Use `arrange` to expand the actions in a widget dialog. Each step reports the pose (x, z, yaw, pitch), target, crosshair, carry status and placement reason, pointer lock and panel state. Check these alongside the picture. Retro with fixed resolution is for functional checks. Judge Smooth on real hardware.
 In saved mode, `painting` uploads a yellow sun on blue over MCP, hangs it in the study and faces it after the live update.
 
+## Room finishes
+
+Press V in a saved room or the Library and expand Room finishes. Choose a preset first, then adjust surfaces, colours and light. Apply finishes updates the room. Close V to see it. Reset to preset clears the draft overrides, then Apply saves the reset. Library changes last for this visit in the current example set. The yard has no indoor finishes.
+
+The original six looks remain. Salon combines wine-red fabric, herringbone and a laylight. Modern has pale paint and wide boards under glass. Library uses warm wainscot and coffers. The [world format](docs/world-format.md#room-finishes) lists the parts. The museum uses these same settings, from the ashlar halls to the reading room.
+
+Replay the walks below after building. `oldroom` runs migration 0012 over a disposable legacy hall and compares its resolved style. `dress:ui` applies a scheme with V, `dress:check` verifies it, and `dress:mcp` replaces it through a world token. `surfaces` counts the cached indoor maps and base RGBA bytes before mipmaps. `pondbench` looks at the back panel from the left bench.
+
+```sh
+pnpm play saved shot oldroom shot m click:Study v dress:ui shot Escape shot reload m click:Study dress:check shot dress:mcp shot reload m click:Study shot
+pnpm play library shot v dress:ui Escape shot
+pnpm play demo shot door:salon walk:w:3 loaded:20 pitch:0.23 shot pitch:1.04 shot door:refused walk:w:3.5 loaded:28 shot door:opening walk:w:3.5 loaded:36 shot surfaces see:up through shot door:monet walk:w:3.5 loaded:6 shot door:renoir walk:w:3.5 loaded:13 shot door:degas walk:w:3.5 loaded:19 shot door:rivers walk:w:3.5 loaded:25 shot door:gaze walk:w:3.5 loaded:32 shot door:caillebotte walk:w:3.5 loaded:38 shot surfaces see:to-pond through loaded:3 shot pondbench shot door:lilies walk:w:3.5 shot door:series walk:w:3.5 loaded:10 shot door:after walk:w:3.5 loaded:15 shot door:reading walk:w:3.5 shot surfaces m "click:Light and after" shot
+```
+
 ## Wall height
 
 In a saved world, press V and choose **Wall height**. The hall and its passage share a height. Each landing and ordinary room can have its own. Hover over a map destination to check it. Walls take pieces up to 2.6–8 m in steps of 0.1 m, with 3 m as the default. Move high pieces before lowering a ceiling. See [the world format](docs/world-format.md) for metres and cells.
