@@ -74,7 +74,7 @@ The man with the pipe on this card is Monet as Renoir saw him in 1872. In 1883 h
     portrait: 'Pie73',
     wallColour: '#88998f',
     sound: 'marimba',
-    frame: 'gilt',
+    frame: 'oak',
     walls: ['46681 52204 46533', '39759 42935', '52205 52207'],
     quote: '“I am still going through an experimental stage.”\nRenoir to Durand-Ruel, 21 November 1881',
     source: 'https://en.wikiquote.org/wiki/Pierre-Auguste_Renoir',

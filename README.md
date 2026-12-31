@@ -220,6 +220,8 @@ pnpm play library q exhibit:documents:full shot e shot Escape exhibit:documents:
 
 ## Hanging photos
 
+Wood has a dark walnut rail and a fine brass inner line. Gilt has an old gold ridge and a shadowed cove. Oak is bevelled with a dark inner edge. Soft black and warm white share a linen-coloured mount. None leaves just the dark board. The [mouldings](src/widgets/painting/moulding.ts) follow the same trim as placement, with vertex colours baked into the room.
+
 In the Library look on the right wall next to the videos for six finishes on the same print. Use **E → Arrange → Change look** for the swatches. With a painting, gallery or desk frame in hand, press **C** to cycle, **G** to place or **Esc** to cancel. The catalogue starts with wood and remembers the last chosen frame for this visit. See [measurements and MCP](docs/mcp.md#hanging-photos).
 
 `frames:row:6` views the comparison from six metres. `frames:oak` faces one sample. In saved play, `finish:ref:look` verifies the saved finish over MCP.
@@ -245,9 +247,9 @@ With a built server running, the last command measures `?stressGallery`, one 6 �
 
 Open [Looking at light](https://cabanon.joshed.workers.dev/?demo) without signing in. Old `?gallery` links open the same museum. The rooms move forward in time as you climb. E opens a work or uses a door. M jumps to any room. Changes last until reload.
 
-- **The break** starts in a six-metre Salon. Compare the dense gilt wall with the row in Boulevard des Capucines. Visit the refused works and the garden.
-- **The painters** has six rooms. Look back at each entrance for the portrait, biography and source. Monet’s extra door leads directly to Water Lilies.
-- **Light and after** pairs repeated views, then follows the painters who took the brushstroke in new directions. Test your memory in the reading room.
+- **The break** starts in a six-metre Salon. Compare the dense old gold wall with the row in Boulevard des Capucines. Visit the refused works and the garden.
+- **The painters** has six rooms. Look back at each entrance for the portrait, biography and source. Monet and Renoir share pale oak frames. Monet’s extra door leads directly to Water Lilies.
+- **Light and after** pairs repeated views in walnut frames, opens onto the bare Water Lilies panels, then follows the painters who took the brushstroke in new directions. Test your memory in the reading room.
 
 Edit [texts and selections](src/world/exhibition.ts) and [catalogue](src/world/art.json) separately from [placement](src/world/museum.ts). The [credits](public/museum/credits.md) cover 104 local images including portraits and studies. The [wall planner](shared/hang.mjs) also drives [hang_wall](docs/mcp.md#hang-a-wall). The museum requests catalogue order on airy walls. The large lily panels have individual sizes. Plates appear within 3.6 m horizontally, including high rows.
 

@@ -162,9 +162,9 @@ export function museum(): Snapshot {
   door('back-two', 'up-three', 'left', 2, 'The painters');
   sign('guide-three', '1886–1926', late.arrival, 'right', 6, 'banner');
   room('series', 'The series', 'modern', 'strings', 5, 7, 3.6);
-  hang(late.series, 'oak', 1.23);
+  hang(late.series, 'wood', 1.23);
   sign('edge', 'One more look', late.seriesText);
-  put('bridge', 'gallery', 'Waterloo Bridge · Monet', 'front', 8, 1.5, { pictures: late.bridge.map(picture) }, 1.4, 'oak');
+  put('bridge', 'gallery', 'Waterloo Bridge · Monet', 'front', 8, 1.5, { pictures: late.bridge.map(picture) }, 1.4, 'wood');
   room('lilies', 'Water Lilies', 'modern', 'none', 7, 5, 5);
   for (const [i, key] of late.lilies.entries()) {
     const image = picture(key);
