@@ -225,7 +225,7 @@ async function run(db, actor, name, args, origin, now) {
     check(floor <= top + 1, 'Create Floor ' + (top + 1) + ' first');
     check(rooms.length + Number(adding) + Number(floor > top) <= 50, 'Remove an empty room first (50 maximum)');
     if (floor <= top) return {};
-    const landing = { id: randomId(), name: 'Floor ' + floor, floor, kind: 'hall', style: 'cabin', order: 0, width: 4, depth: 4, height: 3, note: '' };
+    const landing = { id: randomId(), name: 'Floor ' + floor, floor, kind: 'hall', style: 'cabin', finishes: {}, order: 0, width: 4, depth: 4, height: 3, note: '' };
     rooms.push(landing);
     insert(landing);
     return { landing };
@@ -234,7 +234,7 @@ async function run(db, actor, name, args, origin, now) {
   if (name === 'create_room') {
     const floor = a.floor ?? 1;
     const added = destination(floor, true);
-    const room = { id: randomId(), kind: 'room', style: 'cabin', floor, order: appendOrder(floor), width: 4, depth: 4, height: 3, note: '', ...a };
+    const room = { id: randomId(), kind: 'room', style: 'cabin', finishes: {}, floor, order: appendOrder(floor), width: 4, depth: 4, height: 3, note: '', ...a };
     checkPlan([...rooms, room]);
     insert(room);
     await linkFloor(added.landing, [...rooms, room]);
@@ -255,7 +255,9 @@ async function run(db, actor, name, args, origin, now) {
     check(!special(old) || !a.kind, 'Keep the hall and yard kinds');
     check(!special(old) || a.floor === undefined, 'Keep halls and yard on their floor');
     check(old.kind !== 'yard' || a.height === undefined, 'The yard has no wall height');
+    check(old.kind !== 'yard' || !a.finishes, 'The yard has no indoor finishes');
     const r = { ...old, ...a };
+    if (a.finishes && json(a.finishes) === json(old.finishes ?? {})) r.finishes = old.finishes;
     const moving = r.floor !== old.floor;
     const added = moving ? destination(r.floor, false) : {};
     if (moving) r.order = appendOrder(r.floor);

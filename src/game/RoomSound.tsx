@@ -1,3 +1,6 @@
+import { finishes, styles } from '../../shared/kinds.mjs';
+import { resolveStyle, type Finishes } from '../world/style';
+import type { Room } from '../world/schema';
 import { useState } from 'react';
 import { sounds } from '../../shared/sounds.mjs';
 import { roomAt, roomSound } from './audio';
@@ -12,7 +15,7 @@ export function RoomSound({ saved }: { saved: boolean }) {
   if (!room) return null;
   const current = roomSound(room);
   const uploaded = current !== 'none' && !Object.hasOwn(sounds, current);
-  async function choose(id: string, fields: { sound: string } | { height: number }) {
+  async function choose(id: string, fields: { sound: string } | { height: number } | { style: string; finishes: Finishes }) {
     save(true);
     fail('');
     try {
@@ -43,7 +46,40 @@ export function RoomSound({ saved }: { saved: boolean }) {
             <option key={h} value={h}>{h.toFixed(1)} m</option>)}
         </select>
       </>}
+      {room.kind !== "yard" && (saved || source.id === "library") && <details className="finishes">
+        <summary>Room finishes</summary>
+        <FinishEditor key={room.id + room.style.base + JSON.stringify(room.finishes)} room={room} saving={saving}
+          apply={(style, finishes) => void choose(room.id, { style, finishes })} />
+      </details>}
       {error && <span role="alert">{error}</span>}
     </>
   );
+}
+
+function FinishEditor({ room, saving, apply }: {
+  room: Room; saving: boolean; apply: (style: string, parts: Finishes) => void;
+}) {
+  const [base, preset] = useState<string>(room.style.base);
+  const [parts, change] = useState<Finishes>(room.finishes ?? {});
+  const look = resolveStyle({ base, ...parts }, 'cabin');
+  const paint = (key: 'wallColour' | 'floorColour' | 'ceilingColour' | 'trim') =>
+    <input type="color" aria-label={key.replace('Colour', ' colour')} value={look[key]}
+      onChange={e => change({ ...parts, [key]: e.target.value })} />;
+  return <fieldset disabled={saving}>
+    <label>Preset<select id="preset" value={base} onChange={e => { preset(e.target.value); change({}); }}>
+      {styles.map(id => <option key={id}>{id}</option>)}
+    </select></label>
+    {(['wall', 'floor', 'ceiling', 'light'] as const).map(key =>
+      <div key={key}>
+        <label>{key}<select id={'finish-' + key} value={look[key]} onChange={e => change({ ...parts, [key]: e.target.value })}>
+          {finishes[key].map(id => <option key={id}>{id}</option>)}
+        </select></label>
+        {key !== 'light' && paint(`${key}Colour`)}
+      </div>)}
+    <label>Trim{paint('trim')}</label>
+    <div>
+      <button type="button" onClick={() => change({})}>Reset to preset</button>
+      <button type="button" onClick={() => apply(base, parts)}>Apply finishes</button>
+    </div>
+  </fieldset>;
 }

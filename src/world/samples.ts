@@ -187,7 +187,7 @@ export function sampleWorld(id: string): Snapshot {
   const rooms: RoomRow[] = [],
     things: Thing[] = [];
   function room(id: string, name: string, kind = 'room') {
-    rooms.push({ floor: 1, id, name, kind, order: rooms.length, style: styles[rooms.length % styles.length]!, width: 4, depth: 4, note: '' });
+    rooms.push({ floor: 1, id, name, kind, order: rooms.length, style: styles[rooms.length % 6]!, width: 4, depth: 4, note: '' });
   }
   function add(room: string, kind: string, n: number) {
     const { shape, surfaces } = kinds[kind]!;
@@ -267,9 +267,9 @@ export function sampleWorld(id: string): Snapshot {
     settings: { time: 'day', yard: true, last_place: null },
   };
 }
-export function sampleEdit(s: Snapshot, name: string, args: Partial<Thing> & { pair?: boolean; sound?: string; items?: Entry[]; lines?: Entry[] }) {
+export function sampleEdit(s: Snapshot, name: string, args: Partial<Thing> & { style?: string; finishes?: RoomRow['finishes']; pair?: boolean; sound?: string; items?: Entry[]; lines?: Entry[] }) {
   if (name === 'update_room')
-    return { ...s, rooms: s.rooms.map(r => r.id === args.id ? { ...r, sound: args.sound } : r) };
+    return { ...s, rooms: s.rooms.map(r => r.id === args.id ? { ...r, ...(args.sound ? { sound: args.sound } : { style: args.style ?? r.style, finishes: args.finishes }) } : r) };
   if (name === 'create_thing')
     return {
       ...s,

@@ -1,7 +1,7 @@
 // Shared by the world service and the renderer. Footprints in metres,
 // at size one, including a table where an object brings its own.
 export const walls = ['back', 'left', 'right', 'front', 'end'];
-export const styles = ['cabin', 'gallery', 'study', 'stone', 'workshop', 'parlour'];
+export const styles = ['cabin', 'gallery', 'study', 'stone', 'workshop', 'parlour', 'salon', 'modern', 'library'];
 export const rooms = ['room', 'study', 'gallery'];
 export const kinds = {};
 function group(shape, names, width, height, surfaces = walls) {
@@ -44,3 +44,9 @@ for (const kind of ['timeline', 'upcoming', 'month', 'calendar']) kinds[kind].re
 export function shapeOf(kind, content) {
   return (content?.points && kinds[kind].legacyShape) || kinds[kind].shape;
 }
+export const finishes = {
+  wall: ['logs', 'brick', 'stone', 'plaster', 'wallpaper', 'panels', 'paint', 'dado', 'damask', 'fabric', 'wainscot', 'ashlar'],
+  floor: ['boards', 'parquet', 'flagstones', 'checker', 'concrete', 'carpet', 'herringbone', 'wide', 'marble', 'terrazzo'],
+  ceiling: ['beams', 'flat', 'cornice', 'coffers', 'laylight'],
+  light: ['warm', 'cool', 'bright', 'dim'],
+};

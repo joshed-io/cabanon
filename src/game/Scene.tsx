@@ -13,7 +13,7 @@ import { Bake, Box, Markers } from './parts';
 import { Inside, Item, Rooms, shadowsStale } from './rooms';
 import { DAYLIGHT, type Phase } from './sky';
 import { game, player, useGame } from './store';
-import { styleTextures } from './textures';
+import { retainSurfaces, styleTextures } from './textures';
 import { TableView } from './table';
 import { DoorSigns, WidgetView } from './widgets';
 
@@ -31,7 +31,7 @@ class AssetBoundary extends Component<{ children: ReactNode; fallback: ReactNode
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-export type SurfaceMesh = { kind: import('./geometry').SurfaceKind; key: string; geometry: THREE.BufferGeometry; map: THREE.Texture };
+export type SurfaceMesh = { glass: boolean; kind: import('./geometry').SurfaceKind; key: string; geometry: THREE.BufferGeometry; map: THREE.Texture };
 
 /** Walls, floors and ceilings, one mesh per zone, style and kind, by zone. Built once for the layout; `Surfaces` draws one zone's. */
 function useSurfaces(layout: Layout): Map<number, SurfaceMesh[]> {
@@ -44,12 +44,13 @@ function useSurfaces(layout: Layout): Map<number, SurfaceMesh[]> {
       geometry.setAttribute('uv', new THREE.Float32BufferAttribute(s.uvs, 2));
       geometry.setIndex(s.indices);
       const list = byZone.get(s.zone) ?? [];
-      list.push({ kind: s.kind, key: `${s.style.key}/${s.kind}`, geometry, map: styleTextures(s.style)[s.kind] });
+      list.push({ glass: s.kind === 'ceiling' && s.style.ceiling === 'laylight', kind: s.kind, key: `${s.style.key}/${s.kind}`, geometry, map: styleTextures(s.style)[s.kind] });
       byZone.set(s.zone, list);
     }
     return byZone;
   }, [layout.floor]);
   useEffect(() => () => all.forEach((list) => list.forEach((m) => m.geometry.dispose())), [all]);
+  useEffect(() => retainSurfaces(layout.styles, layout.yard?.style.key), [layout.styles, layout.yard]);
   return all;
 }
 
@@ -58,7 +59,7 @@ function Surfaces({ meshes = [] }: { meshes?: SurfaceMesh[] }) {
     <>
       {meshes.map((m) => (
         <mesh key={m.key} geometry={m.geometry} castShadow receiveShadow>
-          <meshLambertMaterial map={m.map} />
+          {m.glass ? <meshBasicMaterial map={m.map} color="#dadada" /> : <meshLambertMaterial map={m.map} />}
         </mesh>
       ))}
     </>
@@ -72,6 +73,7 @@ type LampSpec = {
   reach: number;
   power: number;
   color: string;
+  glass?: boolean;
   top?: number;
   y?: number;
   kind?: 'ceiling' | 'porch' | 'post';
@@ -107,7 +109,8 @@ function Lamps({ layout, depth, phase }: { layout: Layout; depth: boolean; phase
     const out: LampSpec[] = [];
     const ceilingLamp = (zone: number) => {
       const top = layout.ceilings[zone]!;
-      return { top, y: LAMP_Y + (top - WALL_H) * 0.6 };
+      const glass = layout.styles[zone]!.ceiling === 'laylight';
+      return { top, glass, y: glass ? top - .3 : LAMP_Y + (top - WALL_H) * 0.6 };
     };
     for (const p of layout.plans) {
       const light = LIGHT[p.room.style.light];
@@ -202,6 +205,7 @@ function Lamps({ layout, depth, phase }: { layout: Layout; depth: boolean; phase
       {/* Every lamp's post, rod and shade, in the whole cabin, is one bake: two draws. */}
       <Bake>
         {lamps.map((l) => {
+          if (l.glass) return null;
           const post = l.kind === 'post';
           const top = post ? POST_H + 0.2 : l.kind === 'porch' ? PORCH_H + 0.1 : l.top!;
           const lit = depth && (!l.kind || l.kind === 'ceiling' || phase !== 'day');

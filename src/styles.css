@@ -252,3 +252,10 @@ button.danger { border-color: var(--bad); color: var(--bad); }
 [data-frame=white] { border-color:white }
 [data-frame=oak] { border-color:#dfaf73; box-shadow:none }
 [data-frame=none] { border:1px solid #242126; box-shadow:none }
+
+.finishes { grid-column:1 / -1; }
+.finishes fieldset { display:grid; border:0; margin:var(--md) 0 0; padding:0; gap:var(--sm); min-width:0; }
+.finishes :is(div,label) { display:flex; gap:var(--sm); align-items:center; justify-content:space-between; }
+.finishes label { flex:1; text-transform:capitalize; }
+.finishes select { flex:1; margin-left:auto; max-width:65%; }
+.finishes input[type=color] { padding:2px; width:3rem; height:2.4rem; cursor:pointer; }

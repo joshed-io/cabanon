@@ -82,11 +82,16 @@ export function buildSurfaces(layout: Layout): Surface[] {
       for (const side of sides) {
         const low = heightAt(side.nx, side.nz);
         if (low >= h) continue;
+        const elevation = !['flat', 'beams'].includes(style.ceiling) ||
+          ['paint', 'dado', 'fabric', 'wainscot', 'ashlar', 'damask'].includes(style.wall);
+        // Keep the rail and cornice fixed. Only stretch the field between.
+        const v = (y: number) => y <= 1 ? y / WALL_H : y >= h - .25 ? 1 - (h - y) / WALL_H
+          : (1 + (y - 1) * (WALL_H - 1.25) / (h - 1.25)) / WALL_H;
         // Repeat at the original scale, skipping the painted skirting above the first course.
         for (let bottom = low; bottom < h;) {
-          const v0 = bottom >= WALL_H ? 0.08 : bottom / WALL_H;
-          const top = Math.min(h, bottom + (1 - v0) * WALL_H);
-          const v1 = v0 + (top - bottom) / WALL_H;
+          const v0 = elevation ? v(bottom) : bottom >= WALL_H ? 0.08 : bottom / WALL_H;
+          const top = elevation ? (bottom < 1 ? 1 : bottom < h - .25 ? h - .25 : h) : Math.min(h, bottom + (1 - v0) * WALL_H);
+          const v1 = elevation ? v(top) : v0 + (top - bottom) / WALL_H;
           pushQuad(
             surface(style, 'wall'),
             [[side.a[0], bottom, side.a[1]], [side.b[0], bottom, side.b[1]], [side.b[0], top, side.b[1]], [side.a[0], top, side.a[1]]],

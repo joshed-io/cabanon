@@ -25,6 +25,7 @@ export function starter(owner, name, now) {
         order,
         width: 4,
         depth: 4,
+        ...(kind === 'yard' ? {} : { finishes: {} }),
         style: kind === 'study' ? 'study' : 'cabin',
         note: '',
       },

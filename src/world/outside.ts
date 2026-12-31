@@ -71,6 +71,7 @@ const ROOF_COLOUR: Record<RoofName, string> = { shingles: '#4a3326', tiles: '#a4
 
 /** The house outside takes the hall's walls when the level says nothing: logs stay logs; paper and panels become siding. */
 const CLAD_FROM_WALL: Record<Style['wall'], CladdingName> = {
+  paint: 'plaster', dado: 'plaster', fabric: 'siding', damask: 'siding', wainscot: 'siding', ashlar: 'plaster',
   logs: 'logs',
   brick: 'brick',
   stone: 'stone',

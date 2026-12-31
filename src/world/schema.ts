@@ -1,7 +1,7 @@
 import { entryDate, eventText } from '../../shared/dates.mjs';
 import { faceTier, clipTier, sheet } from '../../shared/space.mjs';
 import { framed, shapeOf, type Shape } from '../../shared/kinds.mjs';
-import { resolveStyle, type Style } from './style';
+import { resolveStyle, type Finishes, type Style } from './style';
 import { resolveOutsideStyle, type Outside } from './outside';
 import type { SavedState } from '../account/api';
 import type { PixelMode } from '../game/Game';
@@ -45,7 +45,7 @@ export type Content = {
 };
 export type Place = { room: string; surface: string; x: number; y: number; size: number; turn: number };
 export type Thing = { photoOrder?: number; look?: string; id: string; kind: string; place: Place; title: string; flag: boolean; content: Content | null };
-export type RoomRow = { height?: number; floor?: number; sound?: string; volume?: number; id: string; name: string; kind: string; style: string; width: number; depth: number; order: number; note: string };
+export type RoomRow = { finishes?: Finishes; height?: number; floor?: number; sound?: string; volume?: number; id: string; name: string; kind: string; style: string; width: number; depth: number; order: number; note: string };
 export type Snapshot = {
   name: string;
   id: string;
@@ -118,7 +118,7 @@ export function project(s: Snapshot, cache: WeakMap<Thing, Widget> = new WeakMap
   const things = s.things.filter(t => rows.some(r => r.id === t.place.room));
   const rooms = rows.map((row) => ({
     ...row,
-    style: resolveStyle(row.style, 'cabin'),
+    style: resolveStyle({ base: row.style, ...row.finishes }, 'cabin'),
     widgets: things
       .filter((t) => t.place.room === row.id)
       .map((t) => {

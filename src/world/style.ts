@@ -1,16 +1,17 @@
+import { styles, finishes } from '../../shared/kinds.mjs';
 // How a room looks: what its walls, floor and ceiling are made of, in which
 // colours, and how it's lit. A level names a preset, and may change any part.
 //
 // This file is data only. The painters that turn a material's name into a
 // picture are in src/game/textures.ts.
 
-export const STYLES = ['cabin', 'study', 'gallery', 'stone', 'workshop', 'parlour'] as const;
+export const STYLES = styles;
 export type StyleName = (typeof STYLES)[number];
 
-export const WALLS = ['logs', 'brick', 'stone', 'plaster', 'wallpaper', 'panels'] as const;
-export const FLOORS = ['boards', 'parquet', 'flagstones', 'checker', 'concrete', 'carpet'] as const;
-export const CEILINGS = ['beams', 'flat'] as const;
-export const LIGHTS = ['warm', 'cool', 'bright', 'dim'] as const;
+export const WALLS = finishes.wall;
+export const FLOORS = finishes.floor;
+export const CEILINGS = finishes.ceiling;
+export const LIGHTS = finishes.light;
 export type WallName = (typeof WALLS)[number];
 export type FloorName = (typeof FLOORS)[number];
 export type CeilingName = (typeof CEILINGS)[number];
@@ -37,9 +38,13 @@ export type Style = {
   key: string;
 };
 
-type Preset = Omit<Style, 'base' | 'light' | 'key'>;
+export type Finishes = Partial<Omit<Style, 'base' | 'key' | 'wood' | 'accent'>>;
+type Preset = Omit<Style, 'base' | 'light' | 'key'> & { light?: LightName };
 
 export const PRESETS: Record<StyleName, Preset> = {
+  salon: { wall: 'fabric', wallColour: '#74383c', floor: 'herringbone', floorColour: '#98714c', ceiling: 'laylight', ceilingColour: '#eee8d7', trim: '#a68450', wood: '#503828', accent: '#a76157', light: 'bright' },
+  modern: { wall: 'paint', wallColour: '#deded7', floor: 'wide', floorColour: '#c4ab87', ceiling: 'laylight', ceilingColour: '#efeee6', trim: '#ada895', wood: '#70563d', accent: '#a3b6b5', light: 'cool' },
+  library: { wall: 'wainscot', wallColour: '#815838', floor: 'herringbone', floorColour: '#926443', ceiling: 'coffers', ceilingColour: '#cdb896', trim: '#513522', wood: '#503828', accent: '#ae8451' },
   cabin: { wall: 'logs', wallColour: '#8f5f38', floor: 'boards', floorColour: '#7a5230', ceiling: 'beams', ceilingColour: '#5a3d26', trim: '#4a3220', wood: '#5a3a20', accent: '#c98b4a' },
   study: { wall: 'wallpaper', wallColour: '#33584a', floor: 'boards', floorColour: '#5c3a24', ceiling: 'flat', ceilingColour: '#d2c8ae', trim: '#5b3a22', wood: '#4a2e1a', accent: '#4f8a72' },
   gallery: { wall: 'plaster', wallColour: '#e9e4d6', floor: 'parquet', floorColour: '#b98d58', ceiling: 'flat', ceilingColour: '#f0ece2', trim: '#8a7a62', wood: '#6e5a3c', accent: '#d8cfb6' },
@@ -68,7 +73,8 @@ export function styleNameFor(id: string): StyleName {
     h ^= id.charCodeAt(i);
     h = Math.imul(h, 16777619);
   }
-  return STYLES[(h >>> 0) % STYLES.length]!;
+  const original = ['cabin', 'study', 'gallery', 'stone', 'workshop', 'parlour'] as const;
+  return original[(h >>> 0) % original.length]!;
 }
 
 /**
@@ -91,7 +97,7 @@ export function resolveStyle(raw: unknown, fallback: StyleName): Style {
     trim: colour(o.trim) ?? p.trim,
     wood: colour(o.wood) ?? p.wood,
     accent: colour(o.accent) ?? p.accent,
-    light: oneOf(LIGHTS, o.light) ?? 'warm',
+    light: oneOf(LIGHTS, o.light) ?? p.light ?? 'warm',
   };
   // A material changed without a colour keeps the preset's colour for that surface, which suits most pairs.
   const key = [s.wall, s.wallColour, s.floor, s.floorColour, s.ceiling, s.ceilingColour, s.trim].join('|');

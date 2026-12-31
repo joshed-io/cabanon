@@ -330,8 +330,132 @@ const carpet =
     grain(ctx, r, w, h, 0.045);
   };
 
+// A continuous elevation. geometry.ts keeps the lower metre and crown at
+// their physical height even where a gallery has a double-height wall.
+const paintedWall = (s: Style): Painter => (ctx, r, w, h) => {
+  const { wall, wallColour: base, trim } = s;
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, w, h);
+  if (wall === 'ashlar') {
+    for (let y = 0; y < h; y += 13) {
+      for (let x = (y % 26 ? -16 : 0); x < w; x += 32) {
+        ctx.fillStyle = shade(base, .022 * Math.sin(y + (x + 64) % 64));
+        ctx.fillRect(x, y, 32, 13);
+        ctx.strokeStyle = shade(base, -.067);
+        ctx.lineWidth = .55;
+        ctx.strokeRect(x, y, 32, 13);
+      }
+    }
+  } else if (wall === 'damask') {
+    ctx.fillStyle = shade(base, .057);
+    for (let y = 8; y < h; y += 16) for (let x = y % 32; x <= w; x += 32) {
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(side, 1);
+        ctx.fill(new Path2D('M0 10 Q1 3 6 2 Q10 0 7 -3 Q6 1 4 -1 Q1 1 1 4 Q3 -3 0 -9 Z'));
+        ctx.restore();
+      }
+    }
+  } else if (wall === 'fabric') {
+    ctx.fillStyle = shade(base, .014);
+    for (let x = 0; x < w; x += 2) ctx.fillRect(x, 0, 1, h);
+  }
+  if (wall === 'dado' || wall === 'fabric' || wall === 'wainscot') {
+    ctx.fillStyle = shade(base, -.065);
+    ctx.fillRect(0, 78, w, 26);
+    for (let x = 0; x < w; x += 32) {
+      for (const [y, height] of (wall === 'wainscot' ? [[8, 63], [82, 14]] : [[82, 14]]) as [number, number][]) {
+        ctx.strokeStyle = shade(base, -.135);
+        ctx.strokeRect(x + 3, y, 26, height);
+        ctx.strokeStyle = shade(base, .012);
+        ctx.strokeRect(x + 4, y + 1, 24, height - 2);
+      }
+    }
+    ctx.fillStyle = trim;
+    ctx.fillRect(0, 75, w, 2);
+    ctx.fillStyle = shade(trim, .09);
+    ctx.fillRect(0, 75, w, .6);
+  }
+  skirting(ctx, w, h, trim, 4);
+  grain(ctx, r, w, h, wall === 'fabric' ? .022 : .011);
+};
+
+const galleryFloor = (s: Style): Painter => (ctx, r, w, h) => {
+  const base = s.floorColour;
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, w, h);
+  if (s.floor === 'herringbone') {
+    // Each run occupies four successive diagonals. Rotate a periodic
+    // eight-by-eight lattice so boards meet their neighbours across cells.
+    ctx.save();
+    ctx.transform(1, 1, -1, 1, 0, 0);
+    for (let x = -16; x < 64; x += 4) for (let y = -48; y < 32; y += 4) {
+      if ((x + y) % 16) continue;
+      const across = (x + y) % 32 === 0;
+      const tone = .025 * Math.sin((x + 64) % 32 + (y + 64) % 32 * 2);
+      ctx.fillStyle = shade(base, tone + (across ? .019 : -.019));
+      ctx.fillRect(x, y, across ? 16 : 4, across ? 4 : 16);
+      ctx.strokeStyle = shade(base, -.09);
+      ctx.lineWidth = .3;
+      ctx.strokeRect(x, y, across ? 16 : 4, across ? 4 : 16);
+    }
+    ctx.restore();
+  } else if (s.floor === 'wide') {
+    for (let x = 0; x < w; x += 8) {
+      ctx.fillStyle = shade(base, r() * .06 - .03);
+      ctx.fillRect(x, 0, 8, h);
+      ctx.fillStyle = shade(base, -.09);
+      ctx.fillRect(x, 0, .6, h);
+      ctx.fillRect(x, Math.floor(r() * h), 8, .45);
+    }
+  } else if (s.floor === 'marble') {
+    for (let x = 0; x < w; x += 16) for (let y = 0; y < h; y += 16) {
+      const tone = (x + y) % 32 ? -.085 : 0;
+      ctx.fillStyle = shade(base, tone);
+      ctx.fillRect(x, y, 16, 16);
+      ctx.strokeStyle = shade(base, -.19);
+      ctx.lineWidth = .5;
+      ctx.strokeRect(x, y, 16, 16);
+      ctx.strokeStyle = shade(base, tone + .035);
+      ctx.beginPath();
+      ctx.moveTo(x, y + r() * 12);
+      ctx.quadraticCurveTo(x + 8, y + 5, x + 16, y + r() * 16);
+      ctx.stroke();
+    }
+  } else {
+    for (let i = 0; i < 430; i++) {
+      ctx.fillStyle = shade(base, (r() - .5) * .32);
+      ctx.fillRect(r() * w, r() * h, .5 + r(), .5 + r());
+    }
+  }
+  grain(ctx, r, w, h, .024);
+};
+
+const skylight = (s: Style): Painter => (ctx, r, w, h) => {
+  const glass = s.ceiling === 'laylight';
+  ctx.fillStyle = s.trim;
+  ctx.fillRect(0, 0, w, h);
+  const inset = glass ? 2 : 5;
+  ctx.fillStyle = shade(s.ceilingColour, -.19);
+  ctx.fillRect(1, 1, w - 2, h - 2);
+  ctx.fillStyle = shade(s.ceilingColour, -.085);
+  ctx.fillRect(inset - 1, inset - 1, w - 2 * inset + 2, h - 2 * inset + 2);
+  ctx.fillStyle = s.ceilingColour;
+  ctx.fillRect(inset, inset, w - 2 * inset, h - 2 * inset);
+  if (glass) {
+    ctx.fillStyle = shade(s.ceilingColour, -.17);
+    for (let i = 16; i < w; i += 16) {
+      ctx.fillRect(i, 2, 1, h - 4);
+      ctx.fillRect(2, i, w - 4, 1);
+    }
+  }
+  grain(ctx, r, w, h, .009);
+};
+
 // What each material's name paints, in a style's colours.
 const WALL: Record<WallName, (s: Style) => Painter> = {
+  paint: paintedWall, dado: paintedWall, fabric: paintedWall, damask: paintedWall, wainscot: paintedWall, ashlar: paintedWall,
   logs: (s) => logs(s.wallColour),
   brick: (s) => brick(s.wallColour, s.trim),
   stone: (s) => stone(s.wallColour),
@@ -340,6 +464,7 @@ const WALL: Record<WallName, (s: Style) => Painter> = {
   panels: (s) => panelling(s.wallColour, s.trim),
 };
 const FLOOR: Record<FloorName, (s: Style) => Painter> = {
+  wide: galleryFloor, herringbone: galleryFloor, marble: galleryFloor, terrazzo: galleryFloor,
   boards: (s) => boards(s.floorColour),
   parquet: (s) => parquet(s.floorColour),
   flagstones: (s) => flagstones(s.floorColour),
@@ -349,6 +474,7 @@ const FLOOR: Record<FloorName, (s: Style) => Painter> = {
 };
 const CEILING: Record<CeilingName, (s: Style) => Painter> = {
   beams: (s) => beams(s.ceilingColour),
+  cornice: (s) => flat(s.ceilingColour), coffers: skylight, laylight: skylight,
   flat: (s) => flat(s.ceilingColour),
 };
 
@@ -356,13 +482,39 @@ export type StyleTextures = { wall: THREE.Texture; floor: THREE.Texture; ceiling
 
 const cache = new Map<string, StyleTextures>();
 
+export function retainSurfaces(styles: Style[], yardKey?: string) {
+  for (const [key, maps] of outsideCache) if (key !== yardKey) {
+    Object.values(maps).forEach(map => map.dispose());
+    outsideCache.delete(key);
+  }
+  const active = new Set(styles.map(s => s.key));
+  for (const [key, maps] of cache) if (!active.has(key)) {
+    Object.values(maps).forEach(map => map.dispose());
+    cache.delete(key);
+  }
+}
+
+export function surfaceMemory() {
+  const maps = [...cache.values()].flatMap(t => Object.values(t));
+  return { sets: cache.size, maps: maps.length,
+    rgbaBytes: maps.reduce((sum, t) => sum + (t.image as HTMLCanvasElement).width * (t.image as HTMLCanvasElement).height * 4, 0) };
+}
+
 /** A style's three surfaces, painted once and kept: two rooms that look the same share them. */
 export function styleTextures(style: Style): StyleTextures {
   let t = cache.get(style.key);
   if (!t) {
     const seed = hash(style.key);
     t = {
-      wall: canvasTexture(WALL_W, WALL_PX, seed, WALL[style.wall](style), true, 2),
+      wall: canvasTexture(WALL_W, WALL_PX, seed, (ctx, r, w, h) => {
+        WALL[style.wall](style)(ctx, r, w, h);
+        if (style.ceiling !== 'beams' && style.ceiling !== 'flat') {
+          [0, -.12, .07, .025, -.08, .11, -.16].forEach((tone, y) => {
+            ctx.fillStyle = shade(style.trim, tone);
+            ctx.fillRect(0, y, w, 1);
+          });
+        }
+      }, true, 2),
       floor: canvasTexture(64, 64, seed + 1, FLOOR[style.floor](style), true, 2),
       ceiling: canvasTexture(64, 64, seed + 2, CEILING[style.ceiling](style), true, 2),
     };

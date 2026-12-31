@@ -1,5 +1,5 @@
 import { sounds, soundChoices } from '../../shared/sounds.mjs';
-import { frameLooks, signLooks, catalogue, kinds, walls, rooms, styles } from '../../shared/kinds.mjs';
+import { frameLooks, signLooks, catalogue, kinds, walls, rooms, finishes, styles } from '../../shared/kinds.mjs';
 export function check(ok, message, status = 400) {
   if (!ok) throw Object.assign(new Error(message), { status });
 }
@@ -71,6 +71,7 @@ export function parse(s, v, path = 'arguments') {
     check(v >= s.minimum && v <= s.maximum, path + ' must be between ' + s.minimum + ' and ' + s.maximum);
   if (s.multipleOf === 0.1) check(Number.isInteger(v * 10), path + ' needs steps of 0.1 m');
   if (typeof v === 'string') {
+    if (s.pattern) check(new RegExp(s.pattern).test(v), path + ' needs #rrggbb');
     check(!v.includes('\0'), path + ' cannot contain NUL');
     if (s.minLength !== undefined)
       check(
@@ -87,6 +88,7 @@ export function parse(s, v, path = 'arguments') {
   }
   return v;
 }
+const colour = { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' };
 const room = {
   floor: int(1, 10),
   sound: id,
@@ -95,6 +97,10 @@ const room = {
   note: str(2000, 0),
   kind: one(rooms),
   style: one(styles),
+  finishes: obj({
+    wall: one(finishes.wall), floor: one(finishes.floor), ceiling: one(finishes.ceiling),
+    light: one(finishes.light), wallColour: colour, floorColour: colour, ceilingColour: colour, trim: colour,
+  }),
   width: int(2, 20),
   depth: int(2, 20),
   height: { ...num(2.6, 8), multipleOf: 0.1 },
@@ -154,6 +160,8 @@ export const guide = {
   catalogue, signLooks, frameLooks,
   roomKinds: rooms,
   styles,
+  finishes: { ...finishes, colours: ['wallColour', 'floorColour', 'ceilingColour', 'trim'],
+    usage: 'Indoor create_room and update_room take style and optional finishes. Use #rrggbb. Providing finishes replaces all overrides, {} resets. Omit to keep them.' },
 
   rules: [
     'Upload with start_upload and PUT, then upsert_things paintings with fresh refs and no place (12 per batch, allow staging space). Use get_world to match refs to ids. Call hang_wall with room, surface and things (distinct painting/gallery ids). It resizes around fixed pieces and doorways, all or none. Defaults are density dense, gap 0.05 m beyond frame clearance, seed 1. Use airy for a single row at 1.5 m.',

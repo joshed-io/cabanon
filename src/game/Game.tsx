@@ -19,7 +19,7 @@ import { Scene } from './Scene';
 import { aimPoint } from './aim';
 import { culling } from './rooms';
 import { game, interactables, player } from './store';
-import { setTextureDetail } from './textures';
+import { surfaceMemory, setTextureDetail } from './textures';
 
 /**
  * Lines of pixels the view is drawn with, before it's scaled up to the window;
@@ -178,6 +178,8 @@ function sceneStats(): { objects: number; walked: number; meshes: number } {
 /** Handles for a test, or a curious person in the console: go somewhere, open something. */
 function installDebug(layout: Layout, world: World): () => void {
   const api = {
+    surfaceMemory,
+    roomStyle: () => layout.styles[game.get().zone],
     stats: sceneStats,
     /** Turns the culling of rooms off and on again (rooms.tsx): the picture should be the same either way. */
     cull: (on: boolean) => {
