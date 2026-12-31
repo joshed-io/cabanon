@@ -60,9 +60,16 @@ function fill(root: THREE.Object3D, out: THREE.Mesh, boxes: THREE.Mesh[]): void 
   for (const b of boxes) {
     const p = (b.geometry as THREE.BoxGeometry).parameters;
     const c = colourOfBox(b);
-    sig.push(...placeOf(b, root).elements, p?.width ?? NaN, p?.height ?? NaN, p?.depth ?? NaN, c.r, c.g, c.b);
+    sig.push(...placeOf(b, root).elements, c.r, c.g, c.b);
+    // Custom mouldings are immutable. Two with the same bounds can have different ridges.
+    if (p) sig.push(p.width, p.height, p.depth);
+    else sig.push(b.geometry.id, 0, 0);
   }
-  OWNERS.set(out, boxes.map(widgetOf));
+  let end = 0;
+  OWNERS.set(out, boxes.map(b => {
+    end += b.geometry.index!.count / 3;
+    return { end, id: widgetOf(b) };
+  }));
   const was = made.get(out);
   if (was && was.length === sig.length && was.every((x, i) => x === sig[i])) return;
   made.set(out, sig);
@@ -95,7 +102,10 @@ function fill(root: THREE.Object3D, out: THREE.Mesh, boxes: THREE.Mesh[]): void 
       position.set([v.x, v.y, v.z], (vo + i) * 3);
       v.fromBufferAttribute(nor, i).applyMatrix3(normalMatrix).normalize();
       normal.set([v.x, v.y, v.z], (vo + i) * 3);
-      color.set([colourOf.r, colourOf.g, colourOf.b], (vo + i) * 3);
+      const tint = g.attributes.color;
+      if (tint) v.fromBufferAttribute(tint, i);
+      else v.set(colourOf.r, colourOf.g, colourOf.b);
+      v.toArray(color, (vo + i) * 3);
     }
     const gi = g.index!;
     for (let i = 0; i < gi.count; i++) index[io + i] = gi.getX(i) + vo;

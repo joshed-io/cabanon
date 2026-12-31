@@ -39,8 +39,8 @@ export function widgetOf(o: THREE.Object3D | null): string | null {
  */
 export const PIECES = new WeakMap<THREE.Object3D, THREE.Box3[]>();
 
-// Each baked BoxGeometry contributes twelve triangles. Keep its owner even in a shared room mesh.
-export const OWNERS = new WeakMap<THREE.Object3D, (string|null)[]>();
+// Exclusive triangle ends in draw order. A moulding contributes more faces than a box.
+export const OWNERS = new WeakMap<THREE.Object3D, { end: number; id: string | null }[]>();
 const box = new THREE.Box3();
 const point = new THREE.Vector3();
 const at = new THREE.Vector3();
@@ -120,7 +120,8 @@ export function pick(raycaster: THREE.Raycaster, scene: THREE.Object3D, widgets:
     }
   }
   if (first) {
-    const id = widgetOf(first.object) ?? OWNERS.get(first.object)?.[Math.floor((first.faceIndex ?? -1)/12)];
+    const face = first.faceIndex ?? Infinity;
+    const id = widgetOf(first.object) ?? OWNERS.get(first.object)?.find(piece => face < piece.end)?.id;
     // On it: that's the one. A widget from another room seen through a door is in the way, not offered.
     if (id) return usable(id) && first.distance <= reach(id) ? id : null;
   }

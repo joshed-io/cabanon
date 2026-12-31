@@ -126,6 +126,22 @@ export function Box({
   );
 }
 
+/** Immutable, indexed geometry with its own vertex colours, also used in the carry preview. */
+export function Moulding({ geometry }: { geometry: THREE.BufferGeometry }) {
+  const bake = useContext(BakeCtx);
+  useLayoutEffect(() => bake?.dirty());
+  useEffect(() => () => {
+    geometry.dispose();
+    bake?.dirty();
+  }, [geometry, bake]);
+  return bake ? (
+    <mesh geometry={geometry} visible={false} matrixAutoUpdate={false} raycast={NO_RAYCAST}
+      userData={{ bake: 'lit', colour: '#ffffff' }} />
+  ) : (
+    <mesh geometry={geometry} castShadow receiveShadow><meshLambertMaterial vertexColors /></mesh>
+  );
+}
+
 const NO_RAYCAST = () => {};
 const NO_AIM = { aim: false } as const;
 /** Marks a bake's own meshes. One object for all of them: R3F sets `userData` again whenever it's a new one. */
@@ -135,8 +151,8 @@ type BakeScope = { dirty: () => void };
 const BakeCtx = createContext<BakeScope | null>(null);
 
 /**
- * Draws every `Box` inside it as one mesh, or two when some are `unlit`: a
- * widget, a room's tables and decor, the hall's door signs. Each box stays in the
+ * Draws every `Box` and `Moulding` inside it as one mesh, or two when some are `unlit`: a
+ * widget, a room's tables and decor, the hall's door signs. Each piece stays in the
  * scene, hidden and never visited for its matrix, as the record of where it is;
  * the bake reads them after any of them renders and builds one geometry with a
  * colour per vertex, as the yard's fences are (mesher.ts).

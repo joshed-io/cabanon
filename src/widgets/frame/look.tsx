@@ -25,7 +25,7 @@ export default function Frame({ p, style, source }: LookProps<FrameBody>) {
     <Interactable p={p} box={{ size: [0.42, 0.38, 0.4], at: [0, 0.17, 0] }}>
       <group position={[0, 0, 0.03]} rotation={[-LEAN, 0, 0]}>
         <group position={[0, height / 2, -.01]}>
-          <Framed look={widget.look} wood={wood} desk scale={.25} w={w} h={h}>
+          <Framed look={widget.look} desk scale={.25} w={w} h={h}>
             <mesh>
               <planeGeometry args={[w, h]} />
               {pic ? <meshBasicMaterial map={pic.texture} color="#d9d4cc" /> : <meshLambertMaterial color={blank} />}

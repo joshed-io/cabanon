@@ -1,11 +1,10 @@
 import { Screen } from '../video/Screen';
 import type { PaintingBody } from './fields';
 import { Interactable, WallPlate, usePicture, type LookProps } from '../../game/parts';
-import { shade } from '../../game/textures';
 import { photoBox, trim } from '../../../shared/space.mjs';
 import { Framed } from './Framed';
 
-export default function Painting({ p, style, source }: LookProps<PaintingBody>) {
+export default function Painting({ p, source }: LookProps<PaintingBody>) {
   const widget = p.widget;
   const full = photoBox(widget.kind, widget.content, widget.look)!;
   const [width, height] = p.footprint ?? full;
@@ -25,7 +24,7 @@ export default function Painting({ p, style, source }: LookProps<PaintingBody>) 
   const plate = Math.max(.001, Math.min(.86, w + border - .02, (h + border) * 2));
   return (
     <Interactable p={p}>
-      <Framed look={widget.look} wood={shade(style.wood, -.04)} scale={scale} w={w} h={h}>
+      <Framed look={widget.look} scale={scale} w={w} h={h}>
         {video ? <Screen p={p} w={w} h={h} url={widget.movie} poster={pic?.texture}/> :
         <mesh name={pic ? 'wall-photo' : 'empty-photo'}>
           <planeGeometry args={[w, h]} />
