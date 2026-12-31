@@ -49,21 +49,23 @@ export function buildOutside(layout: Layout): OutsidePieces | null {
   const W = cols * CELL;
   const D = rows * CELL;
 
-  // The ground: one plane under everything, a little below the floors so they never fight.
-  const cx = W / 2;
-  const cz = D / 2;
-  const R = GROUND_REACH;
-  const g = (x: number, z: number): [number, number] => [x / CELL, z / CELL];
-  out.ground.quad(
-    [
-      [cx - R, -0.02, cz - R],
-      [cx + R, -0.02, cz - R],
-      [cx + R, -0.02, cz + R],
-      [cx - R, -0.02, cz + R],
-    ],
-    [0, 1, 0],
-    [g(cx - R, cz - R), g(cx + R, cz - R), g(cx + R, cz + R), g(cx - R, cz + R)],
-  );
+  // Leave the house footprint empty. A single large grass plane just below
+  // the floor can win the depth test in the hall on low-resolution renders.
+  // Keep the four strips in one mesh with continuous world-space UVs.
+  const west = Math.min(0, W / 2 - GROUND_REACH);
+  const north = Math.min(0, D / 2 - GROUND_REACH);
+  const east = W - west;
+  const south = D - north;
+  function ground(x0: number, z0: number, x1: number, z1: number) {
+    const corners: [V3, V3, V3, V3] = [
+      [x0, -0.02, z0], [x1, -0.02, z0], [x1, -0.02, z1], [x0, -0.02, z1],
+    ];
+    out.ground.quad(corners, [0, 1, 0], corners.map(([x, , z]) => [x / CELL, z / CELL]));
+  }
+  ground(west, north, X0, south);
+  ground(X1, north, east, south);
+  ground(X0, north, X1, Z0);
+  ground(X0, Z1, X1, south);
 
   // The path: from the gate to the porch, narrower than its cells.
   const pz = (yard.door.cz + 0.5) * CELL;
