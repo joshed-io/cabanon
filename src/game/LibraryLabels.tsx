@@ -40,7 +40,9 @@ function labels(layout: Layout, zone: number) {
     if (w.place.surface==='floor') {
       const offset = w.kind==='rug' ? .96 : .72;
       plate(name,x+Math.sin(rotY)*offset,.015,z+Math.cos(rotY)*offset,rotY,1.44,true);
-    } else plate(name,x,2.77,z,rotY,w.id.startsWith('trim-') ? 1.05 : 1.36);
+    } else plate(name,x,2.77,z,rotY,
+      // The last print and the mailbox hang 0.8 m apart. Keep their plates from merging.
+      w.id.startsWith('trim-') ? .95 : w.kind==='mailbox' ? .62 : 1.36);
   }
   if (zone===1) {
     const {x0,z0} = layout.frames[zone]!;
