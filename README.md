@@ -158,16 +158,20 @@ pnpm play saved q mp3 door:study walk:w:3.5 listen:upload painting shot v volume
 
 Open `/?library`, press M, choose **bench**, then press L or click **Real materials**. L toggles the comparison during this Library visit. Refresh for the painted default. Other rooms and saved worlds keep their usual look.
 
-Replay with `pnpm play library q m click:bench shot l materials shot l shot m click:table shot`. The `materials` step waits for the model, maps and light. The printed `showroom` field reports off, loading, ready or failed. With the built server running, `node scripts/draw-calls.mjs --showroom --budget` checks twelve directions at the bench room entrance. See [assets and costs](docs/assets.md) and [CC0 credits](src/game/showroom/CREDITS.md).
+Replay with `pnpm play library q m click:bench shot l materials shot l shot m click:table shot`. The `materials` step waits for the model, maps and light. The printed `showroom` field reports off, loading, ready or failed. With the built server running, `node scripts/draw-calls.mjs --showroom --budget` checks twelve directions at the showroom entrance and centre. See [assets and costs](docs/assets.md) and [CC0 credits](src/game/showroom/CREDITS.md).
 
 ## Lists and dates
 
 Use **checklist** for tasks, **list** for plain lines and **board** for a mix. The clipboard and the plain list grow around their centre and show the remaining overflow. The clipboard counts completed tasks. A sign's words are its face: its title shows only while it has no words. A **slate** keeps the question above the chalk writing. **Upcoming** shows deadlines nearest first. Timeline, month and the desk calendar share the same [dated entries](docs/world-format.md). Arrange → Change look labels the switches that move between a desk and a wall.
 
-In the Library each interactive room has an empty example on the left, a typical one in the centre and a crowded one on the right. After building, run `node scripts/library-check.mjs` to check contrast and the painted title of every example. It also runs with the drawing budget. The `exhibit:kind:state` step faces one example. In saved mode `dates:kind` checks refusal of an undated event and keeps one set of dates across looks. `sign:repeat` and `sign:apart` hang a titled sign whose words do or don't open with its title. `clipboard` creates a six-task list and `tick` checks the first box in its open dialog and verifies it over MCP.
+Open `/?library` at the entrance of one 18 × 16 m showroom. Walk the centre aisle, or press **M** and choose a kind under **Go to an exhibit**. **T** cycles Typical → Full → Empty in place. Each set keeps its edits until refresh. The three videos, six frame finishes and linked doors stay available throughout. The shut and upward doors are beside the entrance. Go upstairs for the return door.
+
+`pnpm play library q shot t shot t shot` compares the entrance views. Use `exhibit:bench` to jump in the current state or `exhibit:checklist:full` to select one. The state suffix also selects missing, loop or film for video and shut, up or down for doors. Run `node scripts/draw-calls.mjs --library --budget` with the server running for all three states at the entrance and centre.
+
+After building, run `node scripts/library-check.mjs` to check contrast and the painted title of every example. It also runs with the drawing budget. The `exhibit:kind:state` step faces one example. In saved mode `dates:kind` checks refusal of an undated event and keeps one set of dates across looks. `sign:repeat` and `sign:apart` hang a titled sign whose words do or don't open with its title. `clipboard` creates a six-task list and `tick` checks the first box in its open dialog and verifies it over MCP.
 
 ```sh
-pnpm play library q m click:checklist walk:w:0.6 shot exhibit:checklist:full shot exhibit:slate:empty shot exhibit:upcoming:typical shot
+pnpm play library q m click:checklist shot exhibit:checklist:full shot exhibit:slate:empty shot exhibit:upcoming:typical shot
 pnpm play saved q m click:Study dates:upcoming shot dates:timeline shot e shot Escape dates:calendar shot dates:month shot clipboard shot e tick Escape shot
 pnpm play saved q m click:Study sign:repeat shot sign:apart shot
 ```
@@ -193,7 +197,7 @@ pnpm play library q exhibit:documents:full shot e shot Escape exhibit:documents:
 
 ## Hanging photos
 
-In the Library choose **painting** on the map and turn left for six finishes on the same print. Use **E → Arrange → Change look** for the swatches. With a painting, gallery or desk frame in hand, press **C** to cycle, **G** to place or **Esc** to cancel. The catalogue starts with wood and remembers the last chosen frame for this visit. See [measurements and MCP](docs/mcp.md#hanging-photos).
+In the Library look on the right wall next to the videos for six finishes on the same print. Use **E → Arrange → Change look** for the swatches. With a painting, gallery or desk frame in hand, press **C** to cycle, **G** to place or **Esc** to cancel. The catalogue starts with wood and remembers the last chosen frame for this visit. See [measurements and MCP](docs/mcp.md#hanging-photos).
 
 `frames:row:6` views the comparison from six metres. `frames:oak` faces one sample. In saved play, `finish:ref:look` verifies the saved finish over MCP.
 

@@ -1,6 +1,6 @@
 # A room for comparing materials
 
-The Library's bench room keeps its plan and light fixtures. L swaps the painted floor, walls and bench together. The ceiling stays painted. The comparison lasts for the visit. Moving or removing the sample bench still works through its ordinary place and id.
+The Library showroom keeps its plan and light fixtures. L swaps the painted floor, walls and bench together. The ceiling stays painted. The comparison lasts for the visit. Moving or removing the sample bench still works through its ordinary place and id.
 
 ## Loading
 
@@ -12,7 +12,7 @@ The old surfaces and baked bench remain available while the module or files load
 
 Decimal kB from pnpm build, before and after the change from eb68614. Walk went from 1,136.50 to 1,140.06 kB (319.50 to 320.92 gzip). The account bundle stayed at 237.43 kB (74.71 gzip). The optional module is 80.88 kB (26.70 gzip) including the two inline maps. Six other files total 663,985 bytes. Budget 745 kB cold, about 691 kB with JavaScript gzipped, excluding headers. No extra showroom requests before the toggle.
 
-A Retro sweep of twelve views from the bench doorway with materials enabled peaked at 15 draws and 183 objects walked. The separate 30-room, 300-thing stress walk peaked at 76 and 311. Both stay within 100 and 800. These steady frames exclude the one-time loading work.
+Use `node scripts/draw-calls.mjs --showroom --budget` for twelve Retro views each at the entrance and centre with materials enabled. The separate 30-room, 300-thing stress walk peaked at 76 and 311. Both stay within 100 and 800. These steady frames exclude the one-time loading work.
 
 Keep the following costs separate when extending the look. These are estimates based on this room, for a visible colour pass. Shadow passes can draw casters again.
 
