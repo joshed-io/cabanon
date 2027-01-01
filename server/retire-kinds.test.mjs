@@ -1,7 +1,7 @@
 import { it, expect } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { openSqlite } from './sqlite.mjs';
-import { seedRetired } from '../scripts/retired-fixture.mjs';
+import { seedRetired, retired, seedCleanup } from '../scripts/retired-fixture.mjs';
 
 it('migrates words and ordered feed lines in every world without moving pieces', async () => {
   const dir = mkdtempSync('.check-');
@@ -42,6 +42,33 @@ it('migrates words and ordered feed lines in every world without moving pieces',
         ]}},
         {...poster,kind:'sign',look:world==='two' ? 'neon' : 'banner'},
       ]);
+    }
+  } finally {
+    db.close();
+    rmSync(dir,{recursive:true,force:true});
+  }
+});
+
+it('deletes only retired pieces in every world and advances each event cursor', async () => {
+  const dir = mkdtempSync('.check-');
+  const path = dir+'/game.db';
+  let db = await openSqlite(path);
+  try {
+    await db.run("INSERT INTO users (id,email,password,created_at) VALUES ('u','local@example.invalid','unused',0)");
+    const worlds = ['one','two'];
+    for (const world of worlds)
+      await db.run("INSERT INTO worlds (id,owner,name,settings,seq) VALUES (?,'u',?,'{}',5)",[world,world]);
+    const kept = await seedCleanup(db,'one');
+    await seedCleanup(db,'two');
+    db.close();
+    db = await openSqlite(path);
+    for (const world of worlds) {
+      const rows = await db.all('SELECT data,content FROM things WHERE world=? ORDER BY id',[world]);
+      expect(rows.map(r=>({...JSON.parse(r.data),content:JSON.parse(r.content)}))).toEqual([kept[1],kept[2],kept[0]]);
+      const events = await db.all('SELECT seq,data FROM events WHERE world=? ORDER BY seq',[world]);
+      expect(events.map(r=>[r.seq,JSON.parse(r.data).type,JSON.parse(r.data).thing]))
+        .toEqual([...retired].sort().map((id,i)=>[6+i,'thing.deleted',id]));
+      expect((await db.first('SELECT seq FROM worlds WHERE id=?',[world])).seq).toBe(22);
     }
   } finally {
     db.close();

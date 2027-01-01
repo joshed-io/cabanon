@@ -44,10 +44,10 @@ await localGame(async (browser, origin) => {
   const before = await page.evaluate(() => window.__wc.state().player);
   const start = Date.now();
   const { id } = await mcp('create_thing', {
-    kind: 'checklist',
+    kind: 'board',
     title: 'Trip',
     place: { room: 'study', surface: 'back' },
-    content: { items: [{ id: 'a', text: 'Book train' }] },
+    content: { items: [{ id: 'a', text: 'Book train', done: false }] },
   });
   await page.waitForFunction((id) => window.__wc.widgets().includes(id), id, { timeout: 8000 });
   console.log('MCP creation visible in', Date.now() - start, 'ms');

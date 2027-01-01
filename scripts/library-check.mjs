@@ -18,14 +18,14 @@ await localGame(async (browser, origin) => {
   });
   await page.goto(origin + '/?library&pixels=retro&steady');
   await page.waitForFunction(() => window.__wc?.scene());
-  assert.equal(Object.keys(kinds).length,46);
+  assert.equal(Object.keys(kinds).length,29);
   let faces = 1, pixelsChecked = 0; // include the return door below
   for (const mode of ['typical','full','empty']) {
     if (mode !== 'typical') await page.keyboard.press('t');
     await page.waitForFunction(mode => {
       const wc = window.__wc;
-      return wc.state().library === mode && wc.writing('tray')?.title ===
-        ({typical:'Tray',empty:'Empty tray',full:'A few things to see on the way back home'})[mode];
+      return wc.state().library === mode && wc.writing('list')?.title ===
+        ({typical:'List',empty:'Empty list',full:'A few things to see on the way back home'})[mode];
     },mode);
     const ids = Object.keys(kinds).filter(k=>kinds[k].shape || k==='clock')
       .map(k=>['door','video'].includes(k) && mode!=='typical' ? k+'-'+mode : k)
@@ -45,10 +45,7 @@ await localGame(async (browser, origin) => {
         const full = mode==='full', empty = mode==='empty';
         const count = empty ? 0 : full ? 12 : 2;
         const fact = {
-          tray: count+' waiting',
-          documents: empty ? '0 papers' : full ? '12 papers' : '1 paper',
           flashcards: count+' cards',
-          quiz: empty ? 'No question yet' : full ? 'What comes next?' : 'Which trail today?',
           timer: empty ? '5:00' : '12:00',
         }[w?.kind];
         let matches = 0;
@@ -79,7 +76,7 @@ await localGame(async (browser, origin) => {
             if (hi - lo > 45) matches++;
           });
         });
-        if (!matches || (w.kind === 'documents' && matches !== 1)) failed.push([id, label, fact, matches]);
+        if (!matches) failed.push([id, label, fact, matches]);
       }
       return { failed, pixels };
     }, {ids,mode});
@@ -97,7 +94,7 @@ await localGame(async (browser, origin) => {
     });
     return found;
   });
-  assert.equal(faces,108);
+  assert.equal(faces,57);
   console.log(faces, 'faces plus 9 sign finish checks,', pixelsChecked, 'lettered texture pixels in Retro');
   assert.deepEqual(errors, []);
 

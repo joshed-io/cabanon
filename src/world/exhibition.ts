@@ -4,18 +4,6 @@ export const ground = {
   welcome: 'Impressionism on three floors. Climb from the break with the Salon to the painters, then to the lilies.',
   visit: 'E opens a work. M shows the map. Use the door by the entrance to go up.',
   credits: 'Open the catalogue for dates, collections and public-domain image sources.',
-  timeline: [
-    ['1863-05', 'Salon des Refusés'],
-    ['1869', 'Monet and Renoir paint La Grenouillère'],
-    ['1870-07-19', 'War with Prussia, 1870–71'],
-    ['1872', 'Impression, Sunrise'],
-    ['1874-04-15', 'First independent exhibition'],
-    ['1886-05', 'Eighth and final exhibition'],
-    ['1890', 'The grain stacks, 1890–91'],
-    ['1894-02-21', 'Caillebotte leaves art to France'],
-    ['1926-12-05', 'Monet dies at Giverny'],
-    ['1927-05-17', 'Water Lilies inaugurated at the Orangerie'],
-  ],
   salon: {
     name: 'The Salon',
     walls: [
@@ -123,9 +111,8 @@ Alfred Sisley was born in Paris to British parents. He made his life’s work ou
 
 Try covering the sky in one of Sisley’s pictures with your hand. Can you still tell what the weather is doing? Then look for the human signs of a working day in Pissarro’s fields.`,
     table: 'Weather report',
-    kind: 'quiz',
-    question: 'Which painter showed all eight times? Open the Pissarro card to check.',
-    choices: ['Pissarro', 'Sisley'],
+    kind: 'flashcards',
+    riddle: ['Which painter showed all eight times?', 'Camille Pissarro'],
   },
   {
     id: 'gaze',

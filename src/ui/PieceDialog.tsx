@@ -1,6 +1,5 @@
 import { Activity, useLayoutEffect, useRef, useState } from 'react';
-import { catalogue, frameLooks, framed, kinds, shapeOf, signLooks } from '../../shared/kinds.mjs';
-import { entryDate } from '../../shared/dates.mjs';
+import { catalogue, frameLooks, framed, kinds, signLooks } from '../../shared/kinds.mjs';
 import { explain } from '../account/api';
 import { rememberFrame } from '../game/Carry';
 import { useGameContext } from '../game/context';
@@ -19,7 +18,7 @@ function Looks({ widget: w, zone, busy, choose }: Piece & { busy: boolean; choos
   const first = w.content?.pictures?.[0];
   const preview = first && imageUrl(source.id, first);
   const finishes = framed(w.kind) ? frameLooks : w.kind === 'sign' ? signLooks : [];
-  const choices = catalogue.filter(kind => shapeOf(kind, w.content) === w.shape);
+  const choices = catalogue.filter(kind => kinds[kind]!.shape === w.shape);
   if (!finishes.length && choices.length < 2) return null;
   return <section className="looks">
     <h3>Look <small>Changes save immediately</small></h3>
@@ -39,19 +38,13 @@ function Looks({ widget: w, zone, busy, choose }: Piece & { busy: boolean; choos
       <div className="pieces">
         {choices.map(kind => {
           const current = kind === w.kind;
-          const remount = kinds[w.kind]!.requires && kinds[kind]!.requires && (w.kind === 'calendar') !== (kind === 'calendar');
-          const invalidDates = kinds[kind]!.requires && w.content?.items?.some(item => {
-            const date = entryDate(item);
-            return !date || (kind !== 'timeline' && date.length !== 10);
-          });
-          const reason = current ? '' : invalidDates ? 'Needs dated items'
-            : remount ? '' : !kinds[kind]!.surfaces.includes(w.place.surface)
+          const reason = current ? '' : !kinds[kind]!.surfaces.includes(w.place.surface)
             ? (kinds[kind]!.surfaces.includes('floor') ? 'Needs floor space' : 'Needs a wall')
             : !fits(layout.frames[zone]!, kind, w.place, w.id) ? 'Doesn’t fit here' : '';
           return <button key={kind} aria-pressed={current} disabled={!!reason} aria-disabled={busy || current || !!reason}
-            onClick={() => !current && choose({ kind, ...(remount ? { place: { room: w.place.room, size: w.place.size } } : {}) })}>
+            onClick={() => !current && choose({ kind })}>
             {kind}{current && ' ✓'}
-            {reason ? <small>{reason}</small> : remount && <small>{kind === 'calendar' ? 'Move to desk' : 'Move to wall'}</small>}
+            {reason && <small>{reason}</small>}
           </button>;
         })}
       </div>

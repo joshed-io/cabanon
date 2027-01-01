@@ -1,6 +1,4 @@
 import { museum } from './museum';
-import { nearest, spaces, wallBoxes } from '../../shared/space.mjs';
-import { isoDay } from '../widgets/dates';
 import { framed, frameLooks, signLooks, kinds, styles, type Shape } from '../../shared/kinds.mjs';
 import type { Snapshot, Content, RoomRow, Thing, Entry } from './schema';
 
@@ -22,8 +20,6 @@ const examples: Record<Shape, Content> = {
       { id: 'two', text: 'Pack a picnic', done: true, detail: '2027-01-04' },
     ],
   },
-  number: { label: 'Trail', value: 7, max: 12, unit: 'km' },
-  series: { label: 'Morning walks', points: [3, 6, 2, 8, 7].map((v, i) => ({ t: '2027-01-0' + (i + 1), v })) },
   pictures: {
     pictures: ['lake-at-dawn', 'pine-ridge', 'orchard'].map((name) => ({
       url: '/demo/images/' + name + '.svg',
@@ -31,27 +27,18 @@ const examples: Record<Shape, Content> = {
     })),
   },
   pages: { pages: [{ id: 'a', title: 'At dawn', text: 'A heron takes flight across the lake.' }] },
-  feed: { lines: [{ id: 'a', at: '08:15', text: 'The first snow is on the ridge.' }] },
   question: {
-    prompt: 'Which trail today?',
-    options: [
-      { id: 'a', text: 'The orchard' },
-      { id: 'b', text: 'The ridge' },
-    ],
     cards: [{ id: 'a', front: 'The lake', back: 'Le lac' }],
   },
 };
 function exhibit(shape: Shape, kind: string, full: boolean): Content {
-  const count = full ? 12 : kind === 'checklist' ? 6 : 2;
+  const count = full ? 12 : 2;
   const rows = Array.from({ length: count }, (_, i) => {
-    const date = new Date();
-    date.setDate(date.getDate() + i * 3 + 1);
     return {
       id: String(i),
       text: ['Sketch the ridge', 'Pack a picnic', 'Find a trail', 'Check the map', 'Fill the bottles', 'Take a photo'][i % 6]!,
       detail: 'Follow the path by the lake, then turn left at the bridge.',
-      date: isoDay(date),
-      ...(kind === 'checklist' || (kind === 'board' && i === 1) ? { done: i === 1 || i === 4 } : {}),
+      ...((kind === 'board' && i === 1) ? { done: true } : {}),
     };
   });
   if (kind === 'card') {
@@ -76,27 +63,17 @@ function exhibit(shape: Shape, kind: string, full: boolean): Content {
       link: 'https://commons.wikimedia.org/wiki/Category:Pancakes',
     };
   }
-  if (kind === 'flashcards') return {prompt:'Recall the route', cards:rows.map(r=>({id:r.id, front:r.text, back:r.detail}))};
+  if (kind === 'flashcards') return {cards:rows.map(r=>({id:r.id, front:r.text, back:r.detail}))};
   if (shape === 'list') return { items: rows };
   const sample = examples[shape];
   if (!full) return sample;
   switch (shape) {
     case 'words':
       return { text: rows.map((r) => '- ' + r.text + ' · ' + r.detail).join('\n') };
-    case 'series':
-      return { label: 'Hike', points: rows.map((r, v) => ({ v, t: r.date, label: r.text })) };
     case 'pages':
-      return { pages: rows.map((r) => ({ id: r.id, title: r.text, text: r.detail, date: r.date })) };
-    case 'feed':
-      return { lines: rows.map((r) => ({ id: r.id, at: r.date, text: r.detail })) };
+      return { pages: rows.map((r) => ({ id: r.id, title: r.text, text: r.detail })) };
     case 'pictures':
       return { pictures: rows.map((r, i) => ({ ...sample.pictures![i % 3], caption: r.text })) };
-    case 'question':
-      return {
-        prompt: 'What comes next?',
-        options: rows.map(({ id, text }) => ({ id, text })),
-        cards: rows.map((r) => ({ id: r.id, front: r.text, back: r.detail })),
-      };
     default:
       return sample;
   }
@@ -118,6 +95,7 @@ export function libraryWorld(state: LibraryState = 'typical'): Snapshot {
     if (state === 'empty') return 'Empty ' + kind;
     if (state === 'full') return kind === 'card'
       ? 'Sunday morning pancakes with toasted walnuts and honey' : 'A few things to see on the way back home';
+    if (kind === 'book') return 'Guestbook';
     if (kind === 'card') return 'Berry pancakes';
     if (kind === 'slate') return 'What is on your mind today as you look back at the week and plan the one ahead?';
     return kind[0]!.toUpperCase()+kind.slice(1);
@@ -143,13 +121,9 @@ export function libraryWorld(state: LibraryState = 'typical'): Snapshot {
     sign.look = look;
     sign.place.size = .56;
   });
-  row('back','checklist timeline upcoming month gauge progress chart scoreboard painting gallery',
-    [1.4,3.4,5.1,6.9,8.5,9.9,11.5,13.3,15.1,16.8]);
-  row('right','mailbox choice',[12.8,14.7]);
-  row('front','clock window bookshelf list board',[1.5,3.2,5.4,11.3,13.3]);
-  row('floor','easel tray calendar jar frame photobook',[3,5,7,11,13,15],3);
-  row('floor','book documents diary answerphone quiz flashcards',[3,4.6,6.2,7.8,12,14.5],5.55);
-  row('floor','timer lamp plant table bench',[3,5,7,11,14],9);
+  row('back','list board clock window bookshelf painting gallery',[2,4.4,7,9,11,13.7,16]);
+  row('floor','easel book flashcards timer frame photobook',[2,4.5,7,11,13.5,16],3.7);
+  row('floor','lamp plant table bench',[3,6,12,15],8);
   row('floor','tree rock flowers lamppost hedge rug',[3,5,7,11,13,15.2],12.5);
 
   // Comparisons stay visible through all three states.
@@ -267,7 +241,7 @@ export function sampleWorld(id: string): Snapshot {
     settings: { time: 'day', yard: true, last_place: null },
   };
 }
-export function sampleEdit(s: Snapshot, name: string, args: Partial<Thing> & { style?: string; finishes?: RoomRow['finishes']; pair?: boolean; sound?: string; items?: Entry[]; lines?: Entry[] }) {
+export function sampleEdit(s: Snapshot, name: string, args: Partial<Thing> & { style?: string; finishes?: RoomRow['finishes']; pair?: boolean; sound?: string; items?: Entry[] }) {
   if (name === 'update_room')
     return { ...s, rooms: s.rooms.map(r => r.id === args.id ? { ...r, ...(args.sound ? { sound: args.sound } : { style: args.style ?? r.style, finishes: args.finishes }) } : r) };
   if (name === 'create_thing')
@@ -289,19 +263,12 @@ export function sampleEdit(s: Snapshot, name: string, args: Partial<Thing> & { s
       const finish = framed(kind) && look !== t.look ? {look, photoOrder: s.seq + 1} : {look};
       if (name === 'move_thing') return { ...t, ...(args.look ? finish : {}), place: args.place! };
       if (name === 'update_thing') {
-        if (!args.place) return { ...t, kind, title: args.title ?? t.title, ...finish };
-        const room = spaces(s.rooms).get(t.place.room)!;
-        const boxes = wallBoxes(room, s.things);
-        for (const surface of kinds[args.kind!]!.surfaces) {
-          const place = nearest(room, s.things, args.kind!, { ...args.place, surface, turn: 0 }, t.id, boxes);
-          if (place) return { ...t, kind: args.kind!, place };
-        }
-        return t;
+        return { ...t, kind, title: args.title ?? t.title, ...finish };
       }
       if (name === 'set_content') return { ...t, content: args.content! };
-      const field = name === 'add_lines' ? 'lines' : kinds[t.kind]?.shape === 'pages' ? 'pages' : 'items';
+      const field = kinds[t.kind]?.shape === 'pages' ? 'pages' : 'items';
       const rows = new Map(t.content?.[field]?.map((e) => [e.id, e]));
-      for (const row of args.items ?? args.lines ?? []) rows.set(row.id, { ...rows.get(row.id), ...row });
+      for (const row of args.items ?? []) rows.set(row.id, { ...rows.get(row.id), ...row });
       return { ...t, content: { [field]: [...rows.values()].slice(-100) } };
     }),
   };

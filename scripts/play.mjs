@@ -40,7 +40,7 @@ await localGame(async (browser, origin, dataDir) => {
   await page.goto(origin + '/?' + query + '&pixels=retro&steady');
   const ready = () => page.waitForFunction(() => window.__wc?.scene() && window.__wc.hall());
   await ready();
-  let piece, dateId, savedItems, clipId, notice, dir, count = 0, uploaded;
+  let piece, boardId, notice, dir, count = 0, uploaded;
   const starts = new Map();
   const fixtures = new Map();
   const waitPhoto = id => page.waitForFunction(id => {
@@ -78,7 +78,7 @@ await localGame(async (browser, origin, dataDir) => {
           await page.waitForFunction(mode=>window.__wc.state().library===mode,amount);
         }
         const id = special && amount && amount!=='typical' ? value+'-'+amount : value;
-        const distance = ['calendar', 'timer', 'tray', 'documents', 'jar', 'frame', 'photobook', 'book', 'diary', 'answerphone'].includes(
+        const distance = ['timer', 'frame', 'photobook', 'book'].includes(
           value,
         )
           ? 0.86
@@ -315,17 +315,47 @@ await localGame(async (browser, origin, dataDir) => {
         await page.waitForFunction(id => window.__wc.widgets().includes(id), fixtures.get('upload'));
         break;
       }
+      case 'catalogue': {
+        const picker = page.locator('.picker');
+        assert.equal(await picker.locator('button').count(), 29);
+        for (const word of ['chart','diary']) {
+          await picker.locator('input').fill(word);
+          await picker.getByText('No matching pieces.').waitFor();
+        }
+        await picker.locator('input').fill('');
+        break;
+      }
+      case 'signbook': {
+        const id = await page.evaluate(() => window.__wc.state().open);
+        assert(account && id);
+        fixtures.set('guest', id);
+        const text = step.slice(9);
+        const {seq} = await account.mcp('get_world');
+        await page.getByLabel('Leave a message').fill(text);
+        await page.getByRole('button',{name:'Add page'}).click();
+        await page.locator('article.page').getByText(text,{exact:true}).waitFor();
+        const {content} = await account.mcp('get_thing',{id});
+        const entry = content.pages.at(-1);
+        assert.deepEqual(entry, {id:entry.id,text});
+        const {events} = await account.mcp('list_events',{after:seq});
+        assert.deepEqual(events.map(e=>[e.actor,e.type,e.thing]),[['player','thing.content',id]]);
+        break;
+      }
       case 'migrate': {
         assert(account);
         const { openSqlite } = await import('../server/sqlite.mjs');
-        const { seedRetired } = await import('./retired-fixture.mjs');
+        const { seedCleanup } = await import('./retired-fixture.mjs');
         const path = dataDir+'/game.db';
         const db = await openSqlite(path);
         try {
-          for (const t of await seedRetired(db,account.world)) fixtures.set(t.ref,t.id);
+          for (const t of await seedCleanup(db,account.world)) fixtures.set(t.ref,t.id);
         } finally { db.close(); }
         (await openSqlite(path)).close();
-        if (value === 'undated') await account.mcp('update_items', {id:fixtures.get('journal'), items:[{id:'a',date:'today'}]});
+        const {things} = await account.mcp('get_world');
+        const {retired} = await import('./retired-fixture.mjs');
+        assert(!things.some(t=>retired.includes(t.kind)));
+        for (const id of fixtures.values()) assert(things.some(t=>t.id===id));
+        boardId = fixtures.get('board');
         await page.reload();
         await ready();
         break;
@@ -354,32 +384,6 @@ await localGame(async (browser, origin, dataDir) => {
         assert.deepEqual((await account.mcp('get_thing', { id })).content, { ...content, text, link });
         break;
       }
-      case 'dates': {
-        assert(account);
-        const kind=value;
-        const items=['Musée du quai','Salon des artistes','Visite du jardin','Exposition de paysages','Sur la rivière'].map((text,i)=>{
-          const day=new Date();
-          day.setDate(day.getDate()+[26,1,-2,8,14][i]);
-          return {id:String(i),text,date:day.toISOString().slice(0,10)};
-        });
-        if(!dateId){
-          await assert.rejects(account.mcp('create_thing',{kind:'timeline',content:{items:[{id:'orsay',text:'Closing'}]}}),e=>{
-            console.log(e.message);
-            return /timeline entry orsay needs a valid date/.test(e.message);
-          });
-          ({id:dateId}=await account.mcp('create_thing',{kind,title:'Closing soon at the museum and in the garden',place:{room:'study',surface:'back',x:4,y:1.5},content:{items}}));
-          savedItems=items;
-        }else{
-          const desk=kind==='calendar';
-          const place=desk?{room:'study',surface:'floor',x:4,y:4}:{room:'study',surface:'back',x:4,y:1.5};
-          const before=await account.mcp('get_thing',{id:dateId});
-          await account.mcp('update_thing',{id:dateId,kind,...(desk!==(before.kind==='calendar')?{place}:{})});
-        }
-        assert.deepEqual((await account.mcp('get_thing',{id:dateId})).content.items,savedItems);
-        await page.waitForFunction(([id,k])=>window.__wc.writing(id)?.kind===k,[dateId,kind]);
-        await page.evaluate(([id,d])=>window.__wc.face(id,d),[dateId,kind==='calendar'?.85:1.8]);
-        break;
-      }
       case 'sign': {
         // sign:repeat opens its words with its own title, sign:apart doesn't.
         assert(account && ['repeat','apart'].includes(value));
@@ -388,31 +392,28 @@ await localGame(async (browser, origin, dataDir) => {
         await page.waitForFunction(id=>window.__wc.face(id,1.9),id);
         break;
       }
-      case 'clipboard': {
+      case 'tasks': {
         assert(account);
         const items=['Pack a picnic','Find a trail','Lace up shoes','Fill the bottles','Sketch a map','Take a photo'].map((text,i)=>({text,id:String(i),done:i===1||i===2,detail:'Before the walk.'}));
-        ({id:clipId}=await account.mcp('create_thing',{kind:'checklist',title:'Before the walk',place:{room:'study',surface:'left',x:4,y:1.5},content:{items}}));
-        await page.waitForFunction(id=>window.__wc.face(id,1.9),clipId);
+        ({id:boardId}=await account.mcp('create_thing',{kind:'board',title:'Before the walk',place:{room:'study',surface:'left',x:4,y:1.5},content:{items}}));
+        await page.waitForFunction(id=>window.__wc.face(id,1.9),boardId);
         break;
       }
       case 'tick': {
-        assert((account && clipId) || mode === 'demo' || mode === 'gallery');
+        assert((account && boardId) || mode === 'demo' || mode === 'gallery');
         const box=page.getByRole('checkbox').first();
         await box.click();
         await page.waitForFunction(()=>document.querySelector('.item input')?.checked);
-        if (account) assert.equal((await account.mcp('get_thing',{id:clipId})).content.items[0].done,true);
+        if (account) assert.equal((await account.mcp('get_thing',{id:boardId})).content.items[0].done,true);
         break;
       }
       case 'piece': {
         assert(account);
         const deck = value === 'flashcards';
         const cards = Array.from({ length: 20 }, (_, i) => ({ id: String(i), front: 'Question ' + (i + 1), back: 'Answer ' + (i + 1) }));
-        const items = ['First paper', 'Second paper', 'Third paper'].map((text, i) => ({ id: String(i), text }));
         const fixtures = {
-          flashcards: { title: 'Revision', content: { prompt: 'Say the answer aloud', cards } },
-          jar: { title: 'Walks', content: { label: 'Walks', value: 7, max: 12, unit: 'km' } },
+          flashcards: { title: 'Revision', content: { cards } },
           timer: { title: 'Quiet time' },
-          tray: { title: 'Inbox', content: { items } },
         };
         assert(fixtures[value]);
         const data = deck && amount ? JSON.parse(readFileSync(0, 'utf8'))[Number(amount)] : fixtures[value];
@@ -423,7 +424,6 @@ await localGame(async (browser, origin, dataDir) => {
           place: { room: 'study', surface: 'floor', x: 2 + Object.keys(fixtures).indexOf(value) * 1.5, y: 4 },
         });
         piece = { id, seq, content: data.content };
-        if (value === 'tray') clipId = id;
         await page.waitForFunction(([id, d]) => window.__wc.face(id, d) && window.__wc.state().target === id, [id, deck ? 1.35 : 0.86]);
         break;
       }
@@ -444,38 +444,7 @@ await localGame(async (browser, origin, dataDir) => {
         await page.keyboard.press('Space');
         assert.equal(await status.innerText(), '1 of ' + count + ' · Back');
         await page.keyboard.press('Space');
-        await page.getByRole('button', {name:'Answer deck prompt'}).click();
-        await page.keyboard.type('two words');
-        await page.keyboard.press('ArrowRight');
-        assert.equal(await page.locator('textarea').inputValue(), 'two words');
         assert.equal(await status.innerText(), '1 of ' + count + ' · Front');
-        await page.keyboard.press('Escape');
-        break;
-      }
-      case 'plus-three': {
-        const plus = page.getByRole('button', { name: '+1', exact: true });
-        await page.keyboard.press('Tab');
-        for (let i = 0; i < 3; i++) {
-          assert(await plus.evaluate(el => el === document.activeElement), 'Lost focus on +1');
-          await page.keyboard.press('Space');
-        }
-        const expected = piece.content.value + 3;
-        await page.waitForFunction(n => document.querySelector('input[type=number]')?.valueAsNumber === n, expected);
-        assert(await plus.evaluate(el => el === document.activeElement));
-        const { events } = await account.mcp('list_events', { after: piece.seq });
-        assert.deepEqual(events.map(e => [e.type, e.actor]), Array(3).fill(['thing.content', 'player']));
-        assert.equal((await account.mcp('get_thing', {id:piece.id})).content.value, expected);
-        break;
-      }
-      case 'tray-ends': {
-        for (const [name, position] of [['Next', '3 of 3'], ['Previous', '1 of 3']]) {
-          const button = page.getByRole('button', { name, exact: true });
-          await button.click();
-          await page.keyboard.press('Space');
-          assert(await button.evaluate(el => el === document.activeElement), 'Lost focus on ' + name);
-          await page.keyboard.press('Space');
-          assert.equal(await page.locator('.row [aria-live]').innerText(), position);
-        }
         break;
       }
       case 'revise': {
@@ -642,6 +611,11 @@ await localGame(async (browser, origin, dataDir) => {
           await db.run("DELETE FROM _migrations WHERE name='0012_room_finishes.sql'");
         } finally { db.close(); }
         (await openSqlite(path)).close();
+        const {things} = await account.mcp('get_world');
+        const {retired} = await import('./retired-fixture.mjs');
+        assert(!things.some(t=>retired.includes(t.kind)));
+        for (const id of fixtures.values()) assert(things.some(t=>t.id===id));
+        boardId = fixtures.get('board');
         await page.reload();
         await ready();
         assert.deepEqual(await page.evaluate(() => window.__wc.roomStyle()),before);
@@ -709,6 +683,11 @@ await localGame(async (browser, origin, dataDir) => {
         assert(account);
         const { things } = await account.mcp('get_world');
         await page.waitForFunction(ids => ids.every(id => window.__wc.widgets().includes(id)), things.map(t => t.id));
+        if (value) {
+          const placed = things.findLast(t => t.kind === value);
+          assert(placed, value);
+          fixtures.set('placed', placed.id);
+        }
         console.log('Placed', JSON.stringify(things.map(t => [t.kind, t.place])));
         break;
       }

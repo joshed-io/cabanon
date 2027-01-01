@@ -41,8 +41,7 @@ function labels(layout: Layout, zone: number) {
       const offset = w.kind==='rug' ? .96 : .72;
       plate(name,x+Math.sin(rotY)*offset,.015,z+Math.cos(rotY)*offset,rotY,1.44,true);
     } else plate(name,x,2.77,z,rotY,
-      // The last print and the mailbox hang 0.8 m apart. Keep their plates from merging.
-      w.id.startsWith('trim-') ? .95 : w.kind==='mailbox' ? .62 : 1.36);
+      w.id.startsWith('trim-') ? .95 : 1.36);
   }
   if (zone===1) {
     const {x0,z0} = layout.frames[zone]!;
@@ -50,18 +49,13 @@ function labels(layout: Layout, zone: number) {
       plate(text,x0+x,3.43,z0-z,yaw,width,false,true);
     }
     banner('01   Words',.03,8,Math.PI/2,3.8);
-    banner('02   Lists & dates',4,15.97,0,5);
-    banner('03   Numbers',11,15.97,0,4.4);
-    banner('04   Pictures & video',17.97,10.6,-Math.PI/2,6);
-    banner('05   Pages & feeds',17.97,4.2,-Math.PI/2,3.35);
-    banner('06   Questions',17.97,1.25,-Math.PI/2,2.2);
-    banner('07   Fixtures & furniture',14,.03,Math.PI,6.6);
-    banner('04   Pictures',15.8,15.97,0,3.8);
-    plate('08   Outdoor',x0+9,.015,z0-11.1,0,3.6,true,true);
-    plate('07   Furniture',x0+9,.015,z0-7.5,0,3.6,true,true);
-    plate('05   Pages & feeds',x0+5.4,.015,z0-4,0,4.8,true,true);
-    plate('06   Questions',x0+14,.015,z0-4,0,3.6,true,true);
-    banner('02   Lists',5.6,.03,Math.PI,3.6);
+    banner('02   Lists & boards',3.2,15.97,0,5);
+    banner('03   Fixtures',9,15.97,0,4);
+    banner('04   Pictures',14.8,15.97,0,4);
+    banner('04   Frames & video',17.97,8,-Math.PI/2,6);
+    plate('05   Study',x0+9,.015,z0-2,0,3.6,true,true);
+    plate('06   Furniture',x0+9,.015,z0-6.5,0,3.6,true,true);
+    plate('07   Outdoor',x0+9,.015,z0-11.1,0,3.6,true,true);
   }
   if (!planes.length) return null;
   const map = new CanvasTexture(canvas);

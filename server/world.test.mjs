@@ -1,3 +1,4 @@
+import { retired } from '../scripts/retired-fixture.mjs';
 import { resolveSound, soundFile } from '../shared/sounds.mjs';
 import { beforeEach, afterEach, it, expect } from 'vitest';
 import { createApi } from './api.mjs';
@@ -85,12 +86,12 @@ it('keeps secrets hashed, refuses other sessions, bad and revoked keys', async (
   expect((await rpc('ping', {}, b.token)).status).toBe(401);
 });
 it('lets both doors write the same content and place, recording each actor', async () => {
-  const { id, seq } = await call('create_thing', { kind: 'choice' });
+  const { id, seq } = await call('create_thing', { kind: 'note' });
   const place = { room: 'study', surface: 'left', x: 2, y: 1 };
   await play('move_thing', { id, place });
-  await play('set_content', { id, content: { prompt: 'Today?', answer: 'Read' } });
-  expect(await call('get_thing', { id })).toMatchObject({ place, content: { answer: 'Read' } });
-  const content = { prompt: 'Today?', answer: 'Walk' };
+  await play('set_content', { id, content: { text: 'Read' } });
+  expect(await call('get_thing', { id })).toMatchObject({ place, content: { text: 'Read' } });
+  const content = { text: 'Walk' };
   await call('set_content', { id, content });
   expect((await play('get_thing', { id })).place).toMatchObject(place);
   await call('move_thing', { id, place: { ...place, x: 4 } });
@@ -130,20 +131,28 @@ it('patches one item in place, adds and removes by id, and whole writes replace 
   await call('set_content', { id, content: { items } });
   expect((await play('get_thing', { id })).content.items).toEqual(items);
 });
-it('edits pages and lines through either door, validating the resulting shape', async () => {
-  for (const [kind, key, fields] of [
-    ['diary', 'pages', { title: 'Today' }],
-    ['mailbox', 'lines', { at: 'today' }],
-  ]) {
-    const { id } = await play('create_thing', { kind });
-    await call('update_items', { id, items: [{ id: 'a', text: 'Start', ...fields }] });
-    await play('update_items', { id, items: [{ id: 'a', text: 'End' }] });
-    await call('update_items', { id, items: [{ id: 'a', done: true }] }, token, /accepts only/);
-    expect((await call('get_thing', { id })).content[key]).toEqual([{ id: 'a', text: 'End', ...fields }]);
-    await call('update_items', { id, remove: ['a'] });
-    expect((await call('get_thing', { id })).content[key]).toEqual([]);
-  }
+it('edits guestbook pages through either door, validating the resulting shape', async () => {
+  const first = { id: 'a', title: 'Today', date: '2026-03-01', text: 'Start' };
+  const { id } = await play('create_thing', { kind: 'book', content: { pages: [first] } });
+  const second = { id: 'b', text: 'Welcome' };
+  await call('update_items', { id, items: [second] });
+  await play('update_items', { id, items: [{ id: 'a', text: 'End' }] });
+  await call('update_items', { id, items: [{ id: 'a', done: true }] }, token, /accepts only/);
+  expect((await call('get_thing', { id })).content.pages).toEqual([{ ...first, text: 'End' }, second]);
+  await call('update_items', { id, remove: ['a'] });
+  expect((await call('get_thing', { id })).content.pages).toEqual([second]);
 });
+
+it('advertises undated pages and only cards on decks', async () => {
+  const { shapes } = await call('get_guide');
+  expect(Object.keys(shapes.pages.properties.pages.items.properties)).toEqual(['id','title','text']);
+  expect(Object.keys(shapes.question.properties)).toEqual(['cards']);
+  expect(Object.keys(shapes)).toHaveLength(8);
+  const cards = [{id:'a', front:'Hello', back:'Bonjour'}];
+  const {id} = await call('create_thing', {kind:'flashcards',content:{cards}});
+  expect((await play('get_thing',{id})).content).toEqual({cards});
+});
+
 it('upserts atomically by world-wide ref and stays silent on replay', async () => {
   const b = (await mint('other')).token;
   const item = { kind: 'note', ref: 'r', content: { text: 'Hello' } };
@@ -172,7 +181,6 @@ it('exposes just the shared tools and rejects retired fields', async () => {
     'create_thing',
     'set_content',
     'update_items',
-    'add_lines',
     'update_thing',
     'move_thing',
     'hang_wall',
@@ -196,23 +204,12 @@ it('checks bounds, collisions, compatible swaps and empty rooms', async () => {
   const second = await call('create_thing', { kind: 'note', place: { room: room.id, surface: 'back' } });
   expect(second.place.x).not.toBe(5);
   await call('update_room', { id: room.id, width: 2 }, token, /Try place/);
-  await call('update_thing', { id, kind: 'jar' }, token, /Choose another/);
+  await call('update_thing', { id, kind: 'book' }, token, /Choose another/);
   await call('update_thing', { id, kind: 'sign', flag: true });
   await call('delete_room', { id: room.id }, token, /empty/);
   await call('delete_thing', { id });
   await call('delete_thing', { id: second.id });
   await call('delete_room', { id: room.id });
-});
-it.each(['mailbox','answerphone'])('caps %s feeds and ignores identical line retries', async kind => {
-  const { id } = await call('create_thing', { kind });
-  const lines = Array.from({ length: 100 }, (_, i) => ({ id: String(i), text: 'ok', at: 'today' }));
-  await call('add_lines', { id, lines });
-  const extra = { id, lines: [{ ...lines[0], id: 'extra' }] };
-  await call('add_lines', extra);
-  expect((await call('add_lines', extra)).changed).toBe(false);
-  const t = await call('get_thing', { id });
-  expect(t.content.lines).toHaveLength(100);
-  expect(t.content.lines[0].id).toBe('1');
 });
 const png = Uint8Array.from(
   atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='),
@@ -560,45 +557,21 @@ it('reserves the grown board without moving it or exposing content in metadata',
   expect((await call('get_world')).things.find(t => t.id === id)).not.toHaveProperty('content');
 });
 
-it('checks dates through both doors, including patches and look changes', async () => {
-  const content = { items: [{ id: 'orsay', text: 'Closing' }] };
-  const error = /timeline entry orsay needs a valid date/;
-  await call('create_thing', { kind: 'timeline', content }, token, error);
-  await call('upsert_things', { things: [{ kind: 'timeline', ref: 'a', content }] }, token, error);
-  const { id } = await play('create_thing', { kind: 'list', content });
-  await call('update_thing', { id, kind: 'timeline' }, token, error);
-  await play('update_items', { id, items: [{ id: 'orsay', detail: '2027-01-10. Orsay' }] });
-  await call('update_thing', { id, kind: 'timeline' });
-  await call('set_content', { id, content }, token, error);
-  const res = await request(base + '/ops/update_items', { id, items: [{id:'orsay', date:'2027-02-29'}] }, { cookie });
-  expect((await res.json()).error).toMatch(error);
-  const dates = {items:[{id:'one', text:'Closing', date:'2028-02-29'}]};
-  await call('set_content', {id, content:dates});
-  await call('update_thing',{id,kind:'calendar'},token,/Include place/);
-  for (const kind of ['upcoming','calendar','month']) {
-    await call('update_thing', {id, kind, ...(kind === 'upcoming' ? {} : {place:{room:'study'}})});
-    expect((await call('get_thing',{id})).content).toEqual(dates);
-  }
-  // A thing stored before the check, holding an entry its kind can't date, still takes a title and a flag.
-  const { id: old } = await play('create_thing', { kind: 'list', content });
-  await db.run("UPDATE things SET data=json_set(data,'$.kind','timeline') WHERE id=?", [old]);
-  expect((await call('update_thing', { id: old, title: 'Renamed', flag: true })).title).toBe('Renamed');
-  await call('update_thing', { id: old, kind: 'upcoming' }, token, /upcoming entry orsay needs a valid date/);
-  const legacy = {label:'Marks',points:[{t:'2026-12-10', v:1}]};
-  await play('set_content', {id, content:legacy});
-  await call('update_items', {id,items:dates.items},token,/legacy/);
-  expect((await call('get_thing',{id})).content).toEqual(legacy);
-});
-
 it('keeps sign finishes apart from writing and rejects retired kinds', async () => {
   const guide = await call('get_guide');
-  expect(guide.catalogue).toHaveLength(46);
+  expect(guide.catalogue).toHaveLength(29);
   const content = { text: 'Read me' };
   const { id } = await call('create_thing', { kind: 'sign', look: 'banner', content });
   await play('set_content', { id, content: { text: 'New words' } });
   expect((await call('get_thing', { id })).look).toBe('banner');
   expect(Object.keys(guide.kinds)).toEqual(guide.catalogue);
-  for (const [kind, hint] of [['poster', /Use sign with look banner/], ['chalkboard', /Use sign with look chalk/], ['journal', /Use diary/]]) {
+  const hints = new Map([
+    ['poster', /Use sign with look banner/], ['chalkboard', /Use sign with look chalk/],
+    ['journal', /Use book/], ['diary', /Use book/], ['documents', /Use book/],
+    ['checklist', /Use board or list/],
+  ]);
+  for (const kind of ['poster','chalkboard','journal',...retired]) {
+    const hint = hints.get(kind) ?? /was removed/;
     await call('create_thing', {kind}, token, hint);
     await call('update_thing', {id,kind}, token, hint);
     await call('upsert_things', {things:[{ref:'retired',kind,content}]}, token, hint);

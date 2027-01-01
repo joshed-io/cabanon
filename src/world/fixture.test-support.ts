@@ -18,7 +18,7 @@ export function fixture(): Snapshot {
       depth: 4,
       note: '',
     })),
-    things: ['board', 'painting', 'jar'].map((kind, i) => ({
+    things: ['board', 'painting', 'book'].map((kind, i) => ({
       id: kind,
       title: kind,
       kind,

@@ -202,28 +202,20 @@ button.danger { border-color: var(--bad); color: var(--bad); }
 .item label { display: flex; align-items: flex-start; gap: var(--md); cursor: pointer; }
 .item input { flex: none; width: 1.2em; height: 1.2em; margin: .15em 0; accent-color: var(--gold); }
 .item input:checked + span { text-decoration: line-through; color: var(--dim); }
-.item label span, .card { white-space: pre-line; }
-.edit-start { justify-self: start; }
+.item label span { white-space: pre-line; }
 .item :is(.markdown, a) { margin-left: calc(1.2rem + var(--md)); font-size: var(--small); }
 .item .markdown { color: var(--dim); }
 .reading { display: grid; gap: var(--xs); padding-block: var(--lg); color: var(--dim); font-variant-numeric: tabular-nums; }
 .reading strong { font-size: clamp(var(--title), 6vw, 3rem); color: var(--gold); }
 .reading small { font-size: var(--heading); color: var(--ink); }
-.reading progress { width: 100%; accent-color: var(--gold); }
-.series { margin: var(--sm) 0 0; font-variant-numeric: tabular-nums; }
-.series div { display: flex; justify-content: space-between; gap: var(--md); padding: var(--sm) 0; border-top: 1px solid var(--edge); }
-.series dd { margin: 0; color: var(--gold); font-weight: 650; }
 .gallery { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 13rem),1fr)); gap: var(--lg); }
 .gallery figure { margin: 0; }
 .words-photo { width: 100%; max-height: 46dvh; object-fit: contain; border-radius: 6px; }
 .gallery img { display: block; width: 100%; aspect-ratio: 4/3; max-height: 60dvh; object-fit: contain; background: #15100c; border-radius: 6px; }
 .gallery figcaption { margin-top: var(--xs); color: var(--dim); }
-.page, .card { padding: var(--lg); border-radius: 6px; background: var(--wood-2); }
-.page h3, .entry h3 { font-size: var(--lead); color: var(--gold); }
-.page .markdown, .entry .markdown { margin-top: var(--sm); line-height: 1.65; }
-.entry { padding-left: var(--lg); border-left: 3px solid var(--edge); }
-.card { padding: 0; }
-.card div { padding: var(--md); border-top: 1px solid var(--edge); }
+.page { padding: var(--lg); border-radius: 6px; background: var(--wood-2); }
+.page h3 { font-size: var(--lead); color: var(--gold); }
+.page .markdown { margin-top: var(--sm); line-height: 1.65; }
 .panel [aria-pressed] { text-align: left; }
 .panel [aria-pressed=true] { border-color: var(--gold); color: var(--gold); }
 .picker { display: grid; gap: var(--lg); grid-template-columns: minmax(0,1fr); }

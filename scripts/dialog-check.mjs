@@ -164,23 +164,15 @@ try {
     await modal.locator('.edit-toggle').waitFor();
     assert.equal(await modal.locator('.piece-edit').count(), 0, kind);
     if (['words', 'question'].includes(kinds[kind].shape)) assert.equal(await modal.locator('textarea').count(), 0);
-    if (kind === 'clock' || ['pictures', 'series', 'words', 'pages', 'feed'].includes(kinds[kind].shape))
+    if (kind === 'clock' || ['pictures', 'words', 'pages'].includes(kinds[kind].shape))
       assert(await modal.evaluate((el) => el === document.activeElement), kind);
-    if (['list','timeline','month','calendar','upcoming'].includes(kind)) assert.equal(await modal.locator('input[type=checkbox]').count(), 0);
-    if (kind === 'checklist') {
+    if (kind === 'list') assert.equal(await modal.locator('input[type=checkbox]').count(), 0);
+    if (kind === 'board') {
       await focused('.item input');
       await key('Space');
-      await modal.locator('.item:first-child input:checked').waitFor();
-      await key('Tab');
-      await focused('.item:nth-child(2) input');
+      await modal.locator('.item input:not(:checked)').waitFor();
     }
-    if (kind === 'quiz') {
-      await focused('.card summary');
-      await key('Tab');
-      await key('Enter');
-      await modal.locator('[aria-pressed=true]').waitFor();
-    }
-    if (['note', 'list', 'book', 'answerphone', 'choice'].includes(kind)) {
+    if (['note', 'list', 'book'].includes(kind)) {
       const field = modal.locator('textarea');
       if (kind === 'note') {
         await key('p');
@@ -197,7 +189,6 @@ try {
         await key('Tab');
         await focused('.cancel-edit');
       }
-      if (kind === 'choice') await modal.locator('.edit-start').click();
       await field.fill('keyboard draft');
       await key(kind === 'book' ? 'Meta+Enter' : 'Control+Enter');
       if (kind === 'note') {
@@ -228,7 +219,7 @@ try {
     await key('Escape');
     await closed();
   }
-  console.log(Object.keys(kinds).length, 'library kinds, focus, layout, tick, answer and submission passed');
+  console.log(Object.keys(kinds).length, 'library kinds, focus, layout, tick and submission passed');
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

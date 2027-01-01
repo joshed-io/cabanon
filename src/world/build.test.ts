@@ -34,12 +34,12 @@ test('block overlap, wrong surface, bounds and player, ignoring the original whe
 for (const sample of ['demo', 'library']) {
   test(sample + ' preserves content across moves and kind changes without changing the source', () => {
     const s = sampleWorld(sample);
-    const original = s.things.find((t) => t.kind === 'timeline')!;
+    const original = s.things.find((t) => t.kind === 'list')!;
     const place = { ...original.place, surface: 'front', x: 1.2, y: 1.5, size: 0.75 };
     const moved = sampleEdit(s, 'move_thing', { id: original.id, place });
-    const swapped = sampleEdit(moved, 'update_thing', { id: original.id, kind: 'checklist' });
-    expect(swapped.things.find((t) => t.id === original.id)).toEqual({ ...original, kind: 'checklist', place });
-    expect(original.kind).toBe('timeline');
+    const swapped = sampleEdit(moved, 'update_thing', { id: original.id, kind: 'board' });
+    expect(swapped.things.find((t) => t.id === original.id)).toEqual({ ...original, kind: 'board', place });
+    expect(original.kind).toBe('list');
     const removed = sampleEdit(swapped, 'delete_thing', { id: original.id });
     expect(removed.things.some((t) => t.id === original.id)).toBe(false);
     const created = sampleEdit(removed, 'create_thing', { kind: 'list', place });
@@ -95,9 +95,9 @@ test('signs grow around their centre, yielding to a neighbour, wall edge or door
   expect(face()).toEqual([3.2, 2.1]);
 });
 
-test('clipboard grows with tasks, but a clock keeps its space', () => {
+test('list grows with entries, but a clock keeps its space', () => {
   const s = libraryWorld('full');
-  const clip = s.things.find(t=>t.id==='checklist')!;
+  const clip = s.things.find(t=>t.id==='list')!;
   s.things=[clip];
   clip.place.x=4;
   const face=()=>buildLayout(project(s)).placements[0]!.footprint;

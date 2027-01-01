@@ -112,9 +112,7 @@ export function museum(): Snapshot {
     'plaque',
     'https://github.com/joshed-io/cabanon/blob/main/public/museum/credits.md',
   );
-  put('history', 'timeline', '1863–1927', 'left', 17, 1.5, {
-    items: g.timeline.map(([date, text]) => ({ id: date!, date, text: text! })),
-  }, 1.45);
+  sign('history', '1863–1927', 'In 1863, rejected works went on view at the Salon des Refusés. Eleven years later the painters staged their own exhibition. Follow them upstairs, then visit the Water Lilies, opened to the public in 1927.', 'left', 17);
   door('up', 'down', 'left', 2, 'The painters');
   room('yard', 'Garden', 'cabin', 'birds', 5, 5, 3, 'yard');
   decor('tree', 1, 2);
@@ -151,10 +149,8 @@ export function museum(): Snapshot {
     put(p.id + '-life', 'card', p.label ?? p.name, 'front', 8.7, 1.5, { text: p.life, url: picture(p.portrait).url });
     put(p.id + '-table', p.kind, p.table, 'floor', 3, 4.4, {
       pictures: p.pictures?.map(picture),
-      cards: p.recall && cards(p.recall),
+      cards: p.riddle ? [{ id: 'painter', front: p.riddle[0]!, back: p.riddle[1]! }] : p.recall && cards(p.recall),
       pages: p.pages && pages(p.pages),
-      prompt: p.question,
-      options: p.choices?.map((text) => ({ id: text, text })),
     });
   }
   floor = 3;
@@ -193,14 +189,13 @@ export function museum(): Snapshot {
   put('window', 'window', 'Window', 'back', 8.5, 1.5);
   decor('lamp', 8.7, 2);
   decor('rug', 5, 4.5, 0, 1.4);
-  put('quiz', 'quiz', 'Before you go', 'floor', 3, 4.5, {
-    prompt: 'Open each question to check your answer.',
+  put('questions', 'flashcards', 'Before you go', 'floor', 3, 4.5, {
     cards: late.questions.map(([front, back], i) => ({ id: String(i), front: front!, back: back! })),
   });
   put('recall', 'flashcards', 'Name the painter', 'floor', 7, 4.5, { cards: cards(late.recall) });
   put('shows', 'book', 'Eight exhibitions', 'floor', 5, 6.6, { pages: pages(late.shows) });
-  put('visit-list', 'checklist', 'Paris and beyond', 'left', 4, 1.5, {
-    items: late.visits.map(([text, detail], i) => ({ id: String(i), text: text!, detail, done: false })),
+  put('visit-list', 'list', 'Paris and beyond', 'left', 4, 1.5, {
+    items: late.visits.map(([text, detail], i) => ({ id: String(i), text: text!, detail })),
   });
   put('memory', 'slate', late.goodbye, 'back', 5, 1.5, { text: '' });
   return { id: 'demo', name: g.title, rooms, things, seq: 0, settings: { time: 'day', yard: true, last_place: null } };

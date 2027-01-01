@@ -1,6 +1,5 @@
-import { entryDate, eventText } from '../../shared/dates.mjs';
 import { faceTier, clipTier, sheet } from '../../shared/space.mjs';
-import { framed, shapeOf, type Shape } from '../../shared/kinds.mjs';
+import { framed, kinds, type Shape } from '../../shared/kinds.mjs';
 import { resolveStyle, type Finishes, type Style } from './style';
 import { resolveOutsideStyle, type Outside } from './outside';
 import type { SavedState } from '../account/api';
@@ -13,8 +12,6 @@ export type Entry = {
   link?: string;
   title?: string;
   date?: string;
-  who?: string;
-  at?: string;
 };
 export type Content = {
   to?: string;
@@ -23,12 +20,6 @@ export type Content = {
   link?: string;
   items?: Entry[];
   pages?: Entry[];
-  lines?: Entry[];
-  label?: string;
-  value?: number;
-  max?: number;
-  unit?: string;
-  points?: { t: string; v: number; label?: string }[];
   video?: string;
   mode?: 'loop' | 'play';
   poster?: string;
@@ -38,9 +29,6 @@ export type Content = {
   picture?: string;
   url?: string;
   pictures?: { width?: number; height?: number; url?: string; picture?: string; caption?: string }[];
-  prompt?: string;
-  answer?: string;
-  options?: Entry[];
   cards?: { id: string; front: string; back: string }[];
 };
 export type Place = { room: string; surface: string; x: number; y: number; size: number; turn: number };
@@ -66,39 +54,20 @@ export function imageUrl(id: string, p: { picture?: string; url?: string }) {
 // Project the content shapes onto the lettering and materials of each look.
 export function asWidget(t: Thing, id: string): Widget {
   const type = t.kind,
-    shape = shapeOf(type, t.content);
+    shape = kinds[type]!.shape;
   const c = t.content ?? {},
-    items = c.items ?? [],
-    points = c.points ?? [];
-  const label = t.title.trim() || c.label?.trim() || type;
+    items = c.items ?? [];
+  const label = t.title.trim() || (type === 'book' ? 'Guestbook' : type);
   const images = c.pictures?.map((p) => ({ image: imageUrl(id, p) })) ?? [];
-  const dates = items.map((i) => ({ ...i, text: eventText(i), date: entryDate(i) }));
-  const max = c.max && c.max > 0 ? c.max : 100;
   const body = {
     text: c.text ?? '',
     items,
     pins: items.map((i, n) => ({ ...i, kind: i.done === undefined ? 'notice' : 'todo', colour: ['yellow', 'green', 'pink', 'blue'][n % 4] })),
-    events: dates,
-    dates,
-    value: c.value ?? 0,
-    max,
-    goal: type === 'progress' ? max : undefined,
-    unit: c.unit,
-    values: points.map((p) => p.v),
-    draw: 'line',
-    figures: points.map((p) => ({ value: String(p.v), label: p.label || p.t })),
-    month: points.at(-1)?.t.slice(0, 7),
-    days: c.items ? dates : points.map((p) => ({ date: p.t, text: p.label ?? String(p.v) })),
     movie: type === 'video' ? imageUrl(id, {picture:c.video,url:c.url}) : undefined,
     image: type === 'video' ? imageUrl(id, {picture:c.poster}) : shape === 'words' ? imageUrl(id, c) : images[0]?.image,
     cover: images[0]?.image,
     leaves: images,
-    count: (c.lines ?? c.pages ?? []).length,
-    files: c.pages ?? [],
-    prompt: label,
     minutes: c.minutes ?? 5,
-    question: c.prompt ?? '',
-    options: c.options?.map((o) => o.text) ?? [],
   };
   return {
     ...body,

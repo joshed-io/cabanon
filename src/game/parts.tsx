@@ -37,12 +37,6 @@ export const HAND = '"Helvetica Neue", Helvetica, Arial, sans-serif';
  */
 const wallFit: Record<string, number> = {
   board: 0.86,
-  month: 0.74,
-  gauge: 0.95,
-  progress: 0.79,
-  choice: 0.76,
-  chart: 0.98,
-  scoreboard: 0.92,
 };
 export function Interactable({
   p,
@@ -81,7 +75,7 @@ export type { Colour };
  * widget's `Interactable` is, the box isn't drawn by itself: it's baked into the
  * one mesh its `Bake` draws, so a widget's boxes are a single draw however many
  * there are. A box therefore never moves by itself: to animate a piece, draw it
- * with a `<mesh>` of its own, as the answerphone's light is.
+ * with a `<mesh>` of its own.
  *
  * `unlit` draws it in its own colour whatever the light, as a lamp's shade or a
  * lit lantern is; it casts no shadow.
@@ -314,11 +308,8 @@ export function usePicture(source: Source, image: string | undefined, zone: numb
 // Where the object itself has no writing surface, use the frame or table edge.
 const plates: Record<string, [number, number, number]> = {
   clock: [0.54, -0.22, 0.065],
-  mailbox: [0.72, -0.39, 0.16],
-  choice: [1, 0.55, 0.045],
 };
-const tablePlate: [number, number, number] = [0.69, -0.046, 0.406];
-for (const name of ['answerphone', 'frame']) plates[name] = tablePlate;
+plates.frame = [0.69, -0.046, 0.406];
 
 export function Plate({ widget, at: [width, y, z] }: { widget: Widget; at: [number, number, number] }) {
   const c = widget.content;
@@ -328,9 +319,7 @@ export function Plate({ widget, at: [width, y, z] }: { widget: Widget; at: [numb
       ? 'No pictures yet'
       : widget.kind === 'gallery'
         ? '1 of ' + count
-        : widget.shape === 'question' && !c?.prompt
-          ? 'No question yet'
-          : '';
+        : '';
   const tex = useTexture(
     () =>
       drawnTexture(168, 36, widget.id, (ctx, _r, w, h) => {

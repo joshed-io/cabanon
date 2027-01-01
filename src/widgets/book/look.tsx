@@ -27,6 +27,20 @@ export default function Book({ p }: LookProps<BookBody>) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
         title(ctx, widget.label, 6, 8, w - 12, 55, 12);
+        // A small gilt nib stamped below the title.
+        ctx.beginPath();
+        ctx.moveTo(32, 79);
+        ctx.lineTo(26, 70);
+        ctx.lineTo(29, 66);
+        ctx.lineTo(35, 66);
+        ctx.lineTo(38, 70);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = cover;
+        ctx.fillRect(31.5, 71, 1, 8);
+        ctx.beginPath();
+        ctx.arc(32, 71, 1.5, 0, Math.PI * 2);
+        ctx.fill();
         grain(ctx, r, w, h, 0.03);
       }),
     [widget.id, cover, name],

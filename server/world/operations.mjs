@@ -3,9 +3,8 @@ import { measured, pictureSizes } from '../dimensions.mjs';
 import { resolveSound, sounds, soundChoices } from '../../shared/sounds.mjs';
 import { photoBox, spaces, nearest, epsilon, wallBoxes } from '../../shared/space.mjs';
 import { randomId } from '../crypto.mjs';
-import { entryDate } from '../../shared/dates.mjs';
-import { framed, frameLooks, signLooks, kinds, shapeOf } from '../../shared/kinds.mjs';
-import { check, parse, tools, guide, shapes } from './schema.mjs';
+import { framed, frameLooks, signLooks, kinds } from '../../shared/kinds.mjs';
+import { check, parse, tools, guide, shapes, storedPages } from './schema.mjs';
 import { locate } from './place.mjs';
 import { reserve } from './pictures.mjs';
 
@@ -37,15 +36,10 @@ function page(rows, limit, key) {
 }
 
 async function validated(db, kind, value) {
-  const shape = shapeOf(kind, value);
+  const shape = kinds[kind].shape;
   check(shape, kind + ' takes no content');
-  const data = parse(shapes[shape], value, shape);
-  if (kinds[kind].requires?.includes('date')) {
-    for (const entry of data.items ?? []) {
-      const date = entryDate(entry);
-      check(date && (kind === 'timeline' || date.length === 10), kind + ' entry ' + entry.id + ' needs a valid date (YYYY-MM-DD)');
-    }
-  }
+  // Older books keep their stored dates on patches. They are never rendered.
+  const data = parse(shape === 'pages' ? storedPages : shapes[shape], value, shape);
   if (shape === 'video') {
     check(!!data.video !== !!data.url, 'Give exactly one of video or url');
     check((data.width == null) === (data.height == null), 'Supply width and height together');
@@ -403,13 +397,12 @@ async function run(db, actor, name, args, origin, now) {
     return finish({ id });
   }
   if (name === 'update_items') {
-    const field = { list: 'items', pages: 'pages', feed: 'lines' }[kinds[old.kind].shape];
-    check(field, 'Choose a list, pages or feed thing');
+    const field = { list: 'items', pages: 'pages' }[kinds[old.kind].shape];
+    check(field, 'Choose a list, board or book');
     check(a.items || a.remove, 'Send items to add or change, or remove with ids');
     const row = await read(id);
     check(row, 'Read the world again', 409);
     const stored = JSON.parse(row.content);
-    check(!stored?.points, 'Replace the legacy month series with dated items first');
     const entries = stored?.[field] ?? [];
     const removed = new Set(a.remove);
     const byId = new Map(entries.map((entry) => [entry.id, entry]));
@@ -420,31 +413,18 @@ async function run(db, actor, name, args, origin, now) {
     }
     if (!row.content && !byId.size) return finish({ id, changed: false });
     const values = [...byId.values()];
-    const value = { [field]: field === 'lines' ? values.slice(-100) : values };
+    const value = { [field]: values };
     return finish({ id, changed: await replace(old, value, row) });
   }
-  if (name === 'set_content' || name === 'add_lines') {
-    let value = a.content,
-      row;
+  if (name === 'set_content') {
+    const value = a.content;
     if (a.pair) {
       check(old.kind === 'door' && value.to, 'Choose a destination door');
       const target = await contentFor('door', id, value);
       const back = await replace(things.find(t => t.id === target.to), { to: id });
       return finish({ id, changed: await replace(old, target) || back });
     }
-    if (name === 'add_lines') {
-      check(kinds[old.kind].shape === 'feed', 'Choose a feed kind for add_lines');
-      row = await read(id);
-      check(row, 'Read the world again', 409);
-      const lines = JSON.parse(row.content)?.lines ?? [];
-      for (const line of a.lines) {
-        const prior = lines.find((l) => l.id === line.id);
-        check(!prior || equal(prior, line), 'Use a new line id or replace the feed with set_content');
-        if (!prior) lines.push(line);
-      }
-      value = { lines: lines.slice(-100) };
-    }
-    return finish({ id, changed: await replace(old, value, row) });
+    return finish({ id, changed: await replace(old, value) });
   }
   let type = 'thing.updated',
     t = { ...old };
@@ -455,21 +435,12 @@ async function run(db, actor, name, args, origin, now) {
       validateLook(t.kind, a.look);
       if (!framed(t.kind) && t.kind !== 'sign') delete t.look;
       const content = JSON.parse((await read(id)).content);
-      const shape = shapeOf(old.kind, content);
+      const shape = kinds[old.kind].shape;
       // Preserve swaps between empty legacy timers and furniture.
       const emptySwap = !content && [null, 'duration'].includes(shape) && [null, 'duration'].includes(kinds[t.kind].shape);
-      check(emptySwap || shapeOf(t.kind, content) === shape, 'Choose another of ' +
-        Object.keys(kinds).filter(k => shapeOf(k, content) === shape).join(', '));
-      // Only a change of look re-checks stored entries: an old thing with an entry
-      // this kind can't date still takes a new title, flag or ref.
-      if (content && t.kind !== old.kind && kinds[t.kind].requires) await validated(db, t.kind, content);
-      const remount = kinds[old.kind].requires && kinds[t.kind].requires && (old.kind === 'calendar') !== (t.kind === 'calendar');
-      check(!remount || a.place, 'Include place when switching between desk and wall dates');
-      if (a.place) {
-        check(remount,
-          'Only include place when switching between desk and wall dates');
-        t.place = locate(plan.get(a.place.room), occupied(), t.kind, a.place, id);
-      } else if (t.kind !== old.kind) locate(plan.get(t.place.room), occupied(), t.kind, t.place, id, undefined, t.look);
+      check(emptySwap || kinds[t.kind].shape === shape, 'Choose another of ' +
+        Object.keys(kinds).filter(k => kinds[k].shape === shape).join(', '));
+      if (t.kind !== old.kind) locate(plan.get(t.place.room), occupied(), t.kind, t.place, id, undefined, t.look);
       break;
     }
     case 'move_thing': {
