@@ -23,7 +23,7 @@ test('invalid plans and unsafe markup', () => {
     ['alt=', 'onload=', /remove/],
     ['<h1>', '<script></script><h1>', /script/],
     ['demo/images', '..', /relative/],
-    ['kind="list"', 'kind="bogus"', /pack use kind/],
+    ['kind="list"', 'kind="bogus"', /pack unknown kind/],
     ['id="map"', 'id="lake"', /unique/],
   ])
     assert.match(parse(tour.replace(a, b))[0], re);

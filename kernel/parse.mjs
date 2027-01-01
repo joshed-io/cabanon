@@ -113,7 +113,15 @@ function structure(n, ids, parent = 'world') {
     ids.set(n.a.id, t);
   }
   let content = allowed;
-  if (t === 'w-piece') content += ' ' + (shapes[kinds[choice(n, 'kind', Object.keys(kinds))].shape] ?? '');
+  if (t === 'w-piece') {
+    check(
+      n,
+      Object.hasOwn(kinds, n.a.kind),
+      'unknown kind "' + (n.a.kind ?? '') + '". Use a catalogue kind such as sign or painting',
+    );
+    content += ' ' + (shapes[kinds[n.a.kind].shape] ?? '');
+    if (one(n, 'h3')) check(n, children(n)[0].tagName === 'h3', 'put h3 before the content');
+  }
   const names = content.split(' ');
   for (const c of n.childNodes) {
     if (c.nodeName === '#text') check(n, !c.value.trim() || names.includes('text'), 'wrap text in ' + content);
@@ -128,6 +136,12 @@ function structure(n, ids, parent = 'world') {
       )
     )
       check(n, children(n, name).length <= 1, 'keep only one ' + name);
+  if (t === 'li' && one(n, 'small'))
+    check(
+      n,
+      n.childNodes.at(-1).tagName === 'small' || !n.childNodes.at(-1).value?.trim(),
+      'put small at the end of li',
+    );
   if (t === 'meta') choice(n, 'charset', ['utf-8', 'UTF-8']);
   if (t === 'img' || t === 'video') {
     address(n, n.a.src);
@@ -140,6 +154,12 @@ function structure(n, ids, parent = 'world') {
       n,
       one(n, 'img') && (!one(n, 'figcaption') || children(n).at(-1).tagName === 'figcaption'),
       'use img followed by optional text and figcaption',
+    );
+  if (t === 'details')
+    check(
+      n,
+      children(n)[0]?.tagName === 'summary' && paragraphs(n).trim(),
+      'start with summary and give a nonempty answer in p',
     );
   if (t === 'details') check(n, one(n, 'summary') && one(n, 'p'), 'give each card a summary and p');
 }

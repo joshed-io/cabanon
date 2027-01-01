@@ -55,6 +55,14 @@ Each row below gives the content after h3. Decorations need none. Paths start be
 
 Append #id to the walk URL to arrive at a room or face a piece. Press I to inspect and copy. A visitor’s position, ticks, page, card and timer length belong to browser storage at that address, keyed by stable ids. Running time is transient. Clear reading data starts over. A later opt-in action could put a destination on a form for a tick or guestbook submission. No forms, submissions, player copies or edits today.
 
+## Why these choices
+
+The floor number already identifies a floor. A room, piece, opening, list item, page or card gets its own id because an agent can move or revise it independently. Shared ids across the whole file keep fragments unambiguous. The converter prefixes snapshot entry ids with the piece id because several books use page zero. The heading hierarchy leaves h4 for page titles. Figures pair captions with their pictures even without a renderer. The title element names a browser tab only.
+
+The checker inherits a 50-room limit and the metre clearances of the corridor scene. A planned floor uses all explicit indoor positions so an unplaced neighbour cannot silently change the meaning of a cut. Coordinates can be negative, within ±10,000 cells and a total span of 500 cells per axis. The first plan reserves the entire bay on each face even above a low cut. The corridor preview can put an entrance where the plan has a wall. Read the plan before judging that placement.
+
+The museum needs exact frame scales to preserve its dense hanging, while the tour works with omitted centres. Cell dimensions keep current room sizes intact. Use metres for piece placement and opening offsets, where writers care about individual objects. Use scale="1.5" to preserve a frame’s proportions. In plan output # is solid, + is a cut and the legend identifies each rectangle.
+
 ## Vocabulary
 
 - words on wall — sign, note, slate, card

@@ -14,7 +14,8 @@ try {
     }
     console.log(m.name, m.rooms.length, 'rooms', m.things.length, 'pieces');
   } else if (cmd === 'plan') console.log(geometry(m.rooms).print);
-  else throw Error('Use check [--fix] or plan with a file');
+  else if (['walk', 'build'].includes(cmd)) await (await import('./serve.mjs')).run(file, out, cmd === 'walk');
+  else throw Error('Use check [--fix], plan, walk or build with a file');
 } catch (e) {
   console.log(e.message);
   process.exitCode = 1;
