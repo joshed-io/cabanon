@@ -174,20 +174,3 @@ export function Arrange({ widget: w, zone }: { widget: Widget; zone: number }) {
     </details>
   );
 }
-
-export function CarryHint() {
-  const { hand, dimensions, reason, saving, issue, target } = useGame((s) => s);
-  if (!hand) return null;
-  const floor = kinds[hand.kind]!.surfaces.includes('floor');
-  return (
-    <>
-      <div className="carry" data-invalid={!!reason || !!issue}>
-        <b>{hand.kind}</b> · {Math.round(hand.size * 100)}% · {dimensions} {floor && ' · ' + hand.turn * 90 + '°'} ·{' '}
-        {target?.route && <><kbd>E</kbd> {target.route.label} · </>}
-        {saving ? 'Saving…' : reason || (issue ? 'G Retry' : 'G Place')} · Esc cancel
-        {issue && <div role="alert">{issue}</div>}
-      </div>
-      <div className="hint">+ / − size · {hand.look && <>C frame ({hand.look}) · </>}{floor && 'R turn · '}Q mouse · 10 cm grid · 30 cm slide</div>
-    </>
-  );
-}

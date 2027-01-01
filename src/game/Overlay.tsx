@@ -1,7 +1,7 @@
 import { cycleLibrary } from './actions';
-import { playable } from './videos';
+import { KeyBar } from './KeyBar';
 import { Dialog } from '../ui/Dialog';
-import { Arrange, CarryHint } from './BuildPanel';
+import { Arrange } from './BuildPanel';
 import { useEffect, useMemo, useRef } from 'react';
 import { CELL, GROUND, isYard, type Layout, type Placement } from '../world/layout';
 import { Panel } from '../ui/panels';
@@ -33,7 +33,6 @@ export function Hud({ onExit }: { onExit: () => void }) {
   const showroom = useGame(s => s.showroom);
   const target = useGame((s) => s.target);
   const zone = useGame((s) => s.zone);
-  const locked = useGame((s) => s.locked);
   const busy = useGame((s) => s.open !== null || s.mapOpen || s.catalogue || s.soundOpen);
   const carrying = useGame((s) => !!s.hand);
   const full = useFullscreen();
@@ -80,30 +79,7 @@ export function Hud({ onExit }: { onExit: () => void }) {
         </span>
       </div>
       {!busy && <div className="crosshair" data-on={target ? 'true' : 'false'} />}
-      {!busy && carrying && <CarryHint />}
-      {!busy && !carrying && (
-        <div className="hint">
-          {target?.kind === 'video' ? (
-            <><kbd>E</kbd> {playable(target.id) ? 'Play or pause' : 'Open'} · <kbd>P</kbd> Video settings · <kbd>G</kbd> Lift</>
-          ) : target?.kind === 'door' ? (
-            <>{target.route ? <><kbd>E</kbd> {target.route.label} · <kbd>P</kbd> Pair or arrange</> : <><kbd>E</kbd> Choose destination</>} · <kbd>G</kbd> Lift</>
-          ) : locked ? (
-            <>
-              <kbd>W</kbd>
-              <kbd>A</kbd>
-              <kbd>S</kbd>
-              <kbd>D</kbd> move · mouse looks · <kbd>Shift</kbd> run · <kbd>Q</kbd> or <kbd>Esc</kbd> frees the mouse
-            </>
-          ) : (
-            <>
-              Click the view or press <kbd>Q</kbd> to look around with the mouse · <kbd>W</kbd>
-              <kbd>A</kbd>
-              <kbd>S</kbd>
-              <kbd>D</kbd> or arrows to move
-            </>
-          )}
-        </div>
-      )}
+      {!busy && <KeyBar full={full} />}
     </div>
   );
 }

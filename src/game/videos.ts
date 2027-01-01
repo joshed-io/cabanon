@@ -13,11 +13,26 @@ type Screen = {
 const screens = new Map<string, Screen>();
 let lastX = NaN, lastZ = NaN;
 
+const listeners = new Set<() => void>();
+export function subscribeFilms(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+function changed() {
+  listeners.forEach(listener => listener());
+}
+
 export function register(id: string, screen: Screen) {
   screens.set(id, screen);
+  screen.video.addEventListener('play', changed);
+  screen.video.addEventListener('pause', changed);
+  changed();
   lastX = NaN;
   return () => {
+    screen.video.removeEventListener('play', changed);
+    screen.video.removeEventListener('pause', changed);
     screens.delete(id);
+    changed();
     lastX = NaN;
     stopFilm(screen.video, true);
   };
@@ -47,6 +62,7 @@ export function rankLoops() {
 }
 export function failScreen(screen: Screen) {
   screen.failed = true;
+  changed();
   screen.video.pause();
   stopFilm(screen.video);
   lastX = NaN;
@@ -70,9 +86,10 @@ export function toggleFilm(id: string) {
 }
 
 // A film whose file failed opens its panel instead, and the hint says so.
-export function playable(id: string) {
+export function filmAction(id: string) {
   const screen = screens.get(id);
-  return !!screen && !screen.failed && !screen.video.loop;
+  if (!screen || screen.failed || screen.video.loop) return 'Open';
+  return screen.video.paused ? 'Play' : 'Pause';
 }
 
 export function videoState() {

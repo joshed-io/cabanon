@@ -48,6 +48,8 @@ Optional **Settings → Doorbell** sends signed hints about player edits to your
 
 ## Controls
 
+The bottom bar keeps movement and Q in place. Gold keys follow the centre square. E shows the current action, including Play or Pause for a film and the destination for a linked door. While carrying, the strip above the keys explains blocked spots.
+
 | | |
 | --- | --- |
 | `W` `A` `S` `D`, arrows | Move. Left and right arrows turn. `Shift` runs. |
@@ -95,6 +97,7 @@ The first checks movement, turning and pointer release and return around the map
 - `list` prints room and widget IDs. `goto:salon` and `face:welcome` reposition the player directly. Use these for setup, never as evidence a route is walkable.
 - `stand:x:z:yaw:pitch` sets up an exact test view in world metres and radians. In saved mode, `places` prints stored placements after checking every id reached the scene, `extend` adds a seven-cell room over MCP and `refuse` simulates a conflict on the next player create. Try `pnpm play saved q door:study b type:note ArrowDown Enter shot stand:26:24:0:0 g places extend reload places shot`.
 - In saved mode, `pnpm play saved q notice:short shot notice:room shot notice:long shot notice:near shot notice:edge shot` writes to one local Study sign over MCP. The first three keep the same viewpoint. The last two test a nearby clock and a wall edge. Each waits for the text and footprint via `window.__wc.writing(id)`. Open with E, then use `click:Edit Control+a type:Welcome Enter type:everyone Control+Enter shot Escape shot`.
+- `width:400` changes the viewport width in CSS pixels. Each step prints the visible key labels. Check the caps in order with `pnpm play demo keys:WASD,Shift,Q,Esc q see:up keys:WASD,Shift,Q,E,G,P width:1280 shot width:400 shot m keys:`. An empty `keys:` checks that the bar is hidden.
 - `shot` saves a PNG under ignored `shots/`. `reload` refreshes the page. `events` reads recent edits in saved mode. In saved mode, `leave` presses Escape and waits for the menu, and `resume` re-enters the world in Retro. Use `arrange` to expand the actions in a widget dialog. Each step reports the pose (x, z, yaw, pitch), target, crosshair, carry status and placement reason, pointer lock and panel state. Check these alongside the picture. Retro with fixed resolution is for functional checks. Judge Smooth on real hardware.
 In saved mode, `painting` uploads a yellow sun on blue over MCP, hangs it in the study and faces it after the live update.
 

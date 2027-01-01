@@ -57,7 +57,8 @@ await localGame(async (browser, origin, dataDir) => {
       if (!window.__wc) return { menu: !!document.querySelector('a[href^="?world="]') };
       const { player: { x, z, yaw, pitch }, zone, target, open, mapOpen, catalogue, hand } = window.__wc.state();
       return { library:window.__wc.state().library, videos:window.__wc.videos(), draws:window.draws, height: window.__wc.state().height, floor: window.__wc.state().floor, showroom: window.__wc.state().showroom, audio: window.__wc.audio(), pose: [x, z, yaw, pitch].map(n => +n.toFixed(3)), zone, target, open, mapOpen, catalogue,
-        maximized: document.querySelector('.photo-view img')?.alt, aimed: document.querySelector('.crosshair')?.dataset.on, frame: hand?.look, carrying: !!hand, dimensions: hand && window.__wc.state().dimensions, issue: window.__wc.state().issue, reason: hand && window.__wc.state().reason, locked: !!document.pointerLockElement, dialog: document.querySelector('dialog[open]')?.innerText.slice(0, 120) };
+        maximized: document.querySelector('.photo-view img')?.alt,
+        keys: [...document.querySelectorAll('.hint span')].map(el => el.textContent), aimed: document.querySelector('.crosshair')?.dataset.on, frame: hand?.look, carrying: !!hand, dimensions: hand && window.__wc.state().dimensions, issue: window.__wc.state().issue, reason: hand && window.__wc.state().reason, locked: !!document.pointerLockElement, dialog: document.querySelector('dialog[open]')?.innerText.slice(0, 120) };
     });
     console.log(action, JSON.stringify(state));
     assert.deepEqual(errors, []);
@@ -720,6 +721,9 @@ await localGame(async (browser, origin, dataDir) => {
       case 'maximize':
         await page.locator('dialog .maximize').click();
         await page.locator('.photo-view img').evaluate(img => img.decode());
+        break;
+      case 'keys':
+        assert.deepEqual(await page.locator('.hint kbd').allTextContents(), value ? value.split(',') : []);
         break;
       case 'shot':
         if (await page.locator('.photo-view').count()) {
