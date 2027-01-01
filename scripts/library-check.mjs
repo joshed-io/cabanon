@@ -49,7 +49,6 @@ await localGame(async (browser, origin) => {
           documents: empty ? '0 papers' : full ? '12 papers' : '1 paper',
           flashcards: count+' cards',
           quiz: empty ? 'No question yet' : full ? 'What comes next?' : 'Which trail today?',
-          gallery: empty ? 'No pictures yet' : full ? '1 of 12' : '1 of 3',
           timer: empty ? '5:00' : '12:00',
         }[w?.kind];
         let matches = 0;
@@ -60,7 +59,15 @@ await localGame(async (browser, origin) => {
             if (!canvas?.words) return;
             pixels += canvas.width * canvas.height;
             const words = ' ' + canvas.words.join(' ') + ' ';
-            if (!words.includes(' ' + label + ' ')) return;
+            if (['gallery', 'painting', 'video'].includes(w.kind)) {
+              // The highlight and dark lettering repeat the same single line.
+              const expected = empty && w.kind !== 'video' ? 'No pictures yet · ' + label : label;
+              const [line] = canvas.words;
+              if (mesh.name !== 'wall-plate' || mesh.userData.aim !== false ||
+                  !line || canvas.words.some(word => word !== line)) return;
+              if (line !== expected && !(line.length > 1 && line.endsWith('…') &&
+                  expected.startsWith(line.slice(0, -1)))) return;
+            } else if (!words.includes(' ' + label + ' ')) return;
             if (fact && !words.includes(' ' + fact + ' ')) return;
             const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
             let lo = 255,
