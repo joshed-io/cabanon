@@ -804,3 +804,24 @@ it('shares indoor finishes and resets overrides without changing the preset', as
   await play('update_room',{id, finishes:{}});
   expect((await call('get_world')).rooms.find(r=>r.id===id)).toMatchObject({style:'modern', finishes:{}});
 });
+
+it('resizes halls independently and refuses to strand named pieces', async () => {
+  const id = 'hall';
+  await call('update_room', { id: 'study', minLength: 10 }, token, /Only halls/);
+  await call('update_room', { id, width: 1 }, token, /width/);
+  await call('update_room', { id, minLength: 101 }, token, /minLength/);
+  await call('update_room', { id, width: 6, minLength: 20 });
+  const put = (title, surface, x) => call('create_thing', { title, kind:'note', place:{ room:id, surface, x, y:1.5 } });
+  const right = await put('Distant', 'right', -25);
+  await put('Edge', 'end', 10);
+  await put('Entrance', 'front', 7);
+  await call('update_room', { id, width: 4 }, token, /Edge.*Entrance|Entrance.*Edge/);
+  await call('update_room', { id, minLength: 0 }, token, /Distant/);
+  const { landing } = await call('create_room', { name:'Above', floor:2 });
+  await call('update_room', { id:landing.id, minLength:12, width:2, height:8 });
+  await call('update_room', { id, minLength:25 });
+  expect((await call('get_thing', { id:right.id })).place).toEqual(right.place);
+  const { rooms } = await call('get_world');
+  expect(rooms.find(r => r.id === id)).toMatchObject({width:6, minLength:25, depth:4});
+  expect(rooms.find(r => r.id === landing.id)).toMatchObject({width:2, minLength:12, height:8});
+});

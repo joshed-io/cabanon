@@ -118,7 +118,7 @@ export const tools = {
   get_world: tool('Find rooms, thing ids, world-wide refs and the current event cursor.'),
   get_thing: tool('Read a thing with its place and full content.', { id }, ['id']),
   create_room: tool('Add a fixed room. Width and depth in 2 m cells, default 4 by 4. Height in metres, default 3.', room, ['name']),
-  update_room: tool('Change room details without displacing its things. Sound (including hall and yard): ' + soundChoices, { id, ...room }, ['id']),
+  update_room: tool('Change room details without displacing its things. Sound (including hall and yard): ' + soundChoices, { id, ...room, minLength: int(0, 100) }, ['id']),
   delete_room: tool('Remove an empty ordinary room or an empty top landing with no rooms.', { id }, ['id']),
   create_thing: tool(
     'Add an object. Omit place for automatic placement or pass place with room and optional surface and centre.',
@@ -176,6 +176,7 @@ export const guide = {
     'Place centres in metres. Indoor wall height 2.6–8 m in 0.1 m steps, default 3. Set height on rooms and halls with update_room. Example create_room({"name":"Salon","kind":"gallery","width":6,"depth":4,"height":6}). Automatic wall placement prefers 1.5 m. On floor y runs away from door, turn is clockwise quarter turns. Supply both x and y or neither.',
     'Floors 1–10, 50 rooms total including halls and yard. create_room({name:"Loft",floor:2}) adds the next floor if needed and returns its new hall as landing. Default floor 1. No gaps. update_room with a different floor appends an ordinary room there and can also create the next floor. Only delete an empty top landing after removing its rooms.',
     'Use the id of the hall on that floor from get_world. Each passage starts afresh. Landing coordinates match the ground hall.',
+    'Hall size: update_room({"id":"hall","width":4,"minLength":15,"height":4.6}). Use the landing id upstairs. Width 2–20 and minLength 0–100 in whole 2 m cells. Zero restores automatic length. The hall always spans the foyer plus two cells and all side rooms. Keep depth (foyer) unchanged to preserve door positions and right-wall coordinates.',
     'Hall only: use end for the far wall (follows it as rooms change), never back. Left x and floor y are metres from the entrance. Right x = 2 * hall.depth minus distance from entrance, negative in the passage. Elsewhere use back, never end.',
     'Words preserve line breaks, # headings, bold, italics and lists. A sign face grows from 1.4 × 1 up to 3.2 × 2.1 m (notes up to 1.8 × 2.1), times size. Leave space around the centre. When space runs out, E reads the whole text.',
     'Leave the full 2 m doorway and first metre of floor clear. Whole footprints checked. Move conflicting things before changing rooms. Old hall/back pieces keep posts until moved.',

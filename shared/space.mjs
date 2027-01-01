@@ -55,7 +55,7 @@ function passage(plan, hall, rooms) {
     doors.push(north ? ['left', 2 * (start + cell)] : ['right', 2 * (foyer - start - cell - 1)]);
     plan.set(r.id, { ...r, side, start, doors: [['front', 2 * (north ? r.width - cell - 1 : cell)]] });
   }
-  plan.set(hall.id, { ...hall, doors, len: Math.max(foyer + 2, cursor.north - 1, cursor.south - 1) });
+  plan.set(hall.id, { ...hall, doors, len: Math.max(hall.minLength ?? 0, foyer + 2, cursor.north - 1, cursor.south - 1) });
 }
 
 // Reserve the whole bay (including the room label) and a metre of

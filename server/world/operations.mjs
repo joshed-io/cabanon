@@ -164,15 +164,24 @@ async function run(db, actor, name, args, origin, now) {
   function checkPlan(next) {
     const after = spaces(next.sort(roomOrder));
     const all = occupied();
-    for (const { id, kind, place, content, look } of all) {
+    const blocked = [];
+    for (const { id, title, kind, place, content, look } of all) {
       const fits = room => {
         const spot = nearest(room, [], kind, place, id, undefined, undefined, content, look);
         return spot && Math.hypot(spot.x - place.x, spot.y - place.y) <= epsilon;
       };
       if (fits(plan.get(place.room)) && !fits(after.get(place.room))) {
-        const spot = nearest(after.get(place.room), all, kind, place, id, wallBoxes(after.get(place.room), all), undefined, content, look);
-        check(false, 'Move thing ' + id + ' clear of the new wall or doorway first.' + (spot ? ' Try place ' + json(spot) : ''), 409);
+        blocked.push({ id, title, kind, place, content, look });
       }
+    }
+    if (blocked.length) {
+      const { id, kind, place, content, look } = blocked[0];
+      const room = after.get(place.room);
+      const spot = nearest(room, all, kind, place, id, wallBoxes(room, all), undefined, content, look);
+      const names = blocked.map(t => t.title || t.kind).join(', ');
+      const action = room.height < plan.get(place.room).height ? ' lower first.' : ' clear of the new wall or doorway first.';
+      check(false, 'Move thing ' + blocked.map(t => t.id).join(', ') + '.\nMove ' + names + action +
+        (spot ? '\nTry place ' + json(spot) : ''), 409);
     }
   }
   // Reserve ids before validation so reciprocal refs work in a single batch.
@@ -248,6 +257,7 @@ async function run(db, actor, name, args, origin, now) {
     }
     check(!special(old) || !a.kind, 'Keep the hall and yard kinds');
     check(!special(old) || a.floor === undefined, 'Keep halls and yard on their floor');
+    check(old.kind === 'hall' || a.minLength === undefined, 'Only halls have a minimum length');
     check(old.kind !== 'yard' || a.height === undefined, 'The yard has no wall height');
     check(old.kind !== 'yard' || !a.finishes, 'The yard has no indoor finishes');
     const r = { ...old, ...a };
@@ -255,7 +265,7 @@ async function run(db, actor, name, args, origin, now) {
     const moving = r.floor !== old.floor;
     const added = moving ? destination(r.floor, false) : {};
     if (moving) r.order = appendOrder(r.floor);
-    if (moving || r.height !== old.height || r.width !== old.width || r.depth !== old.depth || r.order !== old.order) checkPlan(rooms.map(row => row === old ? r : row));
+    if (moving || r.minLength !== old.minLength || r.height !== old.height || r.width !== old.width || r.depth !== old.depth || r.order !== old.order) checkPlan(rooms.map(row => row === old ? r : row));
     const keys = Object.keys(r).filter((k) => old[k] !== r[k]);
     if (keys.length)
       change('room.updated', { room: id }, keys, 'UPDATE rooms SET data=? WHERE world=? AND id=?', json(r), w.id, id);

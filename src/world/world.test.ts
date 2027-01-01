@@ -162,3 +162,26 @@ it('requires a close head-on approach inside the leaf on each wall', () => {
     expect(test(-.4,0,0)).toBe(false);
   }
 });
+
+it('extends only the far wall and keeps the entrance and side doors anchored', () => {
+  const s = fixture();
+  const hall = s.rooms[0]!;
+  const plan = () => spaces(s.rooms).get('hall')!;
+  const original = plan();
+  expect(original.len).toBe(13);
+  hall.minLength = 8;
+  expect(plan().len).toBe(13);
+  hall.minLength = 30;
+  expect(plan()).toMatchObject({len:30, doors:original.doors});
+  const first = buildLayout(project(s));
+  for (const width of [2,3,4,20]) {
+    hall.width = width;
+    const next = buildLayout(project(s));
+    expect(next.hall).toMatchObject({rows:width, len:30});
+    expect(next.yard!.door).toEqual(first.yard!.door);
+    expect(blocked(next, next.spawn.x, next.spawn.z)).toBe(false);
+    expect(carryOver(first, next, first.spawn)).toEqual(width === 2 ? next.spawn : first.spawn);
+  }
+  hall.minLength = 0;
+  expect(plan().len).toBe(original.len);
+});

@@ -565,6 +565,11 @@ export function carryOver(
   let from = prev.spawn;
   let to = next.spawn;
   let flip = false;
+  // A wider hall grows south. Anchor the player to the fixed north wall, like floor pieces.
+  if (z === 0) {
+    from = { ...from, z: prev.hall.cz0 * CELL };
+    to = { ...to, z: next.hall.cz0 * CELL };
+  }
   if (z > 0) {
     const was = prev.plans[z - 1]!;
     const now = next.plans.find((p) => p.room.id === was.room.id);
@@ -578,7 +583,7 @@ export function carryOver(
   const want = { x: to.x + (at.x - from.x) * k, z: to.z + (at.z - from.z) * k, yaw: at.yaw + (flip ? Math.PI : 0) };
   const zone = z === 0 ? 0 : next.plans.findIndex((p) => p.room.id === prev.plans[z - 1]!.room.id) + 1;
   if (zoneAt(next, want.x, want.z) === zone && !blocked(next, want.x, want.z)) return want;
-  return { ...to, yaw: z === 0 ? at.yaw : to.yaw };
+  return z === 0 ? { ...next.spawn, yaw: at.yaw } : { ...to };
 }
 
 /** Which wall of its room a wall widget hangs on, as seen on walking in. Null in the hall, or for something on the floor. */
