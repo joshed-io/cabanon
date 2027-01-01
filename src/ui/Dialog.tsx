@@ -161,7 +161,7 @@ export function Dialog({ photos = [], label, title, context, shortcut, onClose, 
       <header className="panel-head" inert={!!photo}>
         <div>
           <span className="panel-room">{context}</span>
-          <h2>{title}</h2>
+          {title && <h2>{title}</h2>}
         </div>
         <div className="row panel-actions">
           {!!photos.length && <button type="button" className="maximize" onClick={() => maximize(0)}>Maximize <kbd>Z</kbd></button>}

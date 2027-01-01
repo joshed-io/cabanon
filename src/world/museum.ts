@@ -1,12 +1,12 @@
 import type { Finishes } from './style';
 import { hangWall } from '../../shared/hang.mjs';
 import works from './art.json';
-import { ground, painters, late } from './exhibition';
+import { ground, painters, late, descriptions } from './exhibition';
 import type { Snapshot, Content, RoomRow, Thing } from './schema';
 
 function picture(key: string) {
   const { width, height, title, artist, date } = works[key as keyof typeof works];
-  return { url: '/museum/' + key + '.jpg', width, height, caption: [title, artist, date].join(' · ') };
+  return { text: descriptions[key], url: '/museum/' + key + '.jpg', width, height, caption: [title, artist, date].join(' · ') };
 }
 
 export function museum(): Snapshot {

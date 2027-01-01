@@ -165,6 +165,18 @@ function Link({ url }: { url?: string }) {
     </a>
   ) : null;
 }
+export function IllustratedPanel({ title, src, text, link }: { title: string; src?: string; text: string; link?: string }) {
+  return <>
+    <PhotoButton><img className="words-photo" key={src} src={src} alt={title} referrerPolicy="no-referrer"
+      onError={e => e.currentTarget.hidden = true} /></PhotoButton>
+    <article>
+      <h2>{title}</h2>
+      <Markdown text={text} />
+      <Link url={link} />
+    </article>
+  </>;
+}
+
 type PanelProps = { widget: Widget };
 function DoorPanel({ widget }: PanelProps) {
   return <p>{widget.route ? 'Leads to ' + widget.route.label : 'This door leads nowhere yet. Choose Edit to link it.'}</p>;
@@ -255,6 +267,7 @@ function ShapePanel({ widget: w }: PanelProps) {
             <figure key={i}>
               <PhotoButton index={i}><img loading="lazy" referrerPolicy="no-referrer" src={imageUrl(source.id, p)} alt={p.caption || w.title} /></PhotoButton>
               {p.caption && p.caption.trim() !== (w.title || w.label).trim() && <figcaption>{p.caption}</figcaption>}
+              {p.text?.trim() && <Markdown text={p.text} />}
             </figure>
           ))}
         </div>

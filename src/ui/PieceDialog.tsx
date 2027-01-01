@@ -10,7 +10,7 @@ import { imageUrl, type Content, type Widget } from '../world/schema';
 import { Confirm } from './controls';
 import { Dialog } from './Dialog';
 import { editorFor } from './editFields';
-import { Panel } from './panels';
+import { Panel, IllustratedPanel } from './panels';
 
 type Piece = { widget: Widget; zone: number };
 
@@ -109,6 +109,9 @@ export function PieceDialog({ widget: w, zone, room }: Piece & { room: string })
   const c = w.content;
   const photos = w.shape === 'pictures' ? c?.pictures :
     w.shape === 'words' && (c?.picture || c?.url) ? [c] : undefined;
+  const single = photos?.length === 1 && photos[0]?.text?.trim() ? photos[0] : undefined;
+  const heading = w.title || w.label;
+  const pictureTitle = single?.caption?.trim() || heading;
   const dirty = title.draft !== undefined || !!content.draft;
   function changed() {
     revision.current++;
@@ -160,13 +163,15 @@ export function PieceDialog({ widget: w, zone, room }: Piece & { room: string })
   return <Dialog photos={editing ? undefined : photos?.map(p => ({ src: imageUrl(source.id, p), alt: p.caption || w.title }))}
     label={w.label} context={<>{room} · {w.kind}
       {editing && <span className="edit-result" role="status">{busy ? 'Saving…' : status}</span>}
-    </>} title={w.title || w.label}
+    </>} title={!editing && single && pictureTitle === heading.trim() ? '' : heading}
+    className={!editing && single ? 'illustrated' : ''}
     shortcut="E" type={editing ? undefined : w.type} onClose={close} onBack={editing ? back : undefined}
     onEdit={editing ? undefined : () => edit(true)}
     actions={<button type="button" ref={toggle} className="edit-toggle" disabled={busy}
       onClick={() => edit(!editing)}>{editing ? <>Back <kbd>Esc</kbd></> : dirty ? 'Resume edit' : 'Edit'}</button>}>
     {(!editing || w.shape !== 'video') && <Activity mode={editing ? 'hidden' : 'visible'}>
-      <Panel key={w.kind} widget={w} />
+      {single ? <IllustratedPanel title={pictureTitle} src={imageUrl(source.id, single)}
+        text={single.text!} link={c?.link} /> : <Panel key={w.kind} widget={w} />}
     </Activity>}
     {editing && <fieldset aria-busy={busy} className="piece-edit">
       <form className="editor" onSubmit={e => { e.preventDefault(); submit(); }}

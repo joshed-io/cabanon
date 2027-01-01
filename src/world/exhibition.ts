@@ -237,3 +237,13 @@ export const late = {
   recall: ['Gus9', '53532', 'The_C1', '52163', 'loge1', 'frost1', '62641', 'Imp1'],
   goodbye: 'Which picture stayed with you?',
 };
+
+// Short readings for the panel. Collection names follow public/museum/credits.md.
+export const descriptions: Record<string, string> = {
+  Le_D1: 'Two men in contemporary dress sit on the grass beside a woman looking straight out of the picture. Manet borrowed the arrangement of the three figures from a Renaissance print.\n\nThe painting hung in the Salon des Refusés in 1863.\n\n*Musée d’Orsay*',
+  Oly1: 'Manet painted this canvas in 1863. Two years later it caused a scandal at the Paris Salon.\n\nAt the foot of the bed a black cat arches its back. Behind the bed a woman carries a bouquet wrapped in paper.\n\n*Musée d’Orsay*',
+  The_F1: 'A young musician in uniform plays a fife. Against the grey ground, a small shadow at his feet is one of the few clues to where the floor begins.\n\n*Musée d’Orsay*',
+  Imp1: 'An orange sun hangs over the port of Le Havre. Below it, short strokes of orange break up the reflection on the water.\n\nMonet showed this painting in 1874. The critic Louis Leroy picked up the word “impression” in its title, giving the group its nickname.\n\n*Musée Marmottan Monet*',
+  Bou1: 'Monet looked down on this Paris boulevard from the studio of the photographer Nadar. The people on the pavement appear as short dark strokes between the trees.\n\nThe studio housed the first Impressionist exhibition in 1874.\n\n*Nelson-Atkins Museum of Art*',
+  loge1: 'Two people share a theatre box. The woman has lowered her opera glasses. Behind her, the man raises his to look up across the theatre.\n\n*The Courtauld*',
+};

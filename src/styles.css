@@ -213,6 +213,22 @@ button.danger { border-color: var(--bad); color: var(--bad); }
 .words-photo { width: 100%; max-height: 46dvh; object-fit: contain; border-radius: 6px; }
 .gallery img { display: block; width: 100%; aspect-ratio: 4/3; max-height: 60dvh; object-fit: contain; background: #15100c; border-radius: 6px; }
 .gallery figcaption { margin-top: var(--xs); color: var(--dim); }
+.gallery figure { min-width: 0; }
+.gallery .markdown { margin-top: var(--sm); line-height: 1.55; }
+.illustrated .panel-head { align-items: center; }
+.illustrated article { min-width: 0; font-size: var(--lead); line-height: 1.6; }
+.illustrated article > h2 { font-size: var(--heading); line-height: 1.25; margin: 0 0 var(--md); color: var(--gold); }
+.panel[data-type=note] article > h2 { color: #6b3a12; }
+.illustrated article > a { display: inline-block; margin-top: var(--md); }
+@media (min-width: 800px) {
+  .panel.illustrated { width: min(1200px,94vw); height: 90dvh; }
+  .illustrated .panel-body { flex: 1; grid-template-columns: minmax(0,1fr) clamp(18rem,34%,26rem);
+    grid-template-rows: minmax(0,1fr); overflow: hidden; scrollbar-gutter: auto; gap: var(--lg); }
+  .illustrated .photo-button { min-height: 0; }
+  .illustrated .words-photo { display: block; height: 100%; max-height: none; }
+  .illustrated article { overflow: auto; padding-right: var(--sm); }
+  .illustrated .photo-button:has(img[hidden]) + article { grid-column: 1/-1; max-width: 62ch; justify-self: center; }
+}
 .page { padding: var(--lg); border-radius: 6px; background: var(--wood-2); }
 .page h3 { font-size: var(--lead); color: var(--gold); }
 .page .markdown { margin-top: var(--sm); line-height: 1.65; }
