@@ -120,6 +120,9 @@ A room's style names cabin, study, gallery, stone, workshop, parlour, salon, mod
 | floor | boards, parquet, flagstones, checker, concrete, carpet, herringbone, wide, marble, terrazzo |
 | ceiling | beams, flat, cornice, coffers, laylight |
 | wallColour, floorColour, ceilingColour, trim | Six hex digits prefixed by `#` |
+| plate | brass, board, enamel, card |
 | light | warm, cool, bright, dim |
 
-The new ceilings paint a crown on the wall. A laylight replaces the hanging fixture with luminous glass and raises the light source. Trim colours the rails and mouldings where present. The ground hall still influences exterior cladding. Light alone leaves the surface cache key unchanged. Only the active floor's surface sets are retained.
+A room supplies the plate above its own doorway and the labels on its clock, desk frame, flashcards and photobook. Salon, library and parlour use engraved brass. Cabin and study use a board painted in the trim colour. Modern and workshop use blue enamel. Gallery and stone use a card in a holder. The Library uses the same finish for its exhibit labels and floor strips. Picture captions keep their small brass plaques. The attention light beside the entrance takes its metal and paint from the room.
+
+The new ceilings paint a crown on the wall. A laylight replaces the hanging fixture with luminous glass and raises the light source. Trim colours the rails and mouldings where present. The ground hall still influences exterior cladding. Changing only light or plate leaves the surface cache key unchanged. Only the active floor's surface sets are retained.

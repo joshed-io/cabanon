@@ -110,9 +110,17 @@ pnpm play saved foyer editors see:note e edit fill:Title:Plan fill:Text:Tomorrow
 
 ## Room finishes
 
-Press V in a saved room or the Library and expand Room finishes. Choose a preset first, then adjust surfaces, colours and light. Apply finishes updates the room. Close V to see it. Reset to preset clears the draft overrides, then Apply saves the reset. Library changes last for this visit in the current example set. The yard has no indoor finishes.
+Press V in a saved room or the Library and expand Room finishes. Choose a preset first, then adjust surfaces, colours, plates and light. Apply finishes updates the room. Close V to see it. Reset to preset clears the draft overrides, then Apply saves the reset. Library changes last for this visit in the current example set. The yard has no indoor finishes.
 
 The original six looks remain. Salon combines wine-red fabric, herringbone and a laylight. Modern has pale paint and wide boards under glass. Library uses warm wainscot and coffers. The [world format](docs/world-format.md#room-finishes) lists the parts. The museum uses these same settings, from the ashlar halls to the reading room.
+
+Choose **Plate** in the room it names. Walk into the hall and turn back to see the plate and matching sconce. Brass, painted board, enamel and card also dress the clock, desk frame, flashcards, photobook and Library labels. Picture captions stay brass. For a repeatable view, `plate:roomId:metres` faces a doorway on the current floor from the given horizontal distance.
+
+```sh
+pnpm play saved q plate:study:4 shot m click:Study v dress:ui shot Escape plate:study:1.5 shot reload plate:study:1.5 shot m click:Study dress:check dress:mcp plate:study:1.5 shot
+pnpm play demo q shot plate:salon:4 shot plate:salon:1.5 shot see:up through plate:renoir:4 shot plate:renoir:1.5 shot see:to-pond through plate:lilies:4 shot plate:lilies:1.5 shot
+pnpm play library q shot t shot t shot exhibit:clock:typical shot exhibit:frame shot exhibit:flashcards shot exhibit:photobook shot e shot
+```
 
 Replay the walks below after building. `oldroom` runs migration 0012 over a disposable legacy hall and compares its resolved style. `dress:ui` applies a scheme with V, `dress:check` verifies it, and `dress:mcp` replaces it through a world token. `surfaces` counts the cached indoor maps and base RGBA bytes before mipmaps. `pondbench` looks at the back panel from the left bench.
 

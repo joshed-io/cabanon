@@ -184,10 +184,12 @@ Default `loop` is silent. The nearest six loops run in the current room and othe
 
 ## Room finishes
 
+Choose `finishes.plate` for doorway and piece labels. Use `brass`, `board` (painted in `trim`), `enamel` or `card`.
+
 Use `get_guide.styles` and `get_guide.finishes`. Indoor `create_room` and `update_room` accept a preset `style` and an optional `finishes` object. Omit the object to keep overrides, even when changing style. Supplying it replaces the complete set of overrides. Read the room from `get_world` first to keep other parts. Send `"finishes":{}` for the unmodified preset. The room's top-level `floor` is still the floor number.
 
 ```json
-{"id":"study","style":"salon","finishes":{"wall":"dado","wallColour":"#829597","floor":"herringbone","ceiling":"cornice","trim":"#806b50","light":"warm"}}
+{"id":"study","style":"salon","finishes":{"plate":"brass","wall":"dado","wallColour":"#829597","floor":"herringbone","ceiling":"cornice","trim":"#806b50","light":"warm"}}
 ```
 
 Use this example with `update_room`. See [room finishes](world-format.md#room-finishes) for all values.

@@ -59,10 +59,12 @@ The catalogue, Library and MCP share the same 29 kinds. For a banner use `create
 
 ## Room finishes
 
+Choose `finishes.plate` for doorway and piece labels. Use `brass`, `board` (painted in `trim`), `enamel` or `card`.
+
 Use `get_guide.styles` and `get_guide.finishes`. Indoor `create_room` and `update_room` accept a preset `style` and an optional `finishes` object. Omit the object to keep overrides, even when changing style. Supplying it replaces the complete set of overrides. Read the room from `get_world` first to keep other parts. Send `"finishes":{}` for the unmodified preset. The room's top-level `floor` is still the floor number.
 
 ```json
-{"id":"study","style":"salon","finishes":{"wall":"dado","wallColour":"#829597","floor":"herringbone","ceiling":"cornice","trim":"#806b50","light":"warm"}}
+{"id":"study","style":"salon","finishes":{"plate":"brass","wall":"dado","wallColour":"#829597","floor":"herringbone","ceiling":"cornice","trim":"#806b50","light":"warm"}}
 ```
 
 Indoor `height` is usable wall in metres, 2.6–8 in 0.1 m steps. Omitted heights read as 3. Width and depth remain 2–20 cells of 2 m. Try `create_room({"name":"Salon","kind":"gallery","width":6,"depth":4,"height":6})`. Use `update_room` with `id` and `height` for an existing room or hall. Each foyer and its passage share one height. The yard has no height. Automatic wall placement starts at y = 1.5 m. Lowering a wall past a piece fails with its id. The ceiling sits 20 cm above usable wall, and doorways stay 2.3 m high.

@@ -67,6 +67,18 @@ await localGame(async (browser, origin, dataDir) => {
   async function act(step) {
     const [cmd, value, amount] = step.split(':');
     switch (cmd) {
+      case 'plate': {
+        await page.evaluate(([id,d]) => {
+          const wc = window.__wc;
+          if (!wc.goto(id)) throw Error('Unknown doorway');
+          const {x,yaw} = wc.state().player;
+          const {z0,z1} = wc.hall();
+          const depth = Math.min(d,z1-z0-.5);
+          const side = Math.sqrt(d*d-depth*depth);
+          wc.stand(x-side, yaw ? z1-depth : z0+depth, yaw-Math.cos(yaw)*Math.atan2(side,depth), Math.atan2(1.15,d));
+        }, [value,Number(amount)]);
+        break;
+      }
       case 'exhibit': {
         assert.equal(mode, 'library');
         assert(kinds[value],value);
@@ -644,7 +656,7 @@ await localGame(async (browser, origin, dataDir) => {
         });
         break;
       case 'dress': {
-        const parts = {wall:'damask', floor:'herringbone', ceiling:'coffers', light:'bright',
+        const parts = {plate:'card', wall:'damask', floor:'herringbone', ceiling:'coffers', light:'bright',
           wallColour:'#567366', floorColour:'#af865c', ceilingColour:'#e6d9c8', trim:'#654631'};
         if (value === 'ui') {
           await page.getByText('Room finishes', {exact:true}).click();
@@ -655,7 +667,7 @@ await localGame(async (browser, origin, dataDir) => {
           }
           await page.getByRole('button',{name:'Apply finishes'}).click();
         } else if (value === 'mcp') {
-          await account.mcp('update_room',{id:'study', style:'modern', finishes:{wall:'ashlar', floor:'marble', ceiling:'laylight',
+          await account.mcp('update_room',{id:'study', style:'modern', finishes:{plate:'board', wall:'ashlar', floor:'marble', ceiling:'laylight',
             wallColour:'#cecbba',floorColour:'#bda998',ceilingColour:'#ede5da',trim:'#957852'}});
         }
         await page.waitForFunction(w => window.__wc.roomStyle()?.wall === w, value === 'mcp' ? 'ashlar' : 'damask');
