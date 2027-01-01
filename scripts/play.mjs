@@ -561,6 +561,18 @@ await localGame(async (browser, origin, dataDir) => {
         await page.waitForFunction(id => window.__wc.face(id,2) && window.__wc.state().target === id,door.id);
         break;
       }
+      case 'walkin': {
+        const before = await page.evaluate(() => window.__wc.audio().effects.step);
+        await page.keyboard.down('w');
+        try {
+          await page.waitForFunction(n => window.__wc.audio().effects.step > n && !window.__wc.state().crossing, before);
+        } finally {
+          await page.keyboard.up('w');
+        }
+        await page.waitForTimeout(600);
+        assert.equal(await page.evaluate(() => window.__wc.audio().effects.step),before+1);
+        break;
+      }
       case 'through': {
         const before = await page.evaluate(() => window.__wc.audio().effects.step);
         if (value === 'click') await page.mouse.click(450,300);

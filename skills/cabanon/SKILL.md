@@ -17,7 +17,7 @@ Use the authorized Streamable HTTP connection at the installation's `/mcp`. The 
 
 Each floor has a separate passage. Use `create_room({"name":"Loft","floor":2})` to open the next floor (1–10, no gaps). The new landing counts toward the 50 rooms. Use its returned `landing.id` or look up the hall on that floor. Only the ground hall has id `hall`.
 
-Opening a floor also adds two linked foyer doors. Keep space on the lower foyer walls and two free thing slots. Move or delete doors before removing a landing. For existing floors use [wall doors](../../docs/mcp.md#wall-doors). A door stands indoors on a wall, y = 1.15 × size. Set content.to to another door id or ref. Use pair:true on set_content for a two-way link.
+Opening a floor also adds two linked foyer doors. Keep space on the lower foyer walls and two free thing slots. Move or delete doors before removing a landing. For existing floors use [wall doors](../../docs/mcp.md#wall-doors). A door stands indoors on a wall, y = 1.15 × size. Set content.to to another door id or ref. Use pair:true on set_content for a two-way link. Read doorLooks in get_guide. Top-level look defaults to auto by room style. For painted doors set doorColour (#rrggbb) via create_thing or update_thing.
 
 Press P facing any piece or choose Edit beside Close. The player can rename any piece, edit text and links, caption pictures, configure video and pair doors. Save keeps Edit open. Finishes and changes of kind save immediately. Read the current thing before replacing its content.
 

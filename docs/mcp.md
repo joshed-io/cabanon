@@ -58,6 +58,8 @@ Creating or moving an ordinary room can open the next floor, without gaps. Its l
 
 ## Wall doors
 
+Choose a top-level `look` from `get_guide.doorLooks` on create, update or move. Omission on create or `auto` follows the [room style](world-format.md#wall-doors). Set an optional six-digit hex `doorColour` on create or update, e.g. `update_thing({"id":"door-id","look":"painted","doorColour":"#34645a"})`. Paint survives changes of finish and pairing.
+
 Opening a floor with `create_room` or `update_room` creates two ordinary doors by the foyer entrances in that transaction. Allow two free things and wall space below. Existing floors get no backfill. Move or delete the named pieces before removing a landing.
 
 For an existing pair of rooms use `upsert_things` with fresh refs and the actual room ids, for example

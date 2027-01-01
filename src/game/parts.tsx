@@ -62,7 +62,7 @@ export function Interactable({
       rotation={[0, p.rotY, 0]}
       userData={{ widgetId: p.widget.id }}
     >
-      {p.widget.kind === 'painting' || p.widget.kind === 'gallery' || p.widget.kind === 'video' ? children :
+      {p.widget.kind === 'door' || p.widget.kind === 'painting' || p.widget.kind === 'gallery' || p.widget.kind === 'video' ? children :
         <Bake>{children}{plates[p.widget.kind] && <Plate widget={p.widget} at={plates[p.widget.kind]!}/>}</Bake>}
     </group>
   );

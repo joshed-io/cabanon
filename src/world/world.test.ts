@@ -4,7 +4,7 @@ import { it, expect, vi } from 'vitest';
 import { nearest, spaces, wallBoxes } from '../../shared/space.mjs';
 import { libraryWorld, sampleWorld } from './samples';
 import { project } from './schema';
-import { ascii, blocked, doorArrival, buildLayout, carryOver, zoneAt } from './layout';
+import { ascii, blocked, enteringDoor, doorArrival, buildLayout, carryOver, zoneAt } from './layout';
 import { follow } from './live';
 import { kinds } from '../../shared/kinds.mjs';
 it('builds every kind and a stress world with 300 independently placed objects', () => {
@@ -144,5 +144,21 @@ it.each([true, false])('selects both Library sunsets with WebM support set to %s
   } finally {
     vi.unstubAllGlobals();
     vi.resetModules();
+  }
+});
+
+it('requires a close head-on approach inside the leaf on each wall', () => {
+  const door = buildLayout(project(sampleWorld('demo'))).placements.find(p => p.widget.id === 'up')!;
+  for (const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2]) {
+    const wall = {...door, rotY:yaw};
+    const test = (depth:number, lateral:number, turn:number) => enteringDoor(wall, {
+      x:door.x+depth*Math.sin(yaw)+lateral*Math.cos(yaw),
+      z:door.z+depth*Math.cos(yaw)-lateral*Math.sin(yaw), yaw:yaw+turn,
+    });
+    expect(test(.4,.1,.4)).toBe(true);
+    expect(test(.4,0,.7)).toBe(false);
+    expect(test(.4,.55,0)).toBe(false);
+    expect(test(.7,0,0)).toBe(false);
+    expect(test(-.4,0,0)).toBe(false);
   }
 });

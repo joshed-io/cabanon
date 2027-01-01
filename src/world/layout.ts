@@ -632,3 +632,13 @@ export function doorArrival(layout: Layout, door: Placement) {
   }
   return { ...layout.spawn, pitch:0 };
 }
+
+// Test the player's feet in wall coordinates. A fast frame can slide to
+// the collision radius in one step, so use a band, not a crossing plane.
+export function enteringDoor(door: Placement, pose: { x:number; z:number; yaw:number }) {
+  const x = pose.x-door.x, z = pose.z-door.z;
+  const sin = Math.sin(door.rotY), cos = Math.cos(door.rotY);
+  const depth = x*sin + z*cos;
+  return depth > 0 && depth <= .55 && Math.abs(x*cos-z*sin) <= .49*door.widget.place.size &&
+    Math.cos(pose.yaw-door.rotY) >= Math.cos(Math.PI/5);
+}

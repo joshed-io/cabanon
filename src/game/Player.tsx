@@ -3,7 +3,7 @@ import { useGameContext } from './context';
 import { useLayoutEffect, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { EYE_H, doorArrival, carryOver, slide, zoneAt, type Layout, type Placement } from '../world/layout';
+import { EYE_H, enteringDoor, doorArrival, carryOver, slide, zoneAt, type Layout, type Placement } from '../world/layout';
 import { REACH, pick } from './aim';
 import { game, interactables, paused, player } from './store';
 import { isFullscreen, toggleFullscreen } from './fullscreen';
@@ -68,6 +68,8 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
     return r;
   }, []);
   const byId = useMemo(() => new Map(layout.placements.map((p) => [p.widget.id, p])), [layout]);
+  const doors = useMemo(() => layout.placements.filter(p => p.widget.route), [layout]);
+  const arrival = useRef<{ id:string; distance:number } | null>(null);
   const step = useRef(0);
   const aimed = useRef<{ view: number; layout: Layout | null; frames: number; id: string | null }>({
     view: NaN,
@@ -236,7 +238,10 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
       if (crossing.phase === 'move' && (crossing.route.landing === layout.hallId ||
           !world.destinations.some(group => group[0]?.id === crossing.route.landing))) {
         const door = byId.get(crossing.route.id);
-        if (door) Object.assign(player, doorArrival(layout, door));
+        if (door) {
+          Object.assign(player, doorArrival(layout, door));
+          arrival.current = { id: door.widget.id, distance: Math.hypot(player.x-door.x, player.z-door.z) };
+        }
         game.set({ crossing: { ...crossing, phase: 'in' } });
       }
     } else if (!paused()) {
@@ -256,6 +261,20 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
         moving = next.x !== player.x || next.z !== player.z;
         player.x = next.x;
         player.z = next.z;
+        if (arrival.current) {
+          const last = byId.get(arrival.current.id);
+          if (!last || Math.hypot(player.x-last.x,player.z-last.z) >= arrival.current.distance + .15)
+            arrival.current = null;
+        }
+        const {hand, saving} = game.get();
+        if (forward > 0 && !strafe && !hand && !saving) {
+          const zone = zoneAt(layout, player.x, player.z);
+          const door = doors.find(p => p.zone === zone && p.widget.id !== arrival.current?.id && enteringDoor(p, player));
+          if (door?.widget.route) {
+            game.set({ crossing: {route:door.widget.route, phase:'out'}, target:null });
+            return;
+          }
+        }
       }
     }
     if (moving) step.current += dt * 9;

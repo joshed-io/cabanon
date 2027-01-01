@@ -137,11 +137,16 @@ pnpm play saved heights stand:29:24:3.142:0.14 shot stand:29:24:0:0.14 shot stan
 
 Opening a new floor adds a pair of doors by the foyer entrances. In an existing world, use B → Door and G to place one on each wall you want to connect. Aim at one, press P, choose the other by floor and room and Save. Deleting one leaves its partner shut.
 
-The play step `through` presses E and waits for the step and fade. `through:click` clicks with the pointer captured. In saved mode `foyer` adds a door and card in the hall and `finddoor:study` faces the first door in Study.
+Walk straight at a linked door with empty hands to travel. After arriving, step away from it before walking back through. E or click works immediately, including with a piece in hand. Press P for Edit (or E → Edit on a shut door). Choose Auto to follow the room, or pick walnut, painted, glazed, double or steel. Painted offers five colours. All save immediately. Compare the five beside each other on the Library entrance wall.
+
+The play step `walkin` holds W through the fade, releases it and checks for a single crossing. The play step `through` presses E and waits for the step and fade. `through:click` clicks with the pointer captured. In saved mode `foyer` adds a door and card in the hall and `finddoor:study` faces the first door in Study.
 
 ```sh
 pnpm play saved q upstairs stand:17:24:0:0 approach:w shot through shot stand:3:15:0:0 shot through:click shot stand:20:23:0:0 e shot Escape g stand:17:23:0:0 through g events reload shot
 pnpm play saved q foyer see:card e shot Escape g Escape m click:Study b type:door ArrowDown Enter g events finddoor:study p shot "pair:Floor 1 · Hall · Shortcut" click:Save Escape Escape shot through see:door through finddoor:study p "click:Delete this door…" "click:Confirm delete this door" see:door e shot
+pnpm play demo see:up shot walkin shot walk:w:0.4 turn:ArrowLeft:2.95 walkin shot
+pnpm play library see:leaf-walnut shot see:leaf-painted shot see:leaf-glazed shot see:leaf-double shot see:leaf-steel shot
+pnpm play saved q foyer see:door e edit click:painted click:Clay shot Escape Escape reload finish:door:painted see:door shot
 pnpm play library q exhibit:door:empty shot exhibit:door:typical shot through exhibit:door:full shot through:click
 ```
 

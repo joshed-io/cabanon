@@ -35,7 +35,7 @@ function labels(layout: Layout, zone: number) {
     door:'door · up','door-empty':'door · shut','door-full':'door · down',
   };
   for (const {widget:w,x,z,rotY} of layout.placements.filter(p=>p.zone===zone && !p.widget.id.startsWith('local-'))) {
-    const name = names[w.id] ?? (w.id.startsWith('trim-') ? w.title :
+    const name = names[w.id] ?? (w.id.startsWith('trim-') || w.id.startsWith('leaf-') ? w.title :
       w.kind==='sign' ? 'sign · '+w.look : w.kind);
     if (w.place.surface==='floor') {
       const offset = w.kind==='rug' ? .96 : .72;

@@ -18,7 +18,9 @@ Each thing has its own id, optional unique ref, title, flag, kind, content and p
 
 A `door` stands on any supported indoor wall. Its 1.2 × 2.3 m footprint scales with size. Set y to 1.15 × size, or omit both coordinates for automatic placement. Opening a floor creates a reciprocal pair by the two foyer entrances, trying left, right and front in order. A full foyer or insufficient capacity refuses the whole operation. Existing floors stay as they are.
 
-E or click travels to the door in `content.to`, facing into its room one metre from the face. Obstacles trigger a search in 5 cm rings. Walking into a door has no effect. P opens Edit for two-way pairing. A missing destination leaves a shut door with the same panel on E. M still reaches every floor. See [pairing by ref](mcp.md#wall-doors).
+E or click travels to the door in `content.to`, facing into its room one metre from the face. Obstacles trigger a search in 5 cm rings. With empty hands, walk forward without strafing within 36° of straight on. Travel starts inside the leaf (±0.49 m times size) within 0.55 m of the wall mount. The return door needs another 15 cm of distance beyond the arrival distance to re-arm for walking. E and click bypass that latch and work while carrying. P opens Edit for two-way pairing. A missing destination leaves a shut door with the same panel on E. M still reaches every floor. See [pairing by ref](mcp.md#wall-doors).
+
+Doors default to `auto`. Cabin, study and library use walnut, gallery and modern use glazed, parlour and stone use painted, salon uses double and workshop uses steel. Explicit looks stay with the door when it moves. The optional `doorColour` applies whenever painted is active.
 
 ## Hall coordinates
 
