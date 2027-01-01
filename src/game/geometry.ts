@@ -1,4 +1,4 @@
-import { CELL, DOOR_H, WALL_H, type Layout } from '../world/layout';
+import { CELL, WALL_H, type Layout } from '../world/layout';
 import type { Style } from '../world/style';
 
 // The floor plan as triangles. For every floor cell: a floor, a ceiling, and a
@@ -54,7 +54,7 @@ export function buildSurfaces(layout: Layout): Surface[] {
   const heightAt = (cx: number, cz: number): number => {
     if (cx < 0 || cz < 0 || cx >= cols || cz >= rows) return 0;
     const i = cz * cols + cx;
-    return outside?.[i] ? Infinity : !floor[i] ? 0 : door[i] ? DOOR_H : layout.ceilings[zone[i]!]!;
+    return outside?.[i] ? Infinity : !floor[i] ? 0 : door[i] || layout.ceilings[zone[i]!]!;
   };
 
   for (let cz = 0; cz < rows; cz++) {
