@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A walk by the river</title>
+<w-world time="day">
+<h1>A walk by the river</h1>
+<w-floor n="1">
+  <w-room id="hall" kind="hall" at="6,0" width="4" depth="5">
+    <h2>At the bridge</h2>
+    <w-opening id="west" wall="left" at="4" width="2"></w-opening>
+    <w-opening id="east" wall="right" at="4"></w-opening>
+    <w-piece id="welcome" kind="sign" wall="left" at="2,1.5" look="lettering">
+      <h3>Follow the light</h3><p>Start at dawn. Finish upstairs at sunset.</p>
+    </w-piece>
+    <w-piece id="up" kind="door" wall="right" at="2,1.15">
+      <h3>Upstairs</h3><a href="#down">The lookout</a>
+    </w-piece>
+  </w-room>
+  <w-room id="dawn" kind="gallery" at="0,0" width="5" depth="5" look="salon">
+    <h2>First light</h2>
+    <w-piece id="lake" kind="painting" wall="back" look="gilt" scale="1.5">
+      <h3>Still water</h3>
+      <figure><img src="demo/images/lake-at-dawn.svg" alt="Mountains above a lake at sunrise"><figcaption>Before the boats arrive</figcaption></figure>
+    </w-piece>
+    <w-piece id="pack" kind="list" wall="left">
+      <h3>Before leaving</h3><ul><li id="map">Fold the map</li><li id="boots" data-done>Clean the boots</li></ul>
+    </w-piece>
+    <w-piece id="pause" kind="timer"><h3>Watch the ripples</h3><time datetime="PT2M">Two minutes</time></w-piece>
+  </w-room>
+  <w-room id="bank" at="11,0" turn="1" width="5" depth="5">
+    <h2>Along the bank</h2>
+    <w-piece id="journal" kind="book" at="3,5"><h3>Field notes</h3>
+      <article id="j1"><h4>June</h4><p>The reeds are taller than me.</p></article>
+      <article id="j2"><h4>July</h4><p>A kingfisher darts past.</p></article>
+    </w-piece>
+    <w-piece id="names" kind="flashcards" at="7,5"><h3>In French</h3>
+      <details id="c1"><summary>Water</summary><p>L’eau</p></details>
+      <details id="c2"><summary>The bank</summary><p>La rive</p></details>
+      <details id="c3"><summary>The bridge</summary><p>Le pont</p></details>
+    </w-piece>
+  </w-room>
+</w-floor>
+<w-floor n="2">
+  <w-room id="landing" kind="hall">
+    <h2>The lookout</h2>
+    <w-piece id="down" kind="door" wall="left"><h3>Downstairs</h3><a href="#up">The bridge</a></w-piece>
+  </w-room>
+  <w-room id="evening"><h2>Last light</h2>
+    <w-piece id="sun" kind="video" wall="back"><h3>Sunset</h3><video controls src="demo/sunset.webm"></video></w-piece>
+  </w-room>
+</w-floor>
+</w-world>

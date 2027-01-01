@@ -5,6 +5,7 @@
   "description": "A world to walk through and fill with MCP.",
   "type": "module",
   "scripts": {
+    "kernel": "node kernel/cli.mjs",
     "dev": "node scripts/dev.mjs",
     "play": "node scripts/play.mjs",
     "build": "tsc --noEmit && vite build",
