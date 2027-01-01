@@ -1,0 +1,693 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Looking at light</title>
+<w-world time="day">
+<h1>Looking at light</h1>
+<w-floor n="1">
+  <w-room id="hall" kind="hall" width="4" depth="4" height="4.6" look="modern" sound="piano" wall="ashlar" wall-colour="#d5cbb6" floor="marble" floor-colour="#b8af9e" ceiling="cornice" trim="#b29e79" light="bright">
+    <h2>The break</h2>
+    <p>The break</p>
+    <w-piece id="welcome" kind="sign" wall="left" at="6,1.55" scale="1.85" look="banner" text-size="medium">
+        <h3>Looking at light</h3>
+        <p># Looking at light<br>Impressionism on three floors, from the Salon to the Water Lilies.</p>
+    </w-piece>
+    <w-piece id="visit" kind="sign" wall="right" at="2,1.55" scale="0.74" look="label" text-size="small">
+        <h3>Your visit</h3>
+        <p>E opens a work. M shows the map.<br>Take the door by the entrance to go up.</p>
+    </w-piece>
+    <w-piece id="credits" kind="sign" wall="end" at="4,1.55" look="label" text-size="small">
+        <h3>Picture credits</h3>
+        <p>Open the catalogue for dates, collections and public-domain image sources.</p>
+        <a href="https://github.com/joshed-io/cabanon/blob/main/public/museum/credits.md">https://github.com/joshed-io/cabanon/blob/main/public/museum/credits.md</a>
+    </w-piece>
+    <w-piece id="history" kind="sign" wall="left" at="17,1.55" look="label" text-size="small">
+        <h3>1863–1927</h3>
+        <p>In 1863, rejected works went on view at the Salon des Refusés. Eleven years later the painters staged their own exhibition. Follow them upstairs, then visit the Water Lilies, opened to the public in 1927.</p>
+    </w-piece>
+    <w-piece id="up" kind="door" wall="left" at="2,1.15">
+        <h3>The painters</h3>
+        <a href="#down">#down</a>
+    </w-piece>
+  </w-room>
+  <w-room id="yard" kind="yard" width="5" depth="5" height="3" look="cabin" sound="birds">
+    <h2>Garden</h2>
+    <p>Garden</p>
+    <w-piece id="tree-5" kind="tree" at="1,2">
+        <h3>tree</h3>
+    </w-piece>
+    <w-piece id="tree-6" kind="tree" at="8,7">
+        <h3>tree</h3>
+    </w-piece>
+    <w-piece id="bench-7" kind="bench" at="2,6">
+        <h3>bench</h3>
+    </w-piece>
+    <w-piece id="hedge-8" kind="hedge" at="8,3" scale="1.6" turn="1">
+        <h3>hedge</h3>
+    </w-piece>
+    <w-piece id="flowers-9" kind="flowers" at="1,4.9">
+        <h3>flowers</h3>
+    </w-piece>
+    <w-piece id="flowers-10" kind="flowers" at="2.4,4.9">
+        <h3>flowers</h3>
+    </w-piece>
+    <w-piece id="flowers-11" kind="flowers" at="7,4.9">
+        <h3>flowers</h3>
+    </w-piece>
+    <w-piece id="flowers-12" kind="flowers" at="8.5,4.9">
+        <h3>flowers</h3>
+    </w-piece>
+    <w-piece id="garden" kind="sign" wall="back" at="3,1.55">
+        <h3>Giverny</h3>
+        <p>Watch the gaps between branches. At Giverny, Monet planted a garden that would give him new pictures for decades.</p>
+        <img src="media/74796.jpg" alt="Giverny">
+    </w-piece>
+  </w-room>
+  <w-room id="salon" kind="gallery" width="5" depth="3" height="6" look="salon" sound="keys">
+    <h2>The Salon</h2>
+    <p>The Salon</p>
+    <w-piece id="m435754" kind="painting" wall="back" at="5,2.17737815" scale="2.19385" look="gilt">
+        <h3>Breton Brother and Sister · William Bouguereau · 1871</h3>
+        <figure><img src="media/m435754.jpg" width="707" height="1024" alt="Breton Brother and Sister · William Bouguereau · 1871"><figcaption>Breton Brother and Sister · William Bouguereau · 1871</figcaption></figure>
+    </w-piece>
+    <w-piece id="m437050" kind="painting" wall="back" at="7.45617138441162,2.0481963187499996" scale="2.01418125" look="gilt">
+        <h3>Soldier Playing the Theorbo · Ernest Meissonier · 1865</h3>
+        <figure><img src="media/m437050.jpg" width="774" height="1024" alt="Soldier Playing the Theorbo · Ernest Meissonier · 1865"><figcaption>Soldier Playing the Theorbo · Ernest Meissonier · 1865</figcaption></figure>
+    </w-piece>
+    <w-piece id="m435752" kind="painting" wall="back" at="2.667812686047364,1.9190144875000001" scale="1.8345124999999998" look="gilt">
+        <h3>Young Mother Gazing at Her Child · William Bouguereau · 1871</h3>
+        <figure><img src="media/m435752.jpg" width="755" height="1024" alt="Young Mother Gazing at Her Child · William Bouguereau · 1871"><figcaption>Young Mother Gazing at Her Child · William Bouguereau · 1871</figcaption></figure>
+    </w-piece>
+    <w-piece id="m435831" kind="painting" wall="back" at="5,4.705783168591309" scale="1.65484375" look="gilt">
+        <h3>The Birth of Venus · Alexandre Cabanel · 1875</h3>
+        <figure><img src="media/m435831.jpg" width="1024" height="607" alt="The Birth of Venus · Alexandre Cabanel · 1875"><figcaption>The Birth of Venus · Alexandre Cabanel · 1875</figcaption></figure>
+    </w-piece>
+    <w-piece id="m435832" kind="painting" wall="back" at="2.483545225,4.0972604233398435" scale="1.475175" look="gilt">
+        <h3>Florentine Poet · Alexandre Cabanel · 1861</h3>
+        <figure><img src="media/m435832.jpg" width="1024" height="614" alt="Florentine Poet · Alexandre Cabanel · 1861"><figcaption>Florentine Poet · Alexandre Cabanel · 1861</figcaption></figure>
+    </w-piece>
+    <w-piece id="m437052" kind="painting" wall="back" at="7.3748758,4.219236074951171" scale="1.29550625" look="gilt">
+        <h3>1807, Friedland · Ernest Meissonier · ca. 1861–75</h3>
+        <figure><img src="media/m437052.jpg" width="1024" height="564" alt="1807, Friedland · Ernest Meissonier · ca. 1861–75"><figcaption>1807, Friedland · Ernest Meissonier · ca. 1861–75</figcaption></figure>
+    </w-piece>
+    <w-piece id="m435753" kind="painting" wall="back" at="0.934754570410157,1.5" scale="1.1158375" look="gilt">
+        <h3>The Proposal · William Bouguereau · 1872</h3>
+        <figure><img src="media/m435753.jpg" width="706" height="1024" alt="The Proposal · William Bouguereau · 1872"><figcaption>The Proposal · William Bouguereau · 1872</figcaption></figure>
+    </w-piece>
+    <w-piece id="m437051" kind="painting" wall="back" at="9.1834357,4.114067448645019" scale="0.9361687500000001" look="gilt">
+        <h3>A General and His Aide-de-camp · Ernest Meissonier · 1869</h3>
+        <figure><img src="media/m437051.jpg" width="1024" height="713" alt="A General and His Aide-de-camp · Ernest Meissonier · 1869"><figcaption>A General and His Aide-de-camp · Ernest Meissonier · 1869</figcaption></figure>
+    </w-piece>
+    <w-piece id="92234" kind="painting" wall="left" at="3,1.5590969803710937" scale="1.5159749999999999" look="gilt">
+        <h3>The Approaching Storm · Constant Troyon · 1849</h3>
+        <figure><img src="media/92234.jpg" width="1024" height="758" alt="The Approaching Storm · Constant Troyon · 1849"><figcaption>The Approaching Storm · Constant Troyon · 1849</figcaption></figure>
+    </w-piece>
+    <w-piece id="m436482" kind="painting" wall="left" at="5.1060236772583,1.5709645624999995" scale="1.3504374999999997" look="gilt">
+        <h3>Prayer in the Mosque · Jean-Léon Gérôme · by 1874</h3>
+        <figure><img src="media/m436482.jpg" width="867" height="1024" alt="Prayer in the Mosque · Jean-Léon Gérôme · by 1874"><figcaption>Prayer in the Mosque · Jean-Léon Gérôme · by 1874</figcaption></figure>
+    </w-piece>
+    <w-piece id="162261" kind="painting" wall="left" at="3,3.277699120898437" scale="1.1848999999999998" look="gilt">
+        <h3>View of Medinet El-Fayoum · Jean-Léon Gérôme · c. 1868/1870</h3>
+        <figure><img src="media/162261.jpg" width="1024" height="700" alt="View of Medinet El-Fayoum · Jean-Léon Gérôme · c. 1868/1870"><figcaption>View of Medinet El-Fayoum · Jean-Léon Gérôme · c. 1868/1870</figcaption></figure>
+    </w-piece>
+    <w-piece id="m437846" kind="painting" wall="left" at="1.1246512889892577,1.5" scale="1.0193625000000002" look="gilt">
+        <h3>Going to Market · Constant Troyon · 1860</h3>
+        <figure><img src="media/m437846.jpg" width="830" height="1024" alt="Going to Market · Constant Troyon · 1860"><figcaption>Going to Market · Constant Troyon · 1860</figcaption></figure>
+    </w-piece>
+    <w-piece id="m440723" kind="painting" wall="left" at="1.2248770302001954,2.8968218125" scale="0.853825" look="gilt">
+        <h3>Bashi-Bazouk · Jean-Léon Gérôme · 1868–69</h3>
+        <figure><img src="media/m440723.jpg" width="835" height="1024" alt="Bashi-Bazouk · Jean-Léon Gérôme · 1868–69"><figcaption>Bashi-Bazouk · Jean-Léon Gérôme · 1868–69</figcaption></figure>
+    </w-piece>
+    <w-piece id="231331" kind="painting" wall="left" at="4.365508525952148,3.0868078374999994" scale="0.6882874999999999" look="gilt">
+        <h3>Edouard Delessert · Jean-Léon Gérôme · 1864</h3>
+        <figure><img src="media/231331.jpg" width="706" height="1024" alt="Edouard Delessert · Jean-Léon Gérôme · 1864"><figcaption>Edouard Delessert · Jean-Léon Gérôme · 1864</figcaption></figure>
+    </w-piece>
+    <w-piece id="43430" kind="painting" wall="right" at="3,1.572376566064453" scale="1.5159749999999999" look="gilt">
+        <h3>Ville-d'Avray · Jean-Baptiste-Camille Corot · c. 1865</h3>
+        <figure><img src="media/43430.jpg" width="1024" height="773" alt="Ville-d'Avray · Jean-Baptiste-Camille Corot · c. 1865"><figcaption>Ville-d'Avray · Jean-Baptiste-Camille Corot · c. 1865</figcaption></figure>
+    </w-piece>
+    <w-piece id="30230" kind="painting" wall="right" at="3,3.449121131884765" scale="1.3504374999999997" look="gilt">
+        <h3>The Eel Gatherers · Jean-Baptiste-Camille Corot · 1860/1865</h3>
+        <figure><img src="media/30230.jpg" width="1024" height="758" alt="The Eel Gatherers · Jean-Baptiste-Camille Corot · 1860/1865"><figcaption>The Eel Gatherers · Jean-Baptiste-Camille Corot · 1860/1865</figcaption></figure>
+    </w-piece>
+    <w-piece id="66408" kind="painting" wall="right" at="0.9521540500000002,3.416356312207031" scale="1.1848999999999998" look="gilt">
+        <h3>Calm Sea · Gustave Courbet · 1866</h3>
+        <figure><img src="media/66408.jpg" width="1024" height="862" alt="Calm Sea · Gustave Courbet · 1866"><figcaption>Calm Sea · Gustave Courbet · 1866</figcaption></figure>
+    </w-piece>
+    <w-piece id="35087" kind="painting" wall="right" at="5.047845949999999,1.5" scale="1.0193625000000002" look="gilt">
+        <h3>Washerwomen at the Oise River near Valmondois · Charles-François Daubigny · 1865</h3>
+        <figure><img src="media/35087.jpg" width="1024" height="531" alt="Washerwomen at the Oise River near Valmondois · Charles-François Daubigny · 1865"><figcaption>Washerwomen at the Oise River near Valmondois · Charles-François Daubigny · 1865</figcaption></figure>
+    </w-piece>
+    <w-piece id="46028" kind="painting" wall="right" at="1.291922304223633,1.5" scale="0.853825" look="gilt">
+        <h3>Saint Sebastian Succored by the Holy Women · Jean-Baptiste-Camille Corot · 1874</h3>
+        <figure><img src="media/46028.jpg" width="683" height="1024" alt="Saint Sebastian Succored by the Holy Women · Jean-Baptiste-Camille Corot · 1874"><figcaption>Saint Sebastian Succored by the Holy Women · Jean-Baptiste-Camille Corot · 1874</figcaption></figure>
+    </w-piece>
+    <w-piece id="46583" kind="painting" wall="right" at="4.640618441870116,2.554657518676758" scale="0.6882874999999999" look="gilt">
+        <h3>Agostina · Jean-Baptiste-Camille Corot · 1866</h3>
+        <figure><img src="media/46583.jpg" width="746" height="1024" alt="Agostina · Jean-Baptiste-Camille Corot · 1866"><figcaption>Agostina · Jean-Baptiste-Camille Corot · 1866</figcaption></figure>
+    </w-piece>
+    <w-piece id="bench-34" kind="bench" at="5,3.7">
+        <h3>bench</h3>
+    </w-piece>
+    <w-piece id="jury" kind="sign" wall="front" at="2,1.55" look="label" text-size="small">
+        <h3>The jury</h3>
+        <p>A jury chose the Paris Salon. To be “skied” meant hanging so high that your work might go unseen. Look up, then try to read a face.</p>
+    </w-piece>
+    <w-piece id="version" kind="sign" wall="front" at="8,1.55" look="label" text-size="small">
+        <h3>Look again</h3>
+        <p>Salon painters, imagined together here. Cabanel’s Venus is a later version of his 1863 success.</p>
+    </w-piece>
+  </w-room>
+  <w-room id="refused" kind="gallery" width="5" depth="4" height="3" look="modern" sound="strings" wall-colour="#c4b8a0" ceiling="cornice" trim="#978468">
+    <h2>The refused</h2>
+    <p>The refused</p>
+    <w-piece id="Le_D1" kind="painting" wall="back" at="3.0338868749999994,1.5" scale="1.2" look="wood">
+        <h3>Le Déjeuner sur l’herbe · Édouard Manet · 1863</h3>
+        <figure><img src="media/Le_D1.jpg" width="1024" height="796" alt="Le Déjeuner sur l’herbe · Édouard Manet · 1863"><p>Two men in contemporary dress sit on the grass beside a woman looking straight out of the picture. Manet borrowed the arrangement of the three figures from a Renaissance print.</p><p>The painting hung in the Salon des Refusés in 1863.</p><p>*Musée d’Orsay*</p><figcaption>Le Déjeuner sur l’herbe · Édouard Manet · 1863</figcaption></figure>
+    </w-piece>
+    <w-piece id="Oly1" kind="painting" wall="back" at="5.345646875,1.5" scale="1.2" look="wood">
+        <h3>Olympia · Édouard Manet · 1863</h3>
+        <figure><img src="media/Oly1.jpg" width="1024" height="693" alt="Olympia · Édouard Manet · 1863"><p>Manet painted this canvas in 1863. Two years later it caused a scandal at the Paris Salon.</p><p>At the foot of the bed a black cat arches its back. Behind the bed a woman carries a bouquet wrapped in paper.</p><p>*Musée d’Orsay*</p><figcaption>Olympia · Édouard Manet · 1863</figcaption></figure>
+    </w-piece>
+    <w-piece id="The_F1" kind="painting" wall="back" at="7.3117600000000005,1.5" scale="1.2" look="wood">
+        <h3>The Fifer · Édouard Manet · 1866</h3>
+        <figure><img src="media/The_F1.jpg" width="600" height="1024" alt="The Fifer · Édouard Manet · 1866"><p>A young musician in uniform plays a fife. Against the grey ground, a small shadow at his feet is one of the few clues to where the floor begins.</p><p>*Musée d’Orsay*</p><figcaption>The Fifer · Édouard Manet · 1866</figcaption></figure>
+    </w-piece>
+    <w-piece id="43624" kind="painting" wall="left" at="2.4941199999999997,1.5" scale="1.2" look="wood">
+        <h3>The Railway · Edouard Manet · 1873</h3>
+        <figure><img src="media/43624.jpg" width="1024" height="831" alt="The Railway · Edouard Manet · 1873"><figcaption>The Railway · Edouard Manet · 1873</figcaption></figure>
+    </w-piece>
+    <w-piece id="46637" kind="painting" wall="left" at="5.50588,1.5" scale="1.2" look="wood">
+        <h3>The Old Musician · Edouard Manet · 1862</h3>
+        <figure><img src="media/46637.jpg" width="1024" height="775" alt="The Old Musician · Edouard Manet · 1862"><figcaption>The Old Musician · Edouard Manet · 1862</figcaption></figure>
+    </w-piece>
+    <w-piece id="52156" kind="painting" wall="right" at="1.6882399999999995,1.5" scale="1.2" look="wood">
+        <h3>Beach at Trouville · Eugène Boudin · 1864/1865</h3>
+        <figure><img src="media/52156.jpg" width="1024" height="550" alt="Beach at Trouville · Eugène Boudin · 1864/1865"><figcaption>Beach at Trouville · Eugène Boudin · 1864/1865</figcaption></figure>
+    </w-piece>
+    <w-piece id="136018" kind="painting" wall="right" at="3.9999999999999996,1.5" scale="1.2" look="wood">
+        <h3>The Towpath · Johan Barthold Jongkind · 1864</h3>
+        <figure><img src="media/136018.jpg" width="1024" height="738" alt="The Towpath · Johan Barthold Jongkind · 1864"><figcaption>The Towpath · Johan Barthold Jongkind · 1864</figcaption></figure>
+    </w-piece>
+    <w-piece id="35086" kind="painting" wall="right" at="6.3117600000000005,1.5" scale="1.2" look="wood">
+        <h3>River View · Jean-Baptiste-Camille Corot · 1868/1872</h3>
+        <figure><img src="media/35086.jpg" width="1024" height="812" alt="River View · Jean-Baptiste-Camille Corot · 1868/1872"><figcaption>River View · Jean-Baptiste-Camille Corot · 1868/1872</figcaption></figure>
+    </w-piece>
+    <w-piece id="bench-45" kind="bench" at="3,4.6">
+        <h3>bench</h3>
+    </w-piece>
+    <w-piece id="refusals" kind="sign" wall="front" at="2,1.55" look="label" text-size="small">
+        <h3>1863</h3>
+        <p>In 1863 the emperor let the public judge rejected works. Manet’s picnic hung in that show. Two years later Olympia caused a scandal inside the Salon itself.</p>
+    </w-piece>
+    <w-piece id="manet" kind="card" wall="front" at="8,1.5">
+        <h3>Édouard Manet</h3>
+        <p>Manet knew the Louvre well. His picnic borrows a group of figures from a Renaissance print, but the men wear the clothes of contemporary Paris. The woman on the grass meets your eye. What part do you play in this gathering?</p><p>Across the room, the girl in *The Railway* turns away. The engine is hidden too. A fence, a cloud of steam and the direction of her gaze do the work of a train.</p><p>Younger painters gathered around Manet in Paris. He continued to seek recognition at the Salon and never exhibited with the Impressionists. The beach and river views here suggest another route away from the studio, through the practice of painting in the open air.</p>
+        <img src="media/40237.jpg" alt="Édouard Manet">
+    </w-piece>
+  </w-room>
+  <w-room id="opening" kind="gallery" width="5" depth="4" height="3" look="salon" sound="harp" wall-colour="#996c5b" ceiling="cornice" ceiling-colour="#d3c8b7" trim="#805e46">
+    <h2>Boulevard des Capucines, 1874</h2>
+    <p>Boulevard des Capucines, 1874</p>
+    <w-piece id="Bou1" kind="painting" wall="back" at="2.8509421875,1.5" scale="1.2" look="oak">
+        <h3>Boulevard des Capucines · Claude Monet · 1873–74</h3>
+        <figure><img src="media/Bou1.jpg" width="760" height="1024" alt="Boulevard des Capucines · Claude Monet · 1873–74"><p>Monet looked down on this Paris boulevard from the studio of the photographer Nadar. The people on the pavement appear as short dark strokes between the trees.</p><p>The studio housed the first Impressionist exhibition in 1874.</p><p>*Nelson-Atkins Museum of Art*</p><figcaption>Boulevard des Capucines · Claude Monet · 1873–74</figcaption></figure>
+    </w-piece>
+    <w-piece id="Imp1" kind="painting" wall="back" at="4.9776828125,1.5" scale="1.2" look="oak">
+        <h3>Impression, Sunrise · Claude Monet · 1872</h3>
+        <figure><img src="media/Imp1.jpg" width="1024" height="794" alt="Impression, Sunrise · Claude Monet · 1872"><p>An orange sun hangs over the port of Le Havre. Below it, short strokes of orange break up the reflection on the water.</p><p>Monet showed this painting in 1874. The critic Louis Leroy picked up the word “impression” in its title, giving the group its nickname.</p><p>*Musée Marmottan Monet*</p><figcaption>Impression, Sunrise · Claude Monet · 1872</figcaption></figure>
+    </w-piece>
+    <w-piece id="The_C1" kind="painting" wall="back" at="7.126740625000001,1.5" scale="1.2" look="oak">
+        <h3>The Cradle · Berthe Morisot · 1872</h3>
+        <figure><img src="media/The_C1.jpg" width="796" height="1024" alt="The Cradle · Berthe Morisot · 1872"><figcaption>The Cradle · Berthe Morisot · 1872</figcaption></figure>
+    </w-piece>
+    <w-piece id="loge1" kind="painting" wall="left" at="2.4634,1.5" scale="1.2" look="oak">
+        <h3>La Loge · Auguste Renoir · 1874</h3>
+        <figure><img src="media/loge1.jpg" width="819" height="1024" alt="La Loge · Auguste Renoir · 1874"><p>Two people share a theatre box. The woman has lowered her opera glasses. Behind her, the man raises his to look up across the theatre.</p><p>*The Courtauld*</p><figcaption>La Loge · Auguste Renoir · 1874</figcaption></figure>
+    </w-piece>
+    <w-piece id="46599" kind="painting" wall="left" at="5.326716015625,1.5" scale="1.2" look="oak">
+        <h3>Madame René de Gas · Edgar Degas · 1872/1873</h3>
+        <figure><img src="media/46599.jpg" width="1024" height="813" alt="Madame René de Gas · Edgar Degas · 1872/1873"><figcaption>Madame René de Gas · Edgar Degas · 1872/1873</figcaption></figure>
+    </w-piece>
+    <w-piece id="frost1" kind="painting" wall="right" at="1.6267999999999998,1.5" scale="1.2" look="oak">
+        <h3>Hoarfrost · Camille Pissarro · 1873</h3>
+        <figure><img src="media/frost1.jpg" width="1024" height="725" alt="Hoarfrost · Camille Pissarro · 1873"><figcaption>Hoarfrost · Camille Pissarro · 1873</figcaption></figure>
+    </w-piece>
+    <w-piece id="66436" kind="painting" wall="right" at="4,1.5" scale="1.2" look="oak">
+        <h3>Flood at Port-Marly · Alfred Sisley · 1872</h3>
+        <figure><img src="media/66436.jpg" width="1024" height="762" alt="Flood at Port-Marly · Alfred Sisley · 1872"><figcaption>Flood at Port-Marly · Alfred Sisley · 1872</figcaption></figure>
+    </w-piece>
+    <w-piece id="Paul_C10" kind="painting" wall="right" at="6.373200000000001,1.5" scale="1.2" look="oak">
+        <h3>La Maison du pendu, Auvers-sur-Oise · Paul Cézanne · 1873</h3>
+        <figure><img src="media/Paul_C10.jpg" width="1024" height="842" alt="La Maison du pendu, Auvers-sur-Oise · Paul Cézanne · 1873"><figcaption>La Maison du pendu, Auvers-sur-Oise · Paul Cézanne · 1873</figcaption></figure>
+    </w-piece>
+    <w-piece id="bench-56" kind="bench" at="7,4.6">
+        <h3>bench</h3>
+    </w-piece>
+    <w-piece id="leroy" kind="sign" wall="front" at="2,1.55" look="label" text-size="small">
+        <h3>A critic laughs</h3>
+        <p>In Nadar’s former studio, artists hung their own show. On 25 April 1874 Louis Leroy mocked Monet’s “impression” in Le Charivari. The nickname stuck.</p>
+    </w-piece>
+    <w-piece id="sun" kind="sign" wall="front" at="8,1.55" look="label" text-size="small">
+        <h3>Le Havre</h3>
+        <p>Works from the exhibition and its circle. Find the orange sun, then follow the broken marks straight down into the water.</p>
+    </w-piece>
+  </w-room>
+</w-floor>
+<w-floor n="2">
+  <w-room id="painters" kind="hall" width="4" depth="4" height="4.6" look="modern" sound="keys" wall="ashlar" wall-colour="#d5cbb6" floor="marble" floor-colour="#b8af9e" ceiling="cornice" trim="#b29e79" light="bright">
+    <h2>The painters</h2>
+    <p>The painters</p>
+    <w-piece id="down" kind="door" wall="left" at="2,1.15">
+        <h3>The break</h3>
+        <a href="#up">#up</a>
+    </w-piece>
+    <w-piece id="guide" kind="sign" wall="right" at="6,1.55" scale="1.85" look="banner" text-size="medium">
+        <h3>1874–1886</h3>
+        <p>Six rooms, six viewpoints. Turn back towards each door for the portrait and open it to meet the painter.</p>
+    </w-piece>
+    <w-piece id="up-three" kind="door" wall="right" at="2,1.15">
+        <h3>Light and after</h3>
+        <a href="#back-two">#back-two</a>
+    </w-piece>
+  </w-room>
+  <w-room id="monet" kind="gallery" width="5" depth="4" height="3" look="salon" sound="bells" wall="dado" wall-colour="#afaa94" ceiling="cornice" ceiling-colour="#c4beae" floor-colour="#93785d" trim="#806b50" light="warm">
+    <h2>Monet</h2>
+    <p>Monet</p>
+    <w-piece id="to-pond" kind="door" wall="front" at="6.9,1.15">
+        <h3>Water Lilies</h3>
+        <a href="#to-monet">#to-monet</a>
+    </w-piece>
+    <w-piece id="61374" kind="painting" wall="back" at="3.49212,1.5" scale="1.16" look="oak">
+        <h3>The Bridge at Argenteuil · Claude Monet · 1874</h3>
+        <figure><img src="media/61374.jpg" width="1024" height="768" alt="The Bridge at Argenteuil · Claude Monet · 1874"><figcaption>The Bridge at Argenteuil · Claude Monet · 1874</figcaption></figure>
+    </w-piece>
+    <w-piece id="52188" kind="painting" wall="back" at="6.507880000000001,1.5" scale="1.16" look="oak">
+        <h3>Bridge at Argenteuil on a Gray Day · Claude Monet · c. 1876</h3>
+        <figure><img src="media/52188.jpg" width="1024" height="771" alt="Bridge at Argenteuil on a Gray Day · Claude Monet · c. 1876"><figcaption>Bridge at Argenteuil on a Gray Day · Claude Monet · c. 1876</figcaption></figure>
+    </w-piece>
+    <w-piece id="61379" kind="painting" wall="left" at="2.6956071093749996,1.5" scale="1.16" look="oak">
+        <h3>Woman with a Parasol - Madame Monet and Her Son · Claude Monet · 1875</h3>
+        <figure><img src="media/61379.jpg" width="826" height="1024" alt="Woman with a Parasol - Madame Monet and Her Son · Claude Monet · 1875"><figcaption>Woman with a Parasol - Madame Monet and Her Son · Claude Monet · 1875</figcaption></figure>
+    </w-piece>
+    <w-piece id="52189" kind="painting" wall="left" at="5.309186953124999,1.5" scale="1.16" look="oak">
+        <h3>The Artist's Garden at Vétheuil · Claude Monet · 1881</h3>
+        <figure><img src="media/52189.jpg" width="818" height="1024" alt="The Artist's Garden at Vétheuil · Claude Monet · 1881"><figcaption>The Artist's Garden at Vétheuil · Claude Monet · 1881</figcaption></figure>
+    </w-piece>
+    <w-piece id="66425" kind="painting" wall="right" at="2.49212,1.5" scale="1.16" look="oak">
+        <h3>Cliffs at Pourville · Claude Monet · 1882</h3>
+        <figure><img src="media/66425.jpg" width="1024" height="611" alt="Cliffs at Pourville · Claude Monet · 1882"><figcaption>Cliffs at Pourville · Claude Monet · 1882</figcaption></figure>
+    </w-piece>
+    <w-piece id="46652" kind="painting" wall="right" at="5.507880000000001,1.5" scale="1.16" look="oak">
+        <h3>Banks of the Seine, Vétheuil · Claude Monet · 1880</h3>
+        <figure><img src="media/46652.jpg" width="1024" height="746" alt="Banks of the Seine, Vétheuil · Claude Monet · 1880"><figcaption>Banks of the Seine, Vétheuil · Claude Monet · 1880</figcaption></figure>
+    </w-piece>
+    <w-piece id="monet-voice" kind="sign" wall="front" at="2,1.55" look="label" text-size="small">
+        <h3>Monet</h3>
+        <p>“Know that I am absorbed by my work.”<br>Monet to Gustave Geffroy, on the lilies</p>
+        <a href="https://www.artic.edu/digital-publications/48/monet-paintings-and-drawings-at-the-art-institute-of-chicago-2/418/cat-44-water-lilies-1906">https://www.artic.edu/digital-publications/48/monet-paintings-and-drawings-at-the-art-institute-of-chicago-2/418/cat-44-water-lilies-1906</a>
+    </w-piece>
+    <w-piece id="monet-life" kind="card" wall="front" at="8.7,1.5">
+        <h3>Monet</h3>
+        <p>Claude Monet grew up in Le Havre. He drew caricatures before Eugène Boudin encouraged him to paint outdoors. In the summer of 1869 he worked beside Renoir at La Grenouillère, a swimming spot on the Seine. The tiny strokes that describe ripples there would serve him for a lifetime.</p><p>In Argenteuil, a train ride from Paris, he had a floating studio. Compare the bridges here. Look at how much of each canvas he gives to the air above the bridge and the moving water below.</p><p>The man with the pipe on this card is Monet as Renoir saw him in 1872. In 1883 he settled at Giverny. The door beside this portrait jumps ahead to the pond he made there.</p>
+        <img src="media/66433.jpg" alt="Monet">
+    </w-piece>
+    <w-piece id="monet-table" kind="photobook" at="3,4.4">
+        <h3>Two bridges</h3>
+        <figure><img src="media/61374.jpg" width="1024" height="768" alt="The Bridge at Argenteuil · Claude Monet · 1874"><figcaption>The Bridge at Argenteuil · Claude Monet · 1874</figcaption></figure><figure><img src="media/52188.jpg" width="1024" height="771" alt="Bridge at Argenteuil on a Gray Day · Claude Monet · c. 1876"><figcaption>Bridge at Argenteuil on a Gray Day · Claude Monet · c. 1876</figcaption></figure>
+    </w-piece>
+  </w-room>
+  <w-room id="renoir" kind="gallery" width="5" depth="4" height="3" look="salon" sound="marimba" wall="dado" wall-colour="#88998f" ceiling="cornice" ceiling-colour="#c4beae" floor-colour="#93785d" trim="#806b50" light="warm">
+    <h2>Renoir</h2>
+    <p>Renoir</p>
+    <w-piece id="46681" kind="painting" wall="back" at="3.0129719921875004,1.5" scale="1.16" look="oak">
+        <h3>A Girl with a Watering Can · Auguste Renoir · 1876</h3>
+        <figure><img src="media/46681.jpg" width="738" height="1024" alt="A Girl with a Watering Can · Auguste Renoir · 1876"><figcaption>A Girl with a Watering Can · Auguste Renoir · 1876</figcaption></figure>
+    </w-piece>
+    <w-piece id="52204" kind="painting" wall="back" at="5.077304257812501,1.5" scale="1.16" look="oak">
+        <h3>Madame Monet and Her Son · Auguste Renoir · 1874</h3>
+        <figure><img src="media/52204.jpg" width="1024" height="753" alt="Madame Monet and Her Son · Auguste Renoir · 1874"><figcaption>Madame Monet and Her Son · Auguste Renoir · 1874</figcaption></figure>
+    </w-piece>
+    <w-piece id="46533" kind="painting" wall="back" at="7.064332265625001,1.5" scale="1.16" look="oak">
+        <h3>Girl with a Hoop · Auguste Renoir · 1885</h3>
+        <figure><img src="media/46533.jpg" width="609" height="1024" alt="Girl with a Hoop · Auguste Renoir · 1885"><figcaption>Girl with a Hoop · Auguste Renoir · 1885</figcaption></figure>
+    </w-piece>
+    <w-piece id="39759" kind="painting" wall="left" at="2.49212,1.5" scale="1.16" look="oak">
+        <h3>Oarsmen at Chatou · Auguste Renoir · 1879</h3>
+        <figure><img src="media/39759.jpg" width="1024" height="833" alt="Oarsmen at Chatou · Auguste Renoir · 1879"><figcaption>Oarsmen at Chatou · Auguste Renoir · 1879</figcaption></figure>
+    </w-piece>
+    <w-piece id="42935" kind="painting" wall="left" at="5.507880000000001,1.5" scale="1.16" look="oak">
+        <h3>The Mussel Harvest · Auguste Renoir · 1879</h3>
+        <figure><img src="media/42935.jpg" width="1024" height="848" alt="The Mussel Harvest · Auguste Renoir · 1879"><figcaption>The Mussel Harvest · Auguste Renoir · 1879</figcaption></figure>
+    </w-piece>
+    <w-piece id="52205" kind="painting" wall="right" at="2.6746330859375,1.5" scale="1.16" look="oak">
+        <h3>Picking Flowers · Auguste Renoir · 1875</h3>
+        <figure><img src="media/52205.jpg" width="1024" height="854" alt="Picking Flowers · Auguste Renoir · 1875"><figcaption>Picking Flowers · Auguste Renoir · 1875</figcaption></figure>
+    </w-piece>
+    <w-piece id="52207" kind="painting" wall="right" at="5.50788,1.5" scale="1.16" look="oak">
+        <h3>Young Woman Braiding Her Hair · Auguste Renoir · 1876</h3>
+        <figure><img src="media/52207.jpg" width="853" height="1024" alt="Young Woman Braiding Her Hair · Auguste Renoir · 1876"><figcaption>Young Woman Braiding Her Hair · Auguste Renoir · 1876</figcaption></figure>
+    </w-piece>
+    <w-piece id="renoir-voice" kind="sign" wall="front" at="2,1.55" look="label" text-size="small">
+        <h3>Renoir</h3>
+        <p>“I am still going through an experimental stage.”<br>Renoir to Durand-Ruel, 21 November 1881</p>
+        <a href="https://en.wikiquote.org/wiki/Pierre-Auguste_Renoir">https://en.wikiquote.org/wiki/Pierre-Auguste_Renoir</a>
+    </w-piece>
+    <w-piece id="renoir-life" kind="card" wall="front" at="8.7,1.5">
+        <h3>Renoir</h3>
+        <p>As a boy in Paris, Pierre-Auguste Renoir worked as a porcelain painter. The quick touch that could put a flower on a curved surface found another use in the flickering patches of light on a dress.</p><p>He met Monet in the studio of Charles Gleyre. In the 1870s both went looking for pictures along the Seine. Here you can follow Renoir’s gaze from the boats at Chatou to people at work on the shore. In the portraits, find the point where a sharply drawn eye gives way to a cheek made of loose colour.</p><p>Travel in Italy in the early 1880s renewed his interest in drawing. Compare the edges of the two girls’ dresses across the back wall. Which figure could you trace with one continuous line?</p>
+        <img src="media/Pie73.jpg" alt="Renoir">
+    </w-piece>
+    <w-piece id="renoir-table" kind="flashcards" at="3,4.4">
+        <h3>Who painted it?</h3>
+        <details id="renoir-table-loge1"><summary>La Loge</summary><p>Auguste Renoir</p></details><details id="renoir-table-Imp1"><summary>Impression, Sunrise</summary><p>Claude Monet</p></details><details id="renoir-table-The_C1"><summary>The Cradle</summary><p>Berthe Morisot</p></details><details id="renoir-table-frost1"><summary>Hoarfrost</summary><p>Camille Pissarro</p></details>
+    </w-piece>
+  </w-room>
+  <w-room id="degas" kind="gallery" width="5" depth="4" height="3" look="salon" sound="piano" wall="dado" wall-colour="#788692" ceiling="cornice" ceiling-colour="#c4beae" floor-colour="#93785d" trim="#806b50" light="warm">
+    <h2>Degas</h2>
+    <p>Degas</p>
+    <w-piece id="52169" kind="painting" wall="back" at="3.3645199999999997,1.5" scale="1.16" look="black">
+        <h3>Dancers Backstage · Edgar Degas · 1876/1883</h3>
+        <figure><img src="media/52169.jpg" width="779" height="1024" alt="Dancers Backstage · Edgar Degas · 1876/1883"><figcaption>Dancers Backstage · Edgar Degas · 1876/1883</figcaption></figure>
+    </w-piece>
+    <w-piece id="93045" kind="painting" wall="back" at="6.408621835937501,1.5" scale="1.16" look="black">
+        <h3>The Dance Lesson · Edgar Degas · c. 1879</h3>
+        <figure><img src="media/93045.jpg" width="1024" height="443" alt="The Dance Lesson · Edgar Degas · c. 1879"><figcaption>The Dance Lesson · Edgar Degas · c. 1879</figcaption></figure>
+    </w-piece>
+    <w-piece id="52170" kind="painting" wall="left" at="2.5032872656250005,1.5" scale="1.16" look="black">
+        <h3>Dancers at the Old Opera House · Edgar Degas · c. 1877</h3>
+        <figure><img src="media/52170.jpg" width="802" height="1024" alt="Dancers at the Old Opera House · Edgar Degas · c. 1877"><figcaption>Dancers at the Old Opera House · Edgar Degas · c. 1877</figcaption></figure>
+    </w-piece>
+    <w-piece id="52171" kind="painting" wall="left" at="5.422404765625,1.5" scale="1.16" look="black">
+        <h3>Ballet Dancers · Edgar Degas · c. 1877</h3>
+        <figure><img src="media/52171.jpg" width="926" height="1024" alt="Ballet Dancers · Edgar Degas · c. 1877"><figcaption>Ballet Dancers · Edgar Degas · c. 1877</figcaption></figure>
+    </w-piece>
+    <w-piece id="53532" kind="painting" wall="right" at="2.36452,1.5" scale="1.16" look="black">
+        <h3>Woman Ironing · Edgar Degas · begun c. 1876, completed c. 1887</h3>
+        <figure><img src="media/53532.jpg" width="827" height="1024" alt="Woman Ironing · Edgar Degas · begun c. 1876, completed c. 1887"><figcaption>Woman Ironing · Edgar Degas · begun c. 1876, completed c. 1887</figcaption></figure>
+    </w-piece>
+    <w-piece id="57514" kind="painting" wall="right" at="5.4373862109375,1.5" scale="1.16" look="black">
+        <h3>The Loge · Edgar Degas · c. 1883</h3>
+        <figure><img src="media/57514.jpg" width="1024" height="587" alt="The Loge · Edgar Degas · c. 1883"><figcaption>The Loge · Edgar Degas · c. 1883</figcaption></figure>
+    </w-piece>
+    <w-piece id="degas-voice" kind="sign" wall="front" at="2,1.55" look="label" text-size="small">
+        <h3>Degas</h3>
+        <p>“Manet still refuses to join us.”<br>Degas, letter of 1874</p>
+        <a href="https://www.metmuseum.org/exhibitions/manet-degas/visiting-guide">https://www.metmuseum.org/exhibitions/manet-degas/visiting-guide</a>
+    </w-piece>
+    <w-piece id="degas-life" kind="card" wall="front" at="8.7,1.5">
+        <h3>Degas</h3>
+        <p>Edgar Degas trained in drawing, copied old masters and spent time in Italy. He brought a history painter’s patience to the rehearsal room. A dancer bends, waits or adjusts a shoe. The audience would have missed most of what interested him.</p><p>Degas helped organise the independent exhibitions. He preferred to call himself a realist. Where Monet followed changes in daylight, Degas could return to a gesture in the studio, tracing and reusing a figure in a different arrangement.</p><p>Look for the strongest diagonal in *The Dance Lesson*. Follow it past the figures to the edge of the picture. The view feels accidental, as if you had just arrived. How many decisions did it take to put you in that precise spot?</p>
+        <img src="media/73867.jpg" alt="Degas">
+    </w-piece>
+    <w-piece id="degas-table" kind="photobook" at="3,4.4">
+        <h3>Pastel and paper</h3>
+        <figure><img src="media/66488.jpg" width="1024" height="773" alt="Three Dancers Resting · Edgar Degas · c. 1880"><figcaption>Three Dancers Resting · Edgar Degas · c. 1880</figcaption></figure><figure><img src="media/45976.jpg" width="772" height="1024" alt="Jockey · Edgar Degas · c. 1898"><figcaption>Jockey · Edgar Degas · c. 1898</figcaption></figure><figure><img src="media/93011.jpg" width="710" height="1024" alt="Hortense Valpinçon · Edgar Degas · 1883"><figcaption>Hortense Valpinçon · Edgar Degas · 1883</figcaption></figure>
+    </w-piece>
+  </w-room>
+  <w-room id="rivers" kind="gallery" width="5" depth="4" height="3" look="salon" sound="flute" wall="dado" wall-colour="#9ca58a" ceiling="cornice" ceiling-colour="#c4beae" floor-colour="#93785d" trim="#806b50" light="warm">
+    <h2>Pissarro and Sisley</h2>
+    <p>Pissarro and Sisley</p>
+    <w-piece id="46674" kind="painting" wall="back" at="3.5218160000000003,1.5" scale="1.16" look="wood">
+        <h3>Peasant Woman · Camille Pissarro · 1880</h3>
+        <figure><img src="media/46674.jpg" width="831" height="1024" alt="Peasant Woman · Camille Pissarro · 1880"><figcaption>Peasant Woman · Camille Pissarro · 1880</figcaption></figure>
+    </w-piece>
+    <w-piece id="66429" kind="painting" wall="back" at="6.2824872421875,1.5" scale="1.16" look="wood">
+        <h3>The Fence · Camille Pissarro · 1872</h3>
+        <figure><img src="media/66429.jpg" width="1024" height="840" alt="The Fence · Camille Pissarro · 1872"><figcaption>The Fence · Camille Pissarro · 1872</figcaption></figure>
+    </w-piece>
+    <w-piece id="72886" kind="painting" wall="left" at="2.5218159999999994,1.5" scale="1.16" look="wood">
+        <h3>Landscape at Les Pâtis, Pontoise · Camille Pissarro · 1868</h3>
+        <figure><img src="media/72886.jpg" width="1024" height="830" alt="Landscape at Les Pâtis, Pontoise · Camille Pissarro · 1868"><figcaption>Landscape at Les Pâtis, Pontoise · Camille Pissarro · 1868</figcaption></figure>
+    </w-piece>
+    <w-piece id="46689" kind="painting" wall="left" at="5.478183999999999,1.5" scale="1.16" look="wood">
+        <h3>The Banks of the Oise · Alfred Sisley · 1877/1878</h3>
+        <figure><img src="media/46689.jpg" width="1024" height="849" alt="The Banks of the Oise · Alfred Sisley · 1877/1878"><figcaption>The Banks of the Oise · Alfred Sisley · 1877/1878</figcaption></figure>
+    </w-piece>
+    <w-piece id="62641" kind="painting" wall="right" at="2.5218159999999994,1.5" scale="1.16" look="wood">
+        <h3>First Snow at Veneux-Nadon · Alfred Sisley · 1878</h3>
+        <figure><img src="media/62641.jpg" width="1024" height="767" alt="First Snow at Veneux-Nadon · Alfred Sisley · 1878"><figcaption>First Snow at Veneux-Nadon · Alfred Sisley · 1878</figcaption></figure>
+    </w-piece>
+    <w-piece id="52227" kind="painting" wall="right" at="5.478183999999999,1.5" scale="1.16" look="wood">
+        <h3>Meadow · Alfred Sisley · 1875</h3>
+        <figure><img src="media/52227.jpg" width="1024" height="762" alt="Meadow · Alfred Sisley · 1875"><figcaption>Meadow · Alfred Sisley · 1875</figcaption></figure>
+    </w-piece>
+    <w-piece id="rivers-voice" kind="sign" wall="front" at="2,1.55" look="label" text-size="small">
+        <h3>Pissarro and Sisley</h3>
+        <p>“I am hard at work, at least I work as much as the weather permits.”<br>Pissarro to Lucien, 11 October 1883</p>
+        <a href="https://en.wikiquote.org/wiki/Camille_Pissarro">https://en.wikiquote.org/wiki/Camille_Pissarro</a>
+    </w-piece>
+    <w-piece id="rivers-life" kind="card" wall="front" at="8.7,1.5">
+        <h3>Pissarro</h3>
+        <p>Camille Pissarro, shown here in a self-portrait, was born on St Thomas in the Caribbean. In France he painted fields, roads and the people who worked them. He showed at all eight independent exhibitions. Cézanne worked beside him near Pontoise, and later Pissarro himself tried the small divided touches of Seurat.</p><p>Alfred Sisley was born in Paris to British parents. He made his life’s work out of landscape. On the banks of the Seine and its tributaries he could watch a familiar road vanish under floodwater or snow.</p><p>Try covering the sky in one of Sisley’s pictures with your hand. Can you still tell what the weather is doing? Then look for the human signs of a working day in Pissarro’s fields.</p>
+        <img src="media/42668.jpg" alt="Pissarro">
+    </w-piece>
+    <w-piece id="rivers-table" kind="flashcards" at="3,4.4">
+        <h3>Weather report</h3>
+        <details id="rivers-table-painter"><summary>Which painter showed all eight times?</summary><p>Camille Pissarro</p></details>
+    </w-piece>
+  </w-room>
+  <w-room id="gaze" kind="gallery" width="5" depth="4" height="3" look="salon" sound="harp" wall="dado" wall-colour="#b49b95" ceiling="cornice" ceiling-colour="#c4beae" floor-colour="#93785d" trim="#806b50" light="warm">
+    <h2>Morisot and Cassatt</h2>
+    <p>Morisot and Cassatt</p>
+    <w-piece id="46660" kind="painting" wall="back" at="2.6570966796875,1.5" scale="1.16" look="white">
+        <h3>In the Dining Room · Berthe Morisot · 1886</h3>
+        <figure><img src="media/46660.jpg" width="832" height="1024" alt="In the Dining Room · Berthe Morisot · 1886"><figcaption>In the Dining Room · Berthe Morisot · 1886</figcaption></figure>
+    </w-piece>
+    <w-piece id="52163" kind="painting" wall="back" at="4.8049025,1.5" scale="1.16" look="white">
+        <h3>Children Playing on the Beach · Mary Cassatt · 1884</h3>
+        <figure><img src="media/52163.jpg" width="777" height="1024" alt="Children Playing on the Beach · Mary Cassatt · 1884"><figcaption>Children Playing on the Beach · Mary Cassatt · 1884</figcaption></figure>
+    </w-piece>
+    <w-piece id="61368" kind="painting" wall="back" at="7.147805820312501,1.5" scale="1.16" look="white">
+        <h3>Little Girl in a Blue Armchair · Mary Cassatt · 1878</h3>
+        <figure><img src="media/61368.jpg" width="1024" height="686" alt="Little Girl in a Blue Armchair · Mary Cassatt · 1878"><figcaption>Little Girl in a Blue Armchair · Mary Cassatt · 1878</figcaption></figure>
+    </w-piece>
+    <w-piece id="66426" kind="painting" wall="left" at="2.5422390234375,1.5" scale="1.16" look="white">
+        <h3>Hanging the Laundry out to Dry · Berthe Morisot · 1875</h3>
+        <figure><img src="media/66426.jpg" width="1024" height="831" alt="Hanging the Laundry out to Dry · Berthe Morisot · 1875"><figcaption>Hanging the Laundry out to Dry · Berthe Morisot · 1875</figcaption></figure>
+    </w-piece>
+    <w-piece id="52193" kind="painting" wall="left" at="5.635479999999999,1.5" scale="1.16" look="white">
+        <h3>Young Woman with a Straw Hat · Berthe Morisot · 1884</h3>
+        <figure><img src="media/52193.jpg" width="861" height="1024" alt="Young Woman with a Straw Hat · Berthe Morisot · 1884"><figcaption>Young Woman with a Straw Hat · Berthe Morisot · 1884</figcaption></figure>
+    </w-piece>
+    <w-piece id="46571" kind="painting" wall="right" at="2.5919774218750002,1.5" scale="1.16" look="white">
+        <h3>The Loge · Mary Cassatt · c. 1878-1880</h3>
+        <figure><img src="media/46571.jpg" width="811" height="1024" alt="The Loge · Mary Cassatt · c. 1878-1880"><figcaption>The Loge · Mary Cassatt · c. 1878-1880</figcaption></figure>
+    </w-piece>
+    <w-piece id="46570" kind="painting" wall="right" at="5.4277980859375,1.5" scale="1.16" look="white">
+        <h3>Woman with a Fan · Mary Cassatt · c. 1878/1879</h3>
+        <figure><img src="media/46570.jpg" width="778" height="1024" alt="Woman with a Fan · Mary Cassatt · c. 1878/1879"><figcaption>Woman with a Fan · Mary Cassatt · c. 1878/1879</figcaption></figure>
+    </w-piece>
+    <w-piece id="gaze-voice" kind="sign" wall="front" at="2,1.55" look="label" text-size="small">
+        <h3>Morisot and Cassatt</h3>
+        <p>“I saw art then as I wanted to see it.”<br>Mary Cassatt on seeing Degas’s pastels, quoted by N. M. Mathews, A Life, p. 114</p>
+        <a href="https://en.wikiquote.org/wiki/Mary_Cassatt">https://en.wikiquote.org/wiki/Mary_Cassatt</a>
+    </w-piece>
+    <w-piece id="gaze-life" kind="card" wall="front" at="8.7,1.5">
+        <h3>Morisot</h3>
+        <p>Berthe Morisot and her sister Edma studied painting together. Corot encouraged their work outdoors. Manet painted the portrait on this card, but walk back to *The Cradle* downstairs to see Morisot looking at Edma. One sister paints the other watching her child.</p><p>Mary Cassatt left the United States to study in Europe. Invited by Degas, she joined the independent exhibitions in 1879. In her theatre pictures a woman can be a spectator herself, with a view that we cannot share.</p><p>Women had less freedom than their male colleagues to wander Paris alone. These artists made interiors into complicated spaces. Look at how much room Cassatt gives the chair around a small girl. How would the room feel from the child’s height?</p>
+        <img src="media/Ber7.jpg" alt="Morisot">
+    </w-piece>
+    <w-piece id="gaze-table" kind="flashcards" at="3,4.4">
+        <h3>Sight lines</h3>
+        <details id="gaze-table-66426"><summary>Hanging the Laundry out to Dry</summary><p>Berthe Morisot</p></details><details id="gaze-table-61368"><summary>Little Girl in a Blue Armchair</summary><p>Mary Cassatt</p></details><details id="gaze-table-46571"><summary>The Loge</summary><p>Mary Cassatt</p></details><details id="gaze-table-52193"><summary>Young Woman with a Straw Hat</summary><p>Berthe Morisot</p></details>
+    </w-piece>
+  </w-room>
+  <w-room id="caillebotte" kind="gallery" width="5" depth="4" height="3" look="salon" sound="strings" wall="dado" wall-colour="#829597" ceiling="cornice" ceiling-colour="#c4beae" floor-colour="#93785d" trim="#806b50" light="warm">
+    <h2>Caillebotte</h2>
+    <p>Caillebotte</p>
+    <w-piece id="Gus7" kind="painting" wall="back" at="3.58956,1.5" scale="1.16" look="none">
+        <h3>Raboteurs de parquets · Gustave Caillebotte · 1875</h3>
+        <figure><img src="media/Gus7.jpg" width="1024" height="719" alt="Raboteurs de parquets · Gustave Caillebotte · 1875"><figcaption>Raboteurs de parquets · Gustave Caillebotte · 1875</figcaption></figure>
+    </w-piece>
+    <w-piece id="Gus9" kind="painting" wall="back" at="6.410440000000001,1.5" scale="1.16" look="none">
+        <h3>Paris Street, Rainy Day · Gustave Caillebotte · 1877</h3>
+        <figure><img src="media/Gus9.jpg" width="1024" height="776" alt="Paris Street, Rainy Day · Gustave Caillebotte · 1877"><figcaption>Paris Street, Rainy Day · Gustave Caillebotte · 1877</figcaption></figure>
+    </w-piece>
+    <w-piece id="Gus8" kind="painting" wall="left" at="2.5895599999999996,1.5" scale="1.16" look="none">
+        <h3>Young Man at His Window · Gustave Caillebotte · 1876</h3>
+        <figure><img src="media/Gus8.jpg" width="700" height="1024" alt="Young Man at His Window · Gustave Caillebotte · 1876"><figcaption>Young Man at His Window · Gustave Caillebotte · 1876</figcaption></figure>
+    </w-piece>
+    <w-piece id="66404" kind="painting" wall="left" at="5.13624046875,1.5" scale="1.16" look="none">
+        <h3>Skiffs · Gustave Caillebotte · 1877</h3>
+        <figure><img src="media/66404.jpg" width="1024" height="781" alt="Skiffs · Gustave Caillebotte · 1877"><figcaption>Skiffs · Gustave Caillebotte · 1877</figcaption></figure>
+    </w-piece>
+    <w-piece id="110067" kind="painting" wall="right" at="2.9039098046875,1.5" scale="1.16" look="none">
+        <h3>Dahlias, Garden at Petit Gennevilliers · Gustave Caillebotte · 1893</h3>
+        <figure><img src="media/110067.jpg" width="733" height="1024" alt="Dahlias, Garden at Petit Gennevilliers · Gustave Caillebotte · 1893"><figcaption>Dahlias, Garden at Petit Gennevilliers · Gustave Caillebotte · 1893</figcaption></figure>
+    </w-piece>
+    <w-piece id="m671456" kind="painting" wall="right" at="5.1560159765625,1.5" scale="1.16" look="none">
+        <h3>Chrysanthemums in the Garden at Petit-Gennevilliers · Gustave Caillebotte · 1893</h3>
+        <figure><img src="media/m671456.jpg" width="633" height="1024" alt="Chrysanthemums in the Garden at Petit-Gennevilliers · Gustave Caillebotte · 1893"><figcaption>Chrysanthemums in the Garden at Petit-Gennevilliers · Gustave Caillebotte · 1893</figcaption></figure>
+    </w-piece>
+    <w-piece id="caillebotte-voice" kind="sign" wall="front" at="2,1.55" look="label" text-size="small">
+        <h3>Caillebotte</h3>
+        <p>Caillebotte asked for his pictures to hang in public, first at the Luxembourg and later at the Louvre.<br>From his will, paraphrased</p>
+        <a href="https://en.wikipedia.org/wiki/Gustave_Caillebotte#Legacy">https://en.wikipedia.org/wiki/Gustave_Caillebotte#Legacy</a>
+    </w-piece>
+    <w-piece id="caillebotte-life" kind="card" wall="front" at="8.7,1.5">
+        <h3>Caillebotte</h3>
+        <p>Gustave Caillebotte studied law before turning to painting. An inheritance gave him the means to work, buy his friends’ pictures and help pay for exhibitions. In 1876 he showed his floor scrapers at the second independent show. Their bent backs repeat across a floor that seems to slide towards us.</p><p>In the rainy street beside them, the paving stones perform a similar trick. Follow the joints between them. The city pulls away into the distance while a stranger passes almost close enough to brush your shoulder.</p><p>Later he devoted much of his time to boating and gardening at Petit Gennevilliers. The flowers here are among the last things he painted. At the table, follow the journey of the pictures he owned after his death in 1894.</p>
+        <img src="media/Gus4.jpg" alt="Caillebotte">
+    </w-piece>
+    <w-piece id="caillebotte-table" kind="book" at="3,4.4">
+        <h3>A collection for Paris</h3>
+        <article id="caillebotte-table-0"><h4>Buying from friends</h4><p>Buying a Monet or a Renoir put money in a working painter’s hands. Lending pictures brought them back together on exhibition walls.</p></article><article id="caillebotte-table-1"><h4>The will</h4><p>Caillebotte left his collection to the French state with a condition about public display. Renoir was his executor.</p></article><article id="caillebotte-table-2"><h4>A partial gift</h4><p>After negotiations, France accepted only part of the collection. Pictures once shown outside the official system entered the Musée du Luxembourg in 1897. Many are now at Orsay.</p></article>
+    </w-piece>
+  </w-room>
+</w-floor>
+<w-floor n="3">
+  <w-room id="light" kind="hall" width="4" depth="4" height="4.6" look="modern" sound="bells" wall="ashlar" wall-colour="#d5cbb6" floor="marble" floor-colour="#b8af9e" ceiling="cornice" trim="#b29e79" light="bright">
+    <h2>Light and after</h2>
+    <p>Light and after</p>
+    <w-piece id="back-two" kind="door" wall="left" at="2,1.15">
+        <h3>The painters</h3>
+        <a href="#up-three">#up-three</a>
+    </w-piece>
+    <w-piece id="guide-three" kind="sign" wall="right" at="6,1.55" scale="1.85" look="banner" text-size="medium">
+        <h3>1886–1926</h3>
+        <p>Start with the series. Walk the length of the room and let your eye adjust to each change in light.</p>
+    </w-piece>
+  </w-room>
+  <w-room id="series" kind="gallery" width="5" depth="7" height="3.6" look="modern" sound="strings" wall-colour="#c6c7be" floor="terrazzo" floor-colour="#aba99c">
+    <h2>The series</h2>
+    <p>The series</p>
+    <w-piece id="Hou8" kind="painting" wall="back" at="3.4733479999999997,1.5" scale="1.23" look="wood">
+        <h3>The Houses of Parliament (Effect of Fog) · Claude Monet · 1903–4</h3>
+        <figure><img src="media/Hou8.jpg" width="1024" height="906" alt="The Houses of Parliament (Effect of Fog) · Claude Monet · 1903–4"><figcaption>The Houses of Parliament (Effect of Fog) · Claude Monet · 1903–4</figcaption></figure>
+    </w-piece>
+    <w-piece id="46523" kind="painting" wall="back" at="6.526527099337749,1.5" scale="1.23" look="wood">
+        <h3>The Houses of Parliament, Sunset · Claude Monet · 1903</h3>
+        <figure><img src="media/46523.jpg" width="1024" height="904" alt="The Houses of Parliament, Sunset · Claude Monet · 1903"><figcaption>The Houses of Parliament, Sunset · Claude Monet · 1903</figcaption></figure>
+    </w-piece>
+    <w-piece id="Hay1" kind="painting" wall="left" at="3.7916058749800503,1.5" scale="1.23" look="wood">
+        <h3>Stacks of Wheat (End of Summer) · Claude Monet · 1890–91</h3>
+        <figure><img src="media/Hay1.jpg" width="1024" height="607" alt="Stacks of Wheat (End of Summer) · Claude Monet · 1890–91"><figcaption>Stacks of Wheat (End of Summer) · Claude Monet · 1890–91</figcaption></figure>
+    </w-piece>
+    <w-piece id="Hay15" kind="painting" wall="left" at="6.144909874980051,1.5" scale="1.23" look="wood">
+        <h3>Stacks of Wheat (Sunset, Snow Effect) · Claude Monet · 1890–91</h3>
+        <figure><img src="media/Hay15.jpg" width="1024" height="666" alt="Stacks of Wheat (Sunset, Snow Effect) · Claude Monet · 1890–91"><figcaption>Stacks of Wheat (Sunset, Snow Effect) · Claude Monet · 1890–91</figcaption></figure>
+    </w-piece>
+    <w-piece id="Pop1" kind="painting" wall="left" at="8.443252097656252,1.5" scale="1.23" look="wood">
+        <h3>The Four Trees · Claude Monet · 1891</h3>
+        <figure><img src="media/Pop1.jpg" width="1024" height="979" alt="The Four Trees · Claude Monet · 1891"><figcaption>The Four Trees · Claude Monet · 1891</figcaption></figure>
+    </w-piece>
+    <w-piece id="Pop6" kind="painting" wall="left" at="10.474994222676203,1.5" scale="1.23" look="wood">
+        <h3>Effet de vent, série des peupliers · Claude Monet · 1891</h3>
+        <figure><img src="media/Pop6.jpg" width="738" height="1024" alt="Effet de vent, série des peupliers · Claude Monet · 1891"><figcaption>Effet de vent, série des peupliers · Claude Monet · 1891</figcaption></figure>
+    </w-piece>
+    <w-piece id="46524" kind="painting" wall="right" at="5.782521232421875,1.5" scale="1.23" look="wood">
+        <h3>Rouen Cathedral, West Façade · Claude Monet · 1894</h3>
+        <figure><img src="media/46524.jpg" width="662" height="1024" alt="Rouen Cathedral, West Façade · Claude Monet · 1894"><figcaption>Rouen Cathedral, West Façade · Claude Monet · 1894</figcaption></figure>
+    </w-piece>
+    <w-piece id="46654" kind="painting" wall="right" at="8.21175998828125,1.5" scale="1.23" look="wood">
+        <h3>Rouen Cathedral, West Façade, Sunlight · Claude Monet · 1894</h3>
+        <figure><img src="media/46654.jpg" width="671" height="1024" alt="Rouen Cathedral, West Façade, Sunlight · Claude Monet · 1894"><figcaption>Rouen Cathedral, West Façade, Sunlight · Claude Monet · 1894</figcaption></figure>
+    </w-piece>
+    <w-piece id="edge" kind="sign" wall="front" at="2,1.55" look="label" text-size="small">
+        <h3>One more look</h3>
+        <p>Follow a single edge from one picture to the next. Where does a stack turn into sky? Where does stone dissolve in light?</p>
+    </w-piece>
+    <w-piece id="bridge" kind="gallery" wall="front" at="8,1.5" scale="1.4" look="wood">
+        <h3>Waterloo Bridge · Monet</h3>
+        <figure><img src="media/46658.jpg" width="1024" height="660" alt="Waterloo Bridge, Gray Day · Claude Monet · 1903"><figcaption>Waterloo Bridge, Gray Day · Claude Monet · 1903</figcaption></figure><figure><img src="media/61378.jpg" width="1024" height="722" alt="Waterloo Bridge, London, at Sunset · Claude Monet · 1904"><figcaption>Waterloo Bridge, London, at Sunset · Claude Monet · 1904</figcaption></figure><figure><img src="media/61377.jpg" width="1024" height="657" alt="Waterloo Bridge, London, at Dusk · Claude Monet · 1904"><figcaption>Waterloo Bridge, London, at Dusk · Claude Monet · 1904</figcaption></figure>
+    </w-piece>
+  </w-room>
+  <w-room id="lilies" kind="gallery" width="7" depth="5" height="5" look="modern" sound="none" wall-colour="#ecece5" floor="terrazzo" floor-colour="#c1c0b7" trim="#c8c6b8">
+    <h2>Water Lilies</h2>
+    <p>Water Lilies</p>
+    <w-piece id="Wat160" kind="painting" wall="back" at="7,2.3" scale="5.8" look="none">
+        <h3>Water Lilies (Agapanthus) · Claude Monet · c. 1915–26</h3>
+        <figure><img src="media/Wat160.jpg" width="1024" height="505" alt="Water Lilies (Agapanthus) · Claude Monet · c. 1915–26"><figcaption>Water Lilies (Agapanthus) · Claude Monet · c. 1915–26</figcaption></figure>
+    </w-piece>
+    <w-piece id="Wat143" kind="painting" wall="left" at="5,2.3" scale="5.2" look="none">
+        <h3>Water Lilies · Claude Monet · 1919</h3>
+        <figure><img src="media/Wat143.jpg" width="1024" height="554" alt="Water Lilies · Claude Monet · 1919"><figcaption>Water Lilies · Claude Monet · 1919</figcaption></figure>
+    </w-piece>
+    <w-piece id="Wat27" kind="painting" wall="right" at="5,2.3" scale="3.5" look="none">
+        <h3>Water Lily Pond · Claude Monet · 1900</h3>
+        <figure><img src="media/Wat27.jpg" width="1024" height="907" alt="Water Lily Pond · Claude Monet · 1900"><figcaption>Water Lily Pond · Claude Monet · 1900</figcaption></figure>
+    </w-piece>
+    <w-piece id="bench-134" kind="bench" at="4,5.5">
+        <h3>bench</h3>
+    </w-piece>
+    <w-piece id="bench-135" kind="bench" at="10,5.5">
+        <h3>bench</h3>
+    </w-piece>
+    <w-piece id="quiet" kind="sign" wall="front" at="3,1.55" look="label" text-size="small">
+        <h3>Giverny</h3>
+        <p>Begin at the bridge. Follow its reflection until the horizon disappears.</p>
+    </w-piece>
+    <w-piece id="to-monet" kind="door" wall="front" at="11,1.15">
+        <h3>Monet</h3>
+        <a href="#to-pond">#to-pond</a>
+    </w-piece>
+  </w-room>
+  <w-room id="after" kind="gallery" width="5" depth="4" height="3" look="modern" sound="flute" wall-colour="#a9aaa0" floor="herringbone" floor-colour="#ae875d" ceiling="cornice">
+    <h2>After Impressionism</h2>
+    <p>After Impressionism</p>
+    <w-piece id="A_S1" kind="painting" wall="back" at="3.383336,1.5" scale="1.36" look="wood">
+        <h3>A Sunday on La Grande Jatte — 1884 · Georges Seurat · 1884–86</h3>
+        <figure><img src="media/A_S1.jpg" width="1024" height="682" alt="Seurat holds on to Sunday leisure. His measured dots slow a passing moment almost to a standstill."><figcaption>Seurat holds on to Sunday leisure. His measured dots slow a passing moment almost to a standstill.</figcaption></figure>
+    </w-piece>
+    <w-piece id="Pau11" kind="painting" wall="back" at="6.616664000000001,1.5" scale="1.36" look="wood">
+        <h3>Les Andelys, Côte d’Aval · Paul Signac · 1886</h3>
+        <figure><img src="media/Pau11.jpg" width="1024" height="669" alt="Signac keeps the river light and separates its colours into touches your eye can mix at a distance."><figcaption>Signac keeps the river light and separates its colours into touches your eye can mix at a distance.</figcaption></figure>
+    </w-piece>
+    <w-piece id="m435878" kind="painting" wall="left" at="2.383336,1.5" scale="1.36" look="wood">
+        <h3>Mont Sainte-Victoire · Paul Cézanne · ca. 1902–6</h3>
+        <figure><img src="media/m435878.jpg" width="1024" height="607" alt="Cézanne returns to one mountain. Patches of colour build its weight as well as its light."><figcaption>Cézanne returns to one mountain. Patches of colour build its weight as well as its light.</figcaption></figure>
+    </w-piece>
+    <w-piece id="m436535" kind="painting" wall="left" at="5.616664000000001,1.5" scale="1.36" look="wood">
+        <h3>Wheat Field with Cypresses · Vincent van Gogh · 1889</h3>
+        <figure><img src="media/m436535.jpg" width="1024" height="815" alt="Van Gogh keeps the visible stroke and bends the sky into the rhythm of the cypresses."><figcaption>Van Gogh keeps the visible stroke and bends the sky into the rhythm of the cypresses.</figcaption></figure>
+    </w-piece>
+    <w-piece id="46623" kind="painting" wall="right" at="4,1.5" scale="1.36" look="wood">
+        <h3>Brittany Landscape · Paul Gauguin · 1888</h3>
+        <figure><img src="media/46623.jpg" width="1024" height="812" alt="Gauguin keeps the outdoor motif but gathers the flickering colours into broad, bounded shapes."><figcaption>Gauguin keeps the outdoor motif but gathers the flickering colours into broad, bounded shapes.</figcaption></figure>
+    </w-piece>
+    <w-piece id="dots" kind="sign" wall="front" at="2,1.55" look="label" text-size="small">
+        <h3>1886</h3>
+        <p>Move back until the dots begin to merge. Seurat showed La Grande Jatte at the last group exhibition in 1886.</p>
+    </w-piece>
+    <w-piece id="directions" kind="sign" wall="front" at="8,1.55" look="label" text-size="small">
+        <h3>Beyond the dot</h3>
+        <p>Open each picture for a clue. Which painter makes a mountain feel solid? Which one makes the sky move?</p>
+    </w-piece>
+  </w-room>
+  <w-room id="reading" kind="gallery" width="5" depth="4" height="3" look="library" sound="keys">
+    <h2>The reading room</h2>
+    <p>The reading room</p>
+    <w-piece id="shelf" kind="bookshelf" wall="back" at="1.5,1.2">
+        <h3>Books</h3>
+    </w-piece>
+    <w-piece id="window" kind="window" wall="back" at="8.5,1.5">
+        <h3>Window</h3>
+    </w-piece>
+    <w-piece id="lamp-147" kind="lamp" at="8.7,2">
+        <h3>lamp</h3>
+    </w-piece>
+    <w-piece id="rug-148" kind="rug" at="5,4.5" scale="1.4">
+        <h3>rug</h3>
+    </w-piece>
+    <w-piece id="questions" kind="flashcards" at="3,4.5">
+        <h3>Before you go</h3>
+        <details id="questions-0"><summary>Why did the painters rent rooms in 1874?</summary><p>To exhibit on their own terms without a Salon jury.</p></details><details id="questions-1"><summary>Which picture gave a critic his joke?</summary><p>Monet’s Impression, Sunrise.</p></details><details id="questions-2"><summary>Who exhibited all eight times?</summary><p>Camille Pissarro.</p></details><details id="questions-3"><summary>Who brought dots to the last show?</summary><p>Seurat and Signac.</p></details>
+    </w-piece>
+    <w-piece id="recall" kind="flashcards" at="7,4.5">
+        <h3>Name the painter</h3>
+        <details id="recall-Gus9"><summary>Paris Street, Rainy Day</summary><p>Gustave Caillebotte</p></details><details id="recall-53532"><summary>Woman Ironing</summary><p>Edgar Degas</p></details><details id="recall-The_C1"><summary>The Cradle</summary><p>Berthe Morisot</p></details><details id="recall-52163"><summary>Children Playing on the Beach</summary><p>Mary Cassatt</p></details><details id="recall-loge1"><summary>La Loge</summary><p>Auguste Renoir</p></details><details id="recall-frost1"><summary>Hoarfrost</summary><p>Camille Pissarro</p></details><details id="recall-62641"><summary>First Snow at Veneux-Nadon</summary><p>Alfred Sisley</p></details><details id="recall-Imp1"><summary>Impression, Sunrise</summary><p>Claude Monet</p></details>
+    </w-piece>
+    <w-piece id="shows" kind="book" at="5,6.6">
+        <h3>Eight exhibitions</h3>
+        <article id="shows-0"><h4>1874 · Boulevard des Capucines</h4><p>The artists rent Nadar’s former premises and bypass the Salon jury. A critic seizes on the word Impression in Monet’s title.</p></article><article id="shows-1"><h4>1876 · Rue Le Peletier</h4><p>At the galleries of Paul Durand-Ruel, a newcomer gives everyday labour the scale of a grand subject. Caillebotte shows the floor scrapers.</p></article><article id="shows-2"><h4>1877 · Rue Le Peletier</h4><p>Caillebotte helps organise the show and exhibits his rainy Paris street. Compare the paving stones with the floorboards of the previous year.</p></article><article id="shows-3"><h4>1879 · Avenue de l’Opéra</h4><p>Mary Cassatt makes her debut with the group. Morisot misses this exhibition, the only one of the eight that she skips.</p></article><article id="shows-4"><h4>1880 · Rue des Pyramides</h4><p>Monet, Renoir and Sisley are absent. A shared exhibition never meant an agreement to show only here.</p></article><article id="shows-5"><h4>1881 · Boulevard des Capucines</h4><p>Degas shows the Little Dancer Aged Fourteen in wax, dressed in real fabric. The girl steps out of the flat rehearsal rooms you saw downstairs.</p></article><article id="shows-6"><h4>1882 · Rue Saint-Honoré</h4><p>The landscapes are back. Monet and Sisley show again, while Degas and Cassatt stay away. Try making a list of the people you would call Impressionists now.</p></article><article id="shows-7"><h4>1886 · Rue Laffitte</h4><p>Pissarro brings a new generation into the last exhibition. Seurat shows La Grande Jatte. Its small, deliberate marks suggest a future for broken colour.</p></article>
+    </w-piece>
+    <w-piece id="visit-list" kind="list" wall="left" at="4,1.5">
+        <h3>Paris and beyond</h3>
+        <ul><li id="visit-list-0">Musée d’Orsay<small>Stand in front of the floor scrapers. How close are your feet to the boards?</small></li><li id="visit-list-1">Musée de l’Orangerie<small>Walk the oval rooms in both directions. Where does one panel end?</small></li><li id="visit-list-2">Musée Marmottan Monet<small>Look for the orange sun and its broken path on the water.</small></li><li id="visit-list-3">Giverny · outside Paris<small>Visit Monet’s garden. Compare the view from the bridge with the bridge seen from shore.</small></li></ul>
+    </w-piece>
+    <w-piece id="memory" kind="slate" wall="back" at="5,1.5">
+        <h3>Which picture stayed with you?</h3>
+    </w-piece>
+  </w-room>
+</w-floor>
+</w-world>

@@ -1,0 +1,124 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Kind library</title>
+<w-world time="day">
+<h1>Kind library</h1>
+<w-floor n="1">
+  <w-room id="hall" kind="hall" width="4" depth="4" look="gallery">
+    <h2>Hall</h2>
+  </w-room>
+  <w-room id="showroom" kind="gallery" width="9" depth="8" height="4" look="gallery">
+    <h2>Showroom</h2>
+    <w-piece id="sign" kind="sign" wall="left" at="0.95,1.5">
+        <h3>Sign</h3>
+        <p>Take a moment. What can wait until tomorrow?</p>
+    </w-piece>
+    <w-piece id="note" kind="note" wall="left" at="2.55,1.5">
+        <h3>Note</h3>
+        <p>Take a moment. What can wait until tomorrow?</p>
+    </w-piece>
+    <w-piece id="card" kind="card" wall="left" at="4.05,1.5">
+        <h3>Berry pancakes</h3>
+        <p>**20 minutes · serves two**</p><p>## Ingredients<br>- 120 g flour<br>- 1 tsp baking powder<br>- 1 egg<br>- 150 ml milk<br>- 1 tbsp melted butter<br>- Fresh berries and maple syrup</p><p>## Method<br>1. Mix the flour and baking powder.<br>2. Whisk the egg with the milk and butter.<br>3. Stir together and ladle into a warm pan.<br>4. Flip when bubbles appear. Serve with berries and syrup.</p>
+        <img src="demo/images/berries.jpg" alt="Berry pancakes">
+        <a href="https://commons.wikimedia.org/wiki/Category:Pancakes">https://commons.wikimedia.org/wiki/Category:Pancakes</a>
+    </w-piece>
+    <w-piece id="slate" kind="slate" wall="left" at="15,1.5">
+        <h3>What is on your mind today as you look back at the week and plan the one ahead?</h3>
+        <p>Take a moment. What can wait until tomorrow?</p>
+    </w-piece>
+    <w-piece id="list" kind="list" wall="back" at="2,1.5">
+        <h3>List</h3>
+        <ul><li id="list-0">Sketch the ridge<small>Follow the path by the lake, then turn left at the bridge.</small></li><li id="list-1">Pack a picnic<small>Follow the path by the lake, then turn left at the bridge.</small></li></ul>
+    </w-piece>
+    <w-piece id="board" kind="board" wall="back" at="4.4,1.5" flag>
+        <h3>Board</h3>
+        <ul><li id="board-0">Sketch the ridge<small>Follow the path by the lake, then turn left at the bridge.</small></li><li id="board-1" data-done>Pack a picnic<small>Follow the path by the lake, then turn left at the bridge.</small></li></ul>
+    </w-piece>
+    <w-piece id="clock" kind="clock" wall="back" at="7,1.5">
+        <h3>Clock</h3>
+    </w-piece>
+    <w-piece id="window" kind="window" wall="back" at="9,1.5">
+        <h3>window</h3>
+    </w-piece>
+    <w-piece id="bookshelf" kind="bookshelf" wall="back" at="11,1.5">
+        <h3>bookshelf</h3>
+    </w-piece>
+    <w-piece id="painting" kind="painting" wall="back" at="13.7,1.5">
+        <h3>Painting</h3>
+        <figure><img src="demo/images/lake-at-dawn.svg" alt="lake at dawn"><figcaption>lake at dawn</figcaption></figure><figure><img src="demo/images/pine-ridge.svg" alt="pine ridge"><figcaption>pine ridge</figcaption></figure><figure><img src="demo/images/orchard.svg" alt="orchard"><figcaption>orchard</figcaption></figure>
+    </w-piece>
+    <w-piece id="gallery" kind="gallery" wall="back" at="16,1.5">
+        <h3>Gallery</h3>
+        <figure><img src="demo/images/lake-at-dawn.svg" alt="lake at dawn"><figcaption>lake at dawn</figcaption></figure><figure><img src="demo/images/pine-ridge.svg" alt="pine ridge"><figcaption>pine ridge</figcaption></figure><figure><img src="demo/images/orchard.svg" alt="orchard"><figcaption>orchard</figcaption></figure>
+    </w-piece>
+    <w-piece id="easel" kind="easel" at="2,3.7">
+        <h3>Easel</h3>
+        <p>Take a moment. What can wait until tomorrow?</p>
+    </w-piece>
+    <w-piece id="book" kind="book" at="4.5,3.7">
+        <h3>Guestbook</h3>
+        <article id="book-a"><h4>At dawn</h4><p>A heron takes flight across the lake.</p></article>
+    </w-piece>
+    <w-piece id="flashcards" kind="flashcards" at="7,3.7">
+        <h3>Flashcards</h3>
+        <details id="flashcards-0"><summary>Sketch the ridge</summary><p>Follow the path by the lake, then turn left at the bridge.</p></details><details id="flashcards-1"><summary>Pack a picnic</summary><p>Follow the path by the lake, then turn left at the bridge.</p></details>
+    </w-piece>
+    <w-piece id="timer" kind="timer" at="11,3.7">
+        <h3>Timer</h3>
+        <time datetime="PT12M">12 minutes</time>
+    </w-piece>
+    <w-piece id="frame" kind="frame" at="13.5,3.7">
+        <h3>Frame</h3>
+        <figure><img src="demo/images/lake-at-dawn.svg" alt="lake at dawn"><figcaption>lake at dawn</figcaption></figure><figure><img src="demo/images/pine-ridge.svg" alt="pine ridge"><figcaption>pine ridge</figcaption></figure><figure><img src="demo/images/orchard.svg" alt="orchard"><figcaption>orchard</figcaption></figure>
+    </w-piece>
+    <w-piece id="photobook" kind="photobook" at="16,3.7">
+        <h3>Photobook</h3>
+        <figure><img src="demo/images/lake-at-dawn.svg" alt="lake at dawn"><figcaption>lake at dawn</figcaption></figure><figure><img src="demo/images/pine-ridge.svg" alt="pine ridge"><figcaption>pine ridge</figcaption></figure><figure><img src="demo/images/orchard.svg" alt="orchard"><figcaption>orchard</figcaption></figure>
+    </w-piece>
+    <w-piece id="lamp" kind="lamp" at="3,8">
+        <h3>lamp</h3>
+    </w-piece>
+    <w-piece id="plant" kind="plant" at="6,8">
+        <h3>plant</h3>
+    </w-piece>
+    <w-piece id="table" kind="table" at="12,8">
+        <h3>table</h3>
+    </w-piece>
+    <w-piece id="bench" kind="bench" at="15,8">
+        <h3>bench</h3>
+    </w-piece>
+    <w-piece id="tree" kind="tree" at="3,12.5">
+        <h3>tree</h3>
+    </w-piece>
+    <w-piece id="rock" kind="rock" at="5,12.5">
+        <h3>rock</h3>
+    </w-piece>
+    <w-piece id="flowers" kind="flowers" at="7,12.5">
+        <h3>flowers</h3>
+    </w-piece>
+    <w-piece id="lamppost" kind="lamppost" at="11,12.5">
+        <h3>lamppost</h3>
+    </w-piece>
+    <w-piece id="hedge" kind="hedge" at="13,12.5">
+        <h3>hedge</h3>
+    </w-piece>
+    <w-piece id="rug" kind="rug" at="15.2,12.5">
+        <h3>rug</h3>
+    </w-piece>
+    <w-piece id="video" kind="video" wall="right" at="2.7,1.5">
+        <h3>Video</h3>
+        <video src="demo/sunset.webm" controls loop></video><p>Sun over the water</p>
+    </w-piece>
+    <w-piece id="door" kind="door" wall="front" at="16.65,1.15">
+        <h3>Door</h3>
+        <a href="#landing">#landing</a>
+    </w-piece>
+  </w-room>
+</w-floor>
+<w-floor n="2">
+  <w-room id="landing" kind="hall" width="4" depth="4" look="gallery">
+    <h2>Floor 2</h2>
+  </w-room>
+</w-floor>
+</w-world>
