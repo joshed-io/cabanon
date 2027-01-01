@@ -84,6 +84,12 @@ export function asWidget(t: Thing, id: string): Widget {
     decor: !shape && !['clock', 'timer', 'table'].includes(type) ? (type as DecorType) : undefined,
   };
 }
+// Until the service stores positions, translate at the wire boundary only.
+export function hallPlace(p:Place, extension:number, writing=false):Place {
+  if(p.surface==='right') return {...p,x:p.x+(writing?-extension:extension)};
+  if(p.surface===(writing?'back':'end')) return {...p,surface:writing?'end':'back'};
+  return p;
+}
 export function project(s: Snapshot, cache: WeakMap<Thing, Widget> = new WeakMap(), floor = 1): World {
   const destinations = s.rooms.filter(r => r.kind === 'hall')
     .sort((a,b) => (a.floor ?? 1) - (b.floor ?? 1))
@@ -91,7 +97,10 @@ export function project(s: Snapshot, cache: WeakMap<Thing, Widget> = new WeakMap
   const input = s.rooms.filter(r => (r.floor ?? 1) === floor);
   const saved = input.find(r => r.kind === 'hall')!.x === undefined;
   const {rooms:rows, openings} = saved ? corridor(input) : {rooms:input, openings:(s.openings ?? []).filter(o=>input.some(r=>r.id===o.from))};
-  const things = s.things.filter(t => rows.some(r => r.id === t.place.room));
+  const landing=rows.find(r=>r.kind==='hall')!;
+  const extension=2*(landing.depth-input.find(r=>r.id===landing.id)!.depth);
+  const things = s.things.filter(t => rows.some(r => r.id === t.place.room))
+    .map(t=>saved && t.place.room===landing.id ? {...t,place:hallPlace(t.place,extension)}:t);
   const rooms = rows.map((row) => ({
     ...row,
     style: resolveStyle({ base: row.style, ...row.finishes }, 'cabin'),

@@ -1,7 +1,7 @@
 import type { Content, Place, Room, RoomRow, Thing } from '../src/world/schema';
 export const epsilon: number;
 export function nearest(room: Room, things: Thing[], kind: string, place: Place, skip?: string, boxes?: Map<string, Dimensions>, dims?: Dimensions, content?: Content | null, look?: string): Place | undefined;
-export type Space = Room & { doors: [string,number][]; len?: number; side?: 'north'|'south'; start?: number };
+export type Space = Room & { doors: [string,number,number?,boolean?][]; len?: number };
 export function spaces(rooms: (Room | RoomRow)[], openings?: import("../src/world/schema").Opening[]): Map<string, Space>;
 export function obstruction(room: Room, kind: string, place: Place): string;
 export type Dimensions = [number, number];

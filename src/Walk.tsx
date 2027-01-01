@@ -4,7 +4,7 @@ import { startFrom, useSaving } from './account/resume';
 import { Game, isPixelMode } from './game/Game';
 import { loadSettings } from './settings';
 import type { Source } from './source/types';
-import { project, type Snapshot } from './world/schema';
+import { hallPlace, type Place, project, type Snapshot } from './world/schema';
 import { useGame } from './game/store';
 import { libraryWorld, sampleWorld, sampleEdit } from './world/samples';
 import { follow, snapshot } from './world/live';
@@ -101,6 +101,14 @@ function ActiveFloor({ data, id, source, error }: { data: Snapshot; id?: string;
   }, [landing]);
   const floor = landing?.floor ?? 1;
   const world = useMemo(() => project(data, cache, floor), [data, cache, floor]);
+  const wireSource=useMemo<Source>(() => {
+    if(!id || landing?.x!==undefined || !landing) return source;
+    const extension=2*(world.hall.depth-landing.depth);
+    return {...source,write(name,args){
+      const p=(args as {place?:Place}).place;
+      return source.write(name,p?.room===landing.id ? {...args,place:hallPlace(p,extension,true)}:args);
+    }};
+  },[source,id,landing,world.hall.depth]);
   const params = new URLSearchParams(location.search);
   const asked = params.get('pixels');
   const pixels = data.settings.pixels || loadSettings().pixels;
@@ -109,7 +117,7 @@ function ActiveFloor({ data, id, source, error }: { data: Snapshot; id?: string;
     <>
       <Game
         savedWorldId={id}
-        source={source}
+        source={wireSource}
         world={world}
         pixels={isPixelMode(asked) ? asked : pixels}
         start={source.id === 'library' ? layout => ({...layout.plans[0]!.entry,pitch:0}) : startFrom(saved)}

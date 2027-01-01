@@ -47,7 +47,7 @@ export function RoomSound({ saved }: { saved: boolean }) {
                 {Array.from({ length: 19 }, (_, i) => <option key={i} value={i + 2}>{2 * (i + 2)} m</option>)}
               </select>
             </label>
-            <label>Minimum length
+            <label>Minimum depth
               <select id="hall-length" value={room.minLength ?? 0} disabled={saving}
                 onChange={e => void choose(room.id, { minLength: Number(e.currentTarget.value) })}>
                 <option value={0}>Automatic</option>
@@ -63,7 +63,7 @@ export function RoomSound({ saved }: { saved: boolean }) {
             </select>
           </label>
         </div>
-        {room.kind === 'hall' && <small className="muted">Currently {layout.hall.len * 2} m long. The hall always fits the foyer and side rooms.</small>}
+        {room.kind === 'hall' && <small className="muted">Currently {layout.hall.len * 2} m long. Depth includes space for all side rooms.</small>}
       </>}
       {error && <span role="alert" ref={el => { el?.scrollIntoView({ block: 'nearest' }); }}>{error}</span>}
       {room.kind !== "yard" && (saved || source.id === "library") && <details className="finishes">
