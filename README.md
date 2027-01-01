@@ -55,7 +55,7 @@ The bottom bar keeps movement and Q in place. Gold keys follow the centre square
 | `W` `A` `S` `D`, arrows | Move. Left and right arrows turn. `Shift` runs. |
 | Mouse | Look, after clicking the view or pressing `Q`. `Q` or `Esc` frees the mouse; `Q` again takes it back, where the browser allows it (otherwise click the view). |
 | `E`, `Enter`, click | Use what the centre square is on: it must be on the thing itself (or within 5 cm of it), with nothing in front, and within 3.6 m measured along the floor for wall pieces and from the eye for other pieces. `E` again closes it. Tab moves into its text field, where letters are text. |
-| `P` | Pair or arrange a door. E or click travels through it, even while carrying. |
+| `P` | Edit the targeted piece, including door pairing. E or click travels through it, even while carrying. |
 | `F` | Full screen on and off (or the Full screen button at the top). `Esc` also leaves it. |
 | `M` | The map. Choose any floor’s landing or room by button, or click the current floor plan. Choose a flagged piece below the plan to stand in front of it. |
 | `B` | Browse the catalogue by content shape and pick something to carry. |
@@ -63,7 +63,7 @@ The bottom bar keeps movement and Q in place. Gold keys follow the centre square
 | `+` / `−`, `R` | Hold to resize from 25% to 600% by 10 percentage points or turn a floor piece clockwise by 90°. |
 | `Esc` | Cancel a carry or close the open panel. When the mouse is free, hands empty and full screen off, save your place and leave. |
 
-Open a piece with **E** to change its look or delete it with confirmation. Expand **Arrange** at the bottom of any piece for these actions. Words and answers open for reading. Choose Edit to replace the reading with the original text. Save with Ctrl or Command + Enter. Escape keeps a draft until close, Cancel discards it. Line breaks, headings, bold, italics and lists carry through to written faces. Signs grow where there is room. Read the full text with E. Looks keep the content and must fit the current surface. You can walk or use the map while carrying. The original stays in place until you drop it. The whole hall takes pieces, including the passage and far wall. Leave doorways clear. A red preview explains the refusal and shows Esc to cancel. The yard plot still has fixed boundaries.
+Choose **Edit** beside Close, or press **P** while facing a piece. Change the title on any piece, text and link on words, each photo’s caption, video playback and caption, or the door at the other end. Save with the button or Ctrl or Command + Enter. Save stays in Edit. Back or Escape returns to the reading and keeps drafts until close. Cancel discards unsaved fields. Frame and sign finishes and **Show as** save immediately. Delete names the whole piece and asks first. Line breaks, headings, bold, italics and lists carry through to written faces. Signs grow where there is room. Read the full text with E. Looks keep the content and must fit the current surface. You can walk or use the map while carrying. The original stays in place until you drop it. The whole hall takes pieces, including the passage and far wall. Leave doorways clear. A red preview explains the refusal and shows Esc to cancel. The yard plot still has fixed boundaries.
 
 Inside a dialog, Tab cycles through its controls. Use Space to tick, Enter to choose and Ctrl or ⌘ with Enter to submit text. In the catalogue, type to filter, press Down to reach the pieces, then use the arrows and Enter to take one. Close with the button, a click outside, Escape or the same letter (E, M or B) outside a field. In full screen, use the letter or button to stay full screen if your browser reserves Escape.
 
@@ -96,10 +96,18 @@ The first checks movement, turning and pointer release and return around the map
 - `walk:w:1` holds W until displacement reaches at least one metre. `turn:ArrowLeft:0.5` uses radians. `approach:w` holds W until something comes into reach under the crosshair. These use real keyboard input and fail after eight seconds if blocked. Expect overshoot on slow machines.
 - `list` prints room and widget IDs. `goto:salon` and `face:welcome` reposition the player directly. Use these for setup, never as evidence a route is walkable.
 - `stand:x:z:yaw:pitch` sets up an exact test view in world metres and radians. In saved mode, `places` prints stored placements after checking every id reached the scene, `extend` adds a seven-cell room over MCP and `refuse` simulates a conflict on the next player create. Try `pnpm play saved q door:study b type:note ArrowDown Enter shot stand:26:24:0:0 g places extend reload places shot`.
-- In saved mode, `pnpm play saved q notice:short shot notice:room shot notice:long shot notice:near shot notice:edge shot` writes to one local Study sign over MCP. The first three keep the same viewpoint. The last two test a nearby clock and a wall edge. Each waits for the text and footprint via `window.__wc.writing(id)`. Open with E, then use `click:Edit Control+a type:Welcome Enter type:everyone Control+Enter shot Escape shot`.
 - `width:400` changes the viewport width in CSS pixels. Each step prints the visible key labels. Check the caps in order with `pnpm play demo keys:WASD,Shift,Q,Esc q see:up keys:WASD,Shift,Q,E,G,P width:1280 shot width:400 shot m keys:`. An empty `keys:` checks that the bar is hidden.
-- `shot` saves a PNG under ignored `shots/`. `reload` refreshes the page. `events` reads recent edits in saved mode. In saved mode, `leave` presses Escape and waits for the menu, and `resume` re-enters the world in Retro. Use `arrange` to expand the actions in a widget dialog. Each step reports the pose (x, z, yaw, pitch), target, crosshair, carry status and placement reason, pointer lock and panel state. Check these alongside the picture. Retro with fixed resolution is for functional checks. Judge Smooth on real hardware.
+- In saved mode, `pnpm play saved q notice:short shot notice:room shot notice:long shot notice:near shot notice:edge shot` writes to one local Study sign over MCP. The first three keep the same viewpoint. The last two test a nearby clock and a wall edge. Each waits for the text and footprint via `window.__wc.writing(id)`. Open with E, then use `edit fill:Text:Welcome Enter type:everyone Control+Enter shot Escape Escape shot`.
+- `shot` saves a PNG under ignored `shots/`. `reload` refreshes the page. `events` reads recent edits in saved mode. In saved mode, `leave` presses Escape and waits for the menu, and `resume` re-enters the world in Retro. Use `edit` in a piece dialog or `p` from the room. The state includes `editing` and the save result. Use `fill:Title:Moonlight` or `"fill:Caption 1:Sunrise"` for a labelled field. In saved mode `editors` places a note, gallery, bench and door (ref `link`) in Study. Use `pair` with the full destination label and `inspect` to read the open piece over MCP. Each step reports the pose (x, z, yaw, pitch), target, crosshair, carry status and placement reason, pointer lock and panel state. Check these alongside the picture. Retro with fixed resolution is for functional checks. Judge Smooth on real hardware.
 In saved mode, `painting` uploads a yellow sun on blue over MCP, hangs it in the study and faces it after the live update.
+
+### Edit a piece
+
+```sh
+pnpm play demo see:Oly1 e edit shot click:oak click:black fill:Title:Moonlight click:Save shot Escape shot Escape shot p width:400 shot
+pnpm play saved foyer editors see:note e edit fill:Title:Plan fill:Text:Tomorrow click:Save inspect events Escape Escape see:gallery p 'fill:Caption 1:Fruit' 'fill:Caption 2:Nuts' click:Save inspect events Escape Escape see:link p 'pair:Floor 1 · Hall · Shortcut' click:Save inspect events Escape Escape through see:door through
+pnpm play saved dates:timeline p 'click:calendar Move to desk' inspect events 'click:timeline Move to wall' inspect events
+```
 
 ## Room finishes
 
@@ -128,13 +136,13 @@ pnpm play saved heights stand:29:24:3.142:0.14 shot stand:29:24:0:0.14 shot stan
 
 ## Floors
 
-Opening a new floor adds a pair of doors by the foyer entrances. In an existing world, use B → Door and G to place one on each wall you want to connect. Aim at one, press E and choose the other by floor and room. Use P to change a connection. Deleting one leaves its partner shut.
+Opening a new floor adds a pair of doors by the foyer entrances. In an existing world, use B → Door and G to place one on each wall you want to connect. Aim at one, press P, choose the other by floor and room and Save. Deleting one leaves its partner shut.
 
 The play step `through` presses E and waits for the step and fade. `through:click` clicks with the pointer captured. In saved mode `foyer` adds a door and card in the hall and `finddoor:study` faces the first door in Study.
 
 ```sh
 pnpm play saved q upstairs stand:17:24:0:0 approach:w shot through shot stand:3:15:0:0 shot through:click shot stand:20:23:0:0 e shot Escape g stand:17:23:0:0 through g events reload shot
-pnpm play saved q foyer see:card e shot Escape g Escape m click:Study b type:door ArrowDown Enter g events finddoor:study e shot "click:Floor 1 · Hall · Shortcut" Escape shot through see:door through finddoor:study p arrange click:Delete… "click:Confirm delete" see:door e shot
+pnpm play saved q foyer see:card e shot Escape g Escape m click:Study b type:door ArrowDown Enter g events finddoor:study p shot "pair:Floor 1 · Hall · Shortcut" click:Save Escape Escape shot through see:door through finddoor:study p "click:Delete this door…" "click:Confirm delete this door" see:door e shot
 pnpm play library q exhibit:door:empty shot exhibit:door:typical shot through exhibit:door:full shot through:click
 ```
 
@@ -180,7 +188,7 @@ Replay with `pnpm play library q m click:bench shot l materials shot l shot m cl
 
 ## Lists and dates
 
-Use **checklist** for tasks, **list** for plain lines and **board** for a mix. The clipboard and the plain list grow around their centre and show the remaining overflow. The clipboard counts completed tasks. A sign's words are its face: its title shows only while it has no words. A **slate** keeps the question above the chalk writing. **Upcoming** shows deadlines nearest first. Timeline, month and the desk calendar share the same [dated entries](docs/world-format.md). Arrange → Change look labels the switches that move between a desk and a wall.
+Use **checklist** for tasks, **list** for plain lines and **board** for a mix. The clipboard and the plain list grow around their centre and show the remaining overflow. The clipboard counts completed tasks. A sign's words are its face: its title shows only while it has no words. A **slate** keeps the question above the chalk writing. **Upcoming** shows deadlines nearest first. Timeline, month and the desk calendar share the same [dated entries](docs/world-format.md). Edit → Show as labels the switches that move between a desk and a wall.
 
 Open `/?library` at the entrance of one 18 × 16 m showroom. Walk the centre aisle, or press **M** and choose a kind under **Go to an exhibit**. **T** cycles Typical → Full → Empty in place. Each set keeps its edits until refresh. The three videos, six frame finishes and linked doors stay available throughout. The shut and upward doors are beside the entrance. Go upstairs for the return door.
 
@@ -196,12 +204,12 @@ pnpm play saved q m click:Study sign:repeat shot sign:apart shot
 
 ## Study and counters
 
-Choose Sign in B and use E → Arrange → Change look for plaque, banner, chalk or neon. The Library shows all four finishes on the Words wall. The catalogue, Library and MCP share 46 kinds. Migration 0010 converts saved posters and chalkboards to signs and journal lines to dated diary pages. See [the MCP examples](docs/mcp.md#signs-study-and-counters).
+Choose Sign in B and use E → Edit for plaque, banner, chalk or neon. The Library shows all four finishes on the Words wall. The catalogue, Library and MCP share 46 kinds. Migration 0010 converts saved posters and chalkboards to signs and journal lines to dated diary pages. See [the MCP examples](docs/mcp.md#signs-study-and-counters).
 
 In saved play, `migrate` seeds the three retired kinds in a disposable local Study and replays migrations 0010 and 0011. The diary shows the day of a player entry without its timestamp or player signature. Unrecognised dates show “Undated” on the desk and keep the original label in the panel. Use `migrate:undated` to try the label `today`. Open the converted pieces and edit the banner with this walk.
 
 ```sh
-pnpm play saved migrate q m click:Study see:poster shot e shot click:Edit Control+a type:Revised Control+Enter shot Escape see:chalkboard shot e shot Escape see:journal:0.85 shot e shot
+pnpm play saved migrate q m click:Study see:poster shot e shot edit fill:Text:Revised Control+Enter shot Escape Escape see:chalkboard shot e shot Escape see:journal:0.85 shot e shot
 pnpm play library q shot m click:sign shot see:sign-banner shot see:sign-chalk shot see:sign-neon shot exhibit:slate shot b type:poster shot
 ```
 
@@ -237,13 +245,13 @@ pnpm play library q width:400 exhibit:frame:typical e shot maximize shot Escape 
 
 Wood has a dark walnut rail and a fine brass inner line. Gilt has an old gold ridge and a shadowed cove. Oak is bevelled with a dark inner edge. Soft black and warm white share a linen-coloured mount. None leaves just the dark board. The [mouldings](src/widgets/painting/moulding.ts) follow the same trim as placement, with vertex colours baked into the room.
 
-In the Library look on the right wall next to the videos for six finishes on the same print. Use **E → Arrange → Change look** for the swatches. With a painting, gallery or desk frame in hand, press **C** to cycle, **G** to place or **Esc** to cancel. The catalogue starts with wood and remembers the last chosen frame for this visit. See [measurements and MCP](docs/mcp.md#hanging-photos).
+In the Library look on the right wall next to the videos for six finishes on the same print. Use **E → Edit** for the swatches. With a painting, gallery or desk frame in hand, press **C** to cycle, **G** to place or **Esc** to cancel. The catalogue starts with wood and remembers the last chosen frame for this visit. See [measurements and MCP](docs/mcp.md#hanging-photos).
 
 `frames:row:6` views the comparison from six metres. `frames:oak` faces one sample. In saved play, `finish:ref:look` verifies the saved finish over MCP.
 
 ```sh
 pnpm play library q frames:row:6 shot frames:row:3.8 shot frames:wood shot frames:gilt shot frames:black shot frames:white shot frames:oak shot frames:none shot
-pnpm play saved q photos door:study walk:w:2 see:square g c c c c c hang:3.8:1.5 shot g finish:square:none shot e arrange "click:Change look" shot click:gilt finish:square:gilt shot see:desk shot e arrange "click:Change look" click:black finish:desk:black see:desk shot see:label e arrange "click:Change look" "click:Sign · neon" finish:label:neon see:label shot b type:painting ArrowDown Enter shot Escape
+pnpm play saved q photos door:study walk:w:2 see:square g c c c c c hang:3.8:1.5 shot g finish:square:none shot e edit shot click:gilt Escape Escape finish:square:gilt shot see:desk shot e edit click:black Escape Escape finish:desk:black see:desk shot see:label e edit click:neon Escape Escape finish:label:neon see:label shot b type:painting ArrowDown Enter shot Escape
 ```
 
 [Painting and gallery](docs/world-format.md#hanging-photos) take their shape from the first picture. The preview shows the width and height in metres. Pictures, sounds and videos share 300 slots. A 60-photo room uses 60 of the 400 thing slots.
@@ -274,7 +282,7 @@ Edit [texts and selections](src/world/exhibition.ts) and [catalogue](src/world/a
 pnpm play demo see:welcome shot door:salon walk:w:3 loaded:20 pitch:0.45 shot door:refused walk:w:3.5 loaded:28 shot door:opening walk:w:3.5 loaded:36 shot see:Imp1 e shot
 pnpm play demo see:up through shot door:monet walk:w:3.5 loaded:6 shot door:renoir walk:w:3.5 loaded:13 shot door:degas walk:w:3.5 loaded:19 shot door:rivers walk:w:3.5 loaded:25 shot door:gaze walk:w:3.5 loaded:32 shot door:caillebotte walk:w:3.5 loaded:38 shot see:monet-life shot e shot
 pnpm play gallery see:up through door:monet walk:w:3.5 loaded:6 see:to-pond through loaded:3 shot door:lilies walk:w:3.5 shot door:series walk:w:3.5 loaded:10 shot walk:w:11 shot see:bridge e shot Escape door:after walk:w:3.5 loaded:15 shot door:reading walk:w:3.5 shot see:quiz:1 e shot Escape m shot click:Garden shot
-pnpm play demo m "click:The reading room" see:visit-list e tick shot Escape see:memory e click:Edit type:Sunrise "click:Save text" shot Escape see:memory g shot Escape reload m "click:The reading room" see:memory e shot Escape see:visit-list e shot
+pnpm play demo m "click:The reading room" see:visit-list e tick shot Escape see:memory e edit fill:Text:Sunrise click:Save shot Escape Escape see:memory g shot Escape reload m "click:The reading room" see:memory e shot Escape see:visit-list e shot
 pnpm play saved salon:dense loaded:8 shot salon:airy loaded:8 shot see:art0 g above shot g places goto:study shot
 node scripts/draw-calls.mjs --salon --budget
 node scripts/draw-calls.mjs --demo --budget
@@ -284,7 +292,7 @@ With a built server running, `--salon` measures the doorway and perimeter includ
 
 ## Video on the wall
 
-Choose **video** on the Library map. The middle sunset loops silently. On the right, E or click plays and pauses the film. On the left, E opens the missing file's panel. P opens the large player, mode, caption and Arrange. Upload files through MCP. See [video on the wall](docs/mcp.md#video-on-the-wall) for file limits, aspect ratios and FFmpeg commands.
+Choose **video** on the Library map. The middle sunset loops silently. On the right, E or click plays and pauses the film. On the left, E opens the missing file's panel. P opens Edit for playback and caption. Back shows the large player. Upload files through MCP. See [video on the wall](docs/mcp.md#video-on-the-wall) for file limits, aspect ratios and FFmpeg commands.
 
 The local fixture is an eight-second 320×180 VP9/Opus WebM generated with FFmpeg using a moving sun, waves and a quiet 440 Hz test tone. The Library prefers this WebM when `canPlayType` reports VP9 and Opus support. Otherwise it uses the H.264/AAC copy if supported. Rebuild that copy with:
 
@@ -299,7 +307,7 @@ In saved play, `videos` uploads two copies and a neighbouring painting. `mode:re
 ```sh
 # Optional for slow software renderers. Keep the viewport, reduce pixel density and use software compositing.
 export PLAY_SOFTWARE=1
-pnpm play saved q videos door:study walk:w:3 see:loop screen:loop:loop shot see:film screen:film:poster e screen:film:playing e screen:film:paused e screen:film:poster goto:study walk:s:4 screen:all:away walk:w:4 see:loop screen:loop:loop screen:film:poster mode:loop:play p 'click:Silent loop' Escape screen:loop:loop see:still e shot Escape
+pnpm play saved q videos door:study walk:w:3 see:loop screen:loop:loop shot see:film screen:film:poster e screen:film:playing e screen:film:paused e screen:film:poster goto:study walk:s:4 screen:all:away walk:w:4 see:loop screen:loop:loop screen:film:poster mode:loop:play p 'click:Silent loop' click:Save Escape Escape screen:loop:loop see:still e shot Escape
 pnpm play saved q six goto:study screen:all:six shot
-pnpm play library q exhibit:video:empty shot e shot Escape exhibit:video:full p shot Escape exhibit:video:typical shot
+pnpm play library q exhibit:video:empty shot e shot Escape exhibit:video:full p shot Escape Escape exhibit:video:typical shot
 ```

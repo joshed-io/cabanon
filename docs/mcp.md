@@ -191,7 +191,7 @@ ffmpeg -i input.mov -t 8 -vf scale=-2:720 -an -c:v libx264 -pix_fmt yuv420p -mov
 ffmpeg -i input.mov -vf scale=-2:720 -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart film.mp4
 ```
 
-Default `loop` is silent. The nearest six loops run in the current room and others show their first frame. With `play`, E or click plays or pauses one film with sound. The room quiets while the film plays. Ending restores the poster and leaving stops playback. P opens native controls, caption, mode and Arrange. Use `set_content` with the full content to change mode remotely. Uploads come through MCP.
+Default `loop` is silent. The nearest six loops run in the current room and others show their first frame. With `play`, E or click plays or pauses one film with sound. The room quiets while the film plays. Ending restores the poster and leaving stops playback. P opens Edit for playback and caption. Back shows the large player. Use `set_content` with the full content to change mode remotely. Uploads come through MCP.
 
 ## Room finishes
 

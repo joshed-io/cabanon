@@ -18,7 +18,7 @@ Each thing has its own id, optional unique ref, title, flag, kind, content and p
 
 A `door` stands on any supported indoor wall. Its 1.2 × 2.3 m footprint scales with size. Set y to 1.15 × size, or omit both coordinates for automatic placement. Opening a floor creates a reciprocal pair by the two foyer entrances, trying left, right and front in order. A full foyer or insufficient capacity refuses the whole operation. Existing floors stay as they are.
 
-E or click travels to the door in `content.to`, facing into its room one metre from the face. Obstacles trigger a search in 5 cm rings. Walking into a door has no effect. P opens pairing and Arrange. A missing destination leaves a shut door with the same panel on E. M still reaches every floor. See [pairing by ref](mcp.md#wall-doors).
+E or click travels to the door in `content.to`, facing into its room one metre from the face. Obstacles trigger a search in 5 cm rings. Walking into a door has no effect. P opens Edit for two-way pairing. A missing destination leaves a shut door with the same panel on E. M still reaches every floor. See [pairing by ref](mcp.md#wall-doors).
 
 ## Hall coordinates
 
@@ -39,8 +39,8 @@ For the exact length and openings, use `spaces(get_world.rooms)` in [shared/spac
 | number | Label, value, optional maximum and unit | Set or change by one |
 | door | Optional to, another door id or ref | Travel or pair |
 | duration | Whole minutes from 1 to 1440 | Set, start, pause or reset |
-| video | MP4 or WebM, optional still and caption | Silent loop or play on demand |
-| pictures | Uploaded picture ids or HTTPS images with captions | View pictures |
+| video | MP4 or WebM, optional still and caption | Edit caption and choose silent loop or play on demand |
+| pictures | Uploaded picture ids or HTTPS images with captions | View pictures and edit captions |
 
 Give public image servers permission to serve cross-origin requests for the 3D texture, or upload the bytes instead. The clock follows local time. Timers default to five minutes. The length persists and a countdown runs only in the current tab. Furniture and decor carry no content.
 
@@ -109,7 +109,7 @@ ffmpeg -i input.mov -t 8 -vf scale=-2:720 -an -c:v libx264 -pix_fmt yuv420p -mov
 ffmpeg -i input.mov -vf scale=-2:720 -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart film.mp4
 ```
 
-Default `loop` is silent. The nearest six loops run in the current room and others show their first frame. With `play`, E or click plays or pauses one film with sound. The room quiets while the film plays. Ending restores the poster and leaving stops playback. P opens native controls, caption, mode and Arrange. Use `set_content` with the full content to change mode remotely. Uploads come through MCP.
+Default `loop` is silent. The nearest six loops run in the current room and others show their first frame. With `play`, E or click plays or pauses one film with sound. The room quiets while the film plays. Ending restores the poster and leaving stops playback. P opens Edit for playback and caption. Back shows the large player. Use `set_content` with the full content to change mode remotely. Uploads come through MCP.
 
 ## Room finishes
 

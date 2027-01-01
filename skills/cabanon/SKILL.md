@@ -19,6 +19,8 @@ Each floor has a separate passage. Use `create_room({"name":"Loft","floor":2})` 
 
 Opening a floor also adds two linked foyer doors. Keep space on the lower foyer walls and two free thing slots. Move or delete doors before removing a landing. For existing floors use [wall doors](../../docs/mcp.md#wall-doors). A door stands indoors on a wall, y = 1.15 × size. Set content.to to another door id or ref. Use pair:true on set_content for a two-way link.
 
+Press P facing any piece or choose Edit beside Close. The player can rename any piece, edit text and links, caption pictures, configure video and pair doors. Save keeps Edit open. Finishes and changes of kind save immediately. Read the current thing before replacing its content.
+
 Give a room one purpose. Place a short cue where it can be seen from the entrance and put longer reading in a panel. Leave clear paths, especially across doorways. The server protects each doorway and its first metre of floor. Inspect the longer approach. Use the full hall with left x or floor y measured from the entrance. Right x is twice hall.depth minus that distance. Use end for its far wall and back only outside the hall. A room id alone in `place` lets the server choose a free spot once. Leave the player's position, size, turn, look and room intact unless asked to rearrange them.
 
 Choose a stable, namespaced ref. Match it across the entire world. Keep the mapping to the thing id so a deleted or renamed piece stays gone on the next refresh. Resolve collisions with another writer before editing. For example, after checking the study exists and this ref is new, call `upsert_things` with
@@ -97,4 +99,4 @@ ffmpeg -i input.mov -t 8 -vf scale=-2:720 -an -c:v libx264 -pix_fmt yuv420p -mov
 ffmpeg -i input.mov -vf scale=-2:720 -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart film.mp4
 ```
 
-Default `loop` is silent. The nearest six loops run in the current room and others show their first frame. With `play`, E or click plays or pauses one film with sound. The room quiets while the film plays. Ending restores the poster and leaving stops playback. P opens native controls, caption, mode and Arrange. Use `set_content` with the full content to change mode remotely. Uploads come through MCP.
+Default `loop` is silent. The nearest six loops run in the current room and others show their first frame. With `play`, E or click plays or pauses one film with sound. The room quiets while the film plays. Ending restores the poster and leaving stops playback. P opens Edit for playback and caption. Back shows the large player. Use `set_content` with the full content to change mode remotely. Uploads come through MCP.
