@@ -42,7 +42,7 @@ For automatic deployment from a fork, create the database first, set the Actions
 
 Open **Tokens** for the intended world. Issue a named token per client and save it once in the client's secret store. Under **Connect a client**, use the displayed Streamable HTTP address ending in `/mcp` and the connection snippet. Loopback works only for clients on the same host. Give the agent [SKILL.md](skills/cabanon/SKILL.md) and ask it to read the guide and describe your study before writing. Revoke unused tokens. For a repeatable SDK check see [MCP](docs/mcp.md).
 
-For pictures, `start_upload` returns a private, single-use address. The agent can PUT the image within 15 minutes while the world token stays in the MCP client. Exclude picture paths from proxy logs. Reads still require a world token or owner session.
+For pictures up to 25,000,000 bytes, `start_upload` returns a private, single-use address. The agent can PUT the image within 15 minutes while the world token stays in the MCP client. Exclude picture paths from proxy logs. Reads still require a world token or owner session.
 
 Optional **Settings → Doorbell** sends signed hints about player edits to your own HTTPS receiver. Saving an existing receiver replaces its signing key immediately. Update the receiver with the new key. Read [verification and delivery](docs/mcp.md#doorbell) before enabling it.
 
@@ -253,7 +253,9 @@ Open a painting, gallery, desk frame, photobook or illustrated text with **E**. 
 
 Use **Edit** for a caption (500 characters) and an optional Markdown description (960) per image. Keep the whole piece under 48 KiB. At 800 CSS pixels and up, a single described picture or illustrated text opens beside its reading. On narrower screens the words follow the image. Albums keep their grid. The wall keeps its one-line label.
 
-In local play, `studies` stages a 4000 × 3000 one-pixel stripe print and a small plain painting. `detail` clicks near the visible top left, `pan` scrolls in two directions and `describe` saves the first Description in Edit and checks it over MCP. The state shows cursor, natural width, displayed device pixels and scroll offsets. `maximize` clicks the header button and waits for the image. `album` adds a saved gallery with three uploads. `width:400` sets a narrow window.
+In local play, `studies:large` checks the player and MCP upload paths with a 6000 × 3000 print padded to 25,000,000 bytes, including readback and rejection one byte over. Run `pnpm play saved q studies:large see:print loaded:2 shot e shot z shot detail shot pan shot detail Escape Escape`.
+
+`studies` stages a 4000 × 3000 one-pixel stripe print and a small plain painting. `detail` clicks near the visible top left, `pan` scrolls in two directions and `describe` saves the first Description in Edit and checks it over MCP. The state shows cursor, natural width, displayed device pixels and scroll offsets. `maximize` clicks the header button and waits for the image. `album` adds a saved gallery with three uploads. `width:400` sets a narrow window.
 
 ```sh
 pnpm play demo q see:Oly1 e maximize shot Escape shot Escape shot see:The_F1 e z shot Escape Escape see:up through see:to-pond through see:Wat160 e maximize shot
