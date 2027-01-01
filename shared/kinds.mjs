@@ -35,3 +35,4 @@ export const finishes = {
   ceiling: ['beams', 'flat', 'cornice', 'coffers', 'laylight'],
   light: ['warm', 'cool', 'bright', 'dim'],
 };
+export const doorLooks = ['auto', 'walnut', 'painted', 'glazed', 'double', 'steel'];

@@ -1,5 +1,5 @@
 import { sounds, soundChoices } from '../../shared/sounds.mjs';
-import { frameLooks, signLooks, catalogue, kinds, walls, rooms, finishes, styles } from '../../shared/kinds.mjs';
+import { doorLooks, frameLooks, signLooks, catalogue, kinds, walls, rooms, finishes, styles } from '../../shared/kinds.mjs';
 export function check(ok, message, status = 400) {
   if (!ok) throw Object.assign(new Error(message), { status });
 }
@@ -107,7 +107,7 @@ const room = {
 const place = obj({ room: id, surface: one([...walls, 'floor']), x: num(), y: num(), size: num(0.25, 6), turn: int(0, 3) }, [
   'room',
 ]);
-const details = { look: str(), title: label, flag: bool, ref: id, kind: one(catalogue) };
+const details = { doorColour: colour, look: str(), title: label, flag: bool, ref: id, kind: one(catalogue) };
 const content = { type: 'object', description: 'Use get_guide for the shape of this kind.' };
 const create = { ...details, place, content };
 
@@ -136,7 +136,7 @@ export const tools = {
     ['id'],
   ),
   update_thing: tool('Change title, flag, world-wide ref or a compatible kind in place.', { id, ...details }, ['id']),
-  move_thing: tool('Move or resize a thing. Supply its new place and optionally a frame look.', { id, place, look: str() }, ['id', 'place']),
+  move_thing: tool('Move or resize a thing. Supply its new place and optionally a frame or door look.', { id, place, look: str() }, ['id', 'place']),
   hang_wall: tool('Arrange and resize paintings or galleries on one indoor wall, all or none.', {
     room: id, surface: one(walls), things: arr(id, 400, 1),
     density: one(['airy','dense']), gap: num(0,40), seed: int(0,4294967295)
@@ -154,7 +154,7 @@ export const guide = {
   sounds,
   kinds,
   shapes,
-  catalogue, signLooks, frameLooks,
+  catalogue, signLooks, frameLooks, doorLooks,
   roomKinds: rooms,
   styles,
   finishes: { ...finishes, colours: ['wallColour', 'floorColour', 'ceilingColour', 'trim'],
@@ -163,7 +163,7 @@ export const guide = {
   rules: [
     'Upload with start_upload and PUT, then upsert_things paintings with fresh refs and no place (12 per batch, allow staging space). Use get_world to match refs to ids. Call hang_wall with room, surface and things (distinct painting/gallery ids). It resizes around fixed pieces and doorways, all or none. Defaults are density dense, gap 0.05 m beyond frame clearance, seed 1. Use airy for a single row at 1.5 m.',
     "Painting and gallery use the first picture. Fit it inside 1.3 × 1.15 m at its aspect ratio (default 4:3), multiply by 0.92 as in the original drawing, add 0.1888 m on each axis for wood and 3 cm clearance per side, then multiply by size (0.25–6). A new picture keeps its centre and shrinks if hemmed in. PUT returns measured width and height in pixels. Read photo on get_world things or pictures entries in get_thing content. Give public URLs both width and height or neither. Example upsert_things({\"things\":[{\"ref\":\"portrait\",\"kind\":\"painting\",\"place\":{\"room\":\"study\",\"surface\":\"back\",\"x\":2,\"y\":1.5},\"content\":{\"pictures\":[{\"url\":\"https://example.org/portrait.jpg\",\"width\":400,\"height\":800}]}},{\"ref\":\"square\",\"kind\":\"painting\",\"place\":{\"room\":\"study\",\"surface\":\"back\",\"x\":2.9823,\"y\":1.5},\"content\":{\"pictures\":[{\"url\":\"https://example.org/square.jpg\",\"width\":600,\"height\":600}]}},{\"ref\":\"wide\",\"kind\":\"painting\",\"place\":{\"room\":\"study\",\"surface\":\"back\",\"x\":4.2981,\"y\":1.5},\"content\":{\"pictures\":[{\"url\":\"https://example.org/wide.jpg\",\"width\":800,\"height\":400}]}}]})",
-    'Door stands on a wall outside the yard (y = 1.15 × size). Opening a new floor pairs foyer doors. Use another door id or ref as to, stored by id. Example upsert_things({"things":[{"ref":"a","kind":"door","place":{"room":"hall"},"content":{"to":"b"}},{"ref":"b","kind":"door","place":{"room":"study"},"content":{"to":"a"}}]}).',
+    'Door accepts look from doorLooks (auto follows room style), plus doorColour #rrggbb for painted doors. Door stands on a wall outside the yard (y = 1.15 × size). Opening a new floor pairs foyer doors. Use another door id or ref as to, stored by id. Example upsert_things({"things":[{"ref":"a","kind":"door","place":{"room":"hall"},"content":{"to":"b"}},{"ref":"b","kind":"door","place":{"room":"study"},"content":{"to":"a"}}]}).',
     'Video hangs like a painting with frameLooks. start_upload({type:"video"}), PUT video/webm or video/mp4 with length up to 25000000 bytes. After 201 use content {video:id, mode:"loop", caption, poster:pictureId, width, height} or replace video with a CORS HTTPS url. Supply both dimensions or default 16:9. Loop is silent (nearest six), play uses E with sound. P opens Edit. Back shows the large player. Prefer 720p or smaller.',
     'Silent: ffmpeg -i input.mov -t 8 -vf scale=-2:720 -an -c:v libx264 -pix_fmt yuv420p -movflags +faststart loop.mp4',
     'Film: ffmpeg -i input.mov -vf scale=-2:720 -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart film.mp4',

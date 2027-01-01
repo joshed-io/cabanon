@@ -15,3 +15,4 @@ export const finishes: {
   ceiling: readonly ['beams', 'flat', 'cornice', 'coffers', 'laylight'];
   light: readonly ['warm', 'cool', 'bright', 'dim'];
 };
+export const doorLooks: readonly string[];

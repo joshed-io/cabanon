@@ -1,7 +1,7 @@
 import { Dialog } from '../ui/Dialog';
 import { Field } from '../ui/controls';
 import { useState } from 'react';
-import { signLooks, catalogue, kinds } from '../../shared/kinds.mjs';
+import { doorLooks, signLooks, catalogue, kinds } from '../../shared/kinds.mjs';
 import { take } from './Carry';
 import { game, useGame } from './store';
 
@@ -18,7 +18,7 @@ export function Catalogue() {
 function Picker() {
   const [query, search] = useState('');
   const matches = names.filter((name) =>
-    (name + (name === 'sign' ? ' poster chalkboard ' + signLooks.join(' ') : '') + ' ' + (kinds[name]!.shape ?? 'decor')).includes(
+    (name + (name === 'door' ? ' ' + doorLooks.join(' ') : name === 'sign' ? ' poster chalkboard ' + signLooks.join(' ') : '') + ' ' + (kinds[name]!.shape ?? 'decor')).includes(
       query.trim().toLowerCase(),
     ),
   );

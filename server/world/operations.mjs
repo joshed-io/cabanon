@@ -3,14 +3,14 @@ import { measured, pictureSizes } from '../dimensions.mjs';
 import { resolveSound, sounds, soundChoices } from '../../shared/sounds.mjs';
 import { photoBox, spaces, nearest, epsilon, wallBoxes } from '../../shared/space.mjs';
 import { randomId } from '../crypto.mjs';
-import { framed, frameLooks, signLooks, kinds } from '../../shared/kinds.mjs';
+import { doorLooks, framed, frameLooks, signLooks, kinds } from '../../shared/kinds.mjs';
 import { check, parse, tools, guide, shapes, storedPages } from './schema.mjs';
 import { locate } from './place.mjs';
 import { reserve } from './pictures.mjs';
 
 function validateLook(kind, look, moving = false) {
   if (look === undefined) return;
-  const choices = framed(kind) ? frameLooks : kind === 'sign' && !moving ? signLooks : [];
+  const choices = kind === 'door' ? doorLooks : framed(kind) ? frameLooks : kind === 'sign' && !moving ? signLooks : [];
   check(choices.includes(look), choices.length ? 'For ' + kind + ' choose ' + choices.join(', ') : 'No look available here for ' + kind);
 }
 const json = JSON.stringify;
@@ -274,6 +274,7 @@ async function run(db, actor, name, args, origin, now) {
     check(things.length < 400, 'Remove a thing first (400 maximum)');
     const { kind, title = '', flag = false, ref = null, place } = item;
     validateLook(kind, item.look);
+    check(!item.doorColour || kind === 'door', 'Only doors take doorColour');
     check(kind, 'Send kind when creating a new ref');
     unique(ref);
     const content = linked ?? (item.content ? await contentFor(kind, id, item.content) : null);
@@ -281,6 +282,7 @@ async function run(db, actor, name, args, origin, now) {
       id,
       kind,
       ...(item.look ? { look: item.look } : {}),
+      ...(item.doorColour ? { doorColour: item.doorColour } : {}),
       title,
       flag,
       ref,
@@ -433,7 +435,8 @@ async function run(db, actor, name, args, origin, now) {
       unique(a.ref, id);
       Object.assign(t, a);
       validateLook(t.kind, a.look);
-      if (!framed(t.kind) && t.kind !== 'sign') delete t.look;
+      check(!a.doorColour || t.kind === 'door', 'Only doors take doorColour');
+      if (!framed(t.kind) && t.kind !== 'door' && t.kind !== 'sign') delete t.look;
       const content = JSON.parse((await read(id)).content);
       const shape = kinds[old.kind].shape;
       // Preserve swaps between empty legacy timers and furniture.

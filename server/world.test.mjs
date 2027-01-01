@@ -649,6 +649,11 @@ it('resolves forward door refs atomically and validates the destination for both
   const rows = (await call('get_world')).things;
   const id = rows.find(t=>t.ref==='a').id;
   const other = rows.find(t=>t.ref==='b').id;
+  const {doorLooks} = await call('get_guide');
+  for (const look of doorLooks) await call('update_thing',{id,look});
+  await call('update_thing',{id,look:'oak'},token,/choose/);
+  await play('update_thing',{id,look:'painted',doorColour:'#558899'});
+  expect(await call('get_thing',{id})).toMatchObject({look:'painted',doorColour:'#558899',content:{to:other}});
   for (const to of ['a',id,'missing',rows.find(t=>t.kind==='sign').id])
     await call('set_content',{id,content:{to}},token,/another door/);
   await play('set_content',{id:other,content:{}});

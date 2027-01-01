@@ -32,7 +32,7 @@ export type Content = {
   cards?: { id: string; front: string; back: string }[];
 };
 export type Place = { room: string; surface: string; x: number; y: number; size: number; turn: number };
-export type Thing = { photoOrder?: number; look?: string; id: string; kind: string; place: Place; title: string; flag: boolean; content: Content | null };
+export type Thing = { doorColour?: string; photoOrder?: number; look?: string; id: string; kind: string; place: Place; title: string; flag: boolean; content: Content | null };
 export type RoomRow = { finishes?: Finishes; height?: number; floor?: number; sound?: string; volume?: number; id: string; name: string; kind: string; style: string; width: number; depth: number; order: number; note: string };
 export type Snapshot = {
   name: string;
@@ -72,7 +72,7 @@ export function asWidget(t: Thing, id: string): Widget {
   return {
     ...body,
     ...t,
-    look: framed(type) ? t.look ?? 'wood' : type === 'sign' ? t.look ?? 'plaque' : type === 'slate' ? 'chalk' : 'plaque',
+    look: type === 'door' ? t.look ?? 'auto' : framed(type) ? t.look ?? 'wood' : type === 'sign' ? t.look ?? 'plaque' : type === 'slate' ? 'chalk' : 'plaque',
     label,
     type,
     shape,
@@ -126,6 +126,6 @@ export function project(s: Snapshot, cache: WeakMap<Thing, Widget> = new WeakMap
     rooms: rooms.filter((r) => r !== hall && r !== yard),
     // A sound edit should never rebuild the floor, geometry and lighting.
     architecture: JSON.stringify([rows.map(({ sound, volume, ...physical }) => physical), s.settings.yard, s.settings.time]),
-    structure: JSON.stringify([things.map((t) => [t.id, t.kind, t.place, t.look, t.photoOrder, t.content?.width, t.content?.height, t.content?.pictures?.[0]?.width, t.content?.pictures?.[0]?.height, sheet(t.kind) ? clipTier(t.content?.items?.length) : faceTier(t.content?.text)])]),
+    structure: JSON.stringify([things.map((t) => [t.id, t.kind, t.place, t.look, t.doorColour, t.photoOrder, t.content?.width, t.content?.height, t.content?.pictures?.[0]?.width, t.content?.pictures?.[0]?.height, sheet(t.kind) ? clipTier(t.content?.items?.length) : faceTier(t.content?.text)])]),
   };
 }
