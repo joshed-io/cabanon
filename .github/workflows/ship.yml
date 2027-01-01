@@ -4,6 +4,11 @@
 # Beside it, `budget` walks the stress cabin in a headless browser and fails
 # when a frame anywhere asks for more than its budget (scripts/draw-calls.mjs).
 # It never holds a deploy back: a red budget is a cost to fix in the next push.
+#
+# `kernel` checks the read-only document reader in kernel/. It borrows the
+# app's scene through build-time seams that fail when the app's source moves,
+# so a red kernel job after an app change means kernel/bundle.mjs needs the
+# same change. It never holds a deploy back either.
 name: ship
 
 on:
@@ -69,3 +74,21 @@ jobs:
           for i in $(seq 30); do curl -sf http://127.0.0.1:8787/ > /dev/null && break; sleep 1; done
           PLAYWRIGHT_MODULE=/tmp/pw/node_modules/playwright/index.mjs node scripts/draw-calls.mjs --budget
           PLAYWRIGHT_MODULE=/tmp/pw/node_modules/playwright/index.mjs node scripts/library-check.mjs
+
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Format, checker, conversions and the bundle boundary
+        run: pnpm --dir kernel test
+      - name: Playwright, outside the project
+        run: npm install --prefix /tmp/pw playwright@1 && /tmp/pw/node_modules/.bin/playwright install --with-deps chromium
+      - name: Walk the tour and the Library as documents
+        run: PLAYWRIGHT_MODULE=/tmp/pw/node_modules/playwright/index.mjs node kernel/walk-check.mjs
