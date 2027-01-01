@@ -265,7 +265,8 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
         player.z = next.z;
         if (arrival.current) {
           const last = byId.get(arrival.current.id);
-          if (!last || Math.hypot(player.x-last.x,player.z-last.z) >= arrival.current.distance + .15)
+          // An arrival pushed aside by furniture is already clear of the door.
+          if (!last || Math.hypot(player.x-last.x,player.z-last.z) >= Math.min(arrival.current.distance, 1) + .15)
             arrival.current = null;
         }
         const {hand, saving} = game.get();
