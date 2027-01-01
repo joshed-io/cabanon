@@ -32,7 +32,7 @@ await localGame(async (browser, origin) => {
       .filter(id=>id!=='door-full');
     if (mode==='typical') ids.push(...frameLooks.map(look=>'trim-'+look));
     faces += ids.length;
-    // Check the three additional finishes separately from the kind count.
+    // Check the additional finishes separately from the kind count.
     ids.push(...signLooks.slice(1).map(look=>'sign-'+look));
     const result = await page.evaluate(({ids,mode}) => {
       const failed = [];
@@ -64,7 +64,13 @@ await localGame(async (browser, origin) => {
                   !line || canvas.words.some(word => word !== line)) return;
               if (line !== expected && !(line.length > 1 && line.endsWith('…') &&
                   expected.startsWith(line.slice(0, -1)))) return;
-            } else if (!words.includes(' ' + label + ' ')) return;
+            } else if (!words.includes(' ' + label + ' ')) {
+              // A fixed-size title can run out of lines. Verify the literal
+              // prefix and the continuation mark on the painted face.
+              const prefix = words.trim().split('…')[0].trim();
+              if (!['slate', 'note', 'card'].includes(w.kind) || !words.includes('…') ||
+                  !prefix || !label.startsWith(prefix)) return;
+            }
             if (fact && !words.includes(' ' + fact + ' ')) return;
             const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
             let lo = 255,
@@ -95,7 +101,7 @@ await localGame(async (browser, origin) => {
     return found;
   });
   assert.equal(faces,57);
-  console.log(faces, 'faces plus 9 sign finish checks,', pixelsChecked, 'lettered texture pixels in Retro');
+  console.log(faces, 'faces plus', 3*(signLooks.length-1), 'sign finish checks,', pixelsChecked, 'lettered texture pixels in Retro');
   assert.deepEqual(errors, []);
 
 });

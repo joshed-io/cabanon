@@ -726,7 +726,7 @@ it('packs a mixed batch at exact metres and accepts a wider replacement in place
 it('validates frames per kind and commits carry and finish in one operation', async () => {
   const guide = await call('get_guide');
   expect(guide.frameLooks).toEqual(['wood','gilt','black','white','oak','none']);
-  for (const kind of ['card','photobook','sign']) await call('create_thing',{kind,look:'oak'},token,/look|plaque/);
+  for (const kind of ['card','photobook','sign']) await call('create_thing',{kind,look:'oak'},token,/look|label/);
   for (const kind of ['painting','gallery','frame']) {
     const {id,place} = await call('create_thing',{kind,look:'none'});
     await call('update_thing',{id,look:'neon'},token,/wood, gilt, black, white, oak, none/);

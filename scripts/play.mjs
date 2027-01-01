@@ -373,6 +373,7 @@ await localGame(async (browser, origin, dataDir) => {
         await ready();
         break;
       }
+
       case 'see': {
         const id = account ? fixtures.get(value) : value;
         assert(id);
@@ -543,7 +544,7 @@ await localGame(async (browser, origin, dataDir) => {
           await account.mcp('set_content', { id: notice, content: { text } });
         }
         if (value === 'edge') await account.mcp('move_thing', { id: notice, place: { ...place, x: 0.8 } });
-        const width = { short: 1.4, room: 2.6, long: 3.2, near: 2, edge: 1.4 }[value];
+        const width = { short: 1.4, room: 1.4, long: 1.4, near: 1.4, edge: 1.4 }[value];
         assert(width);
         await page.waitForFunction(([id, text, width]) => {
           const face = window.__wc.writing(id);
@@ -553,6 +554,7 @@ await localGame(async (browser, origin, dataDir) => {
           throw error;
         });
         if (setup || value === 'edge') await page.evaluate(id => window.__wc.face(id, 3), notice);
+        fixtures.set('notice', notice);
         console.log('Notice', value, width);
         break;
       }

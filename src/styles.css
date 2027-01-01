@@ -302,3 +302,10 @@ button.danger { border-color: var(--bad); color: var(--bad); }
 [data-door=double] { background:linear-gradient(90deg,#253e48 46%,#dfb26b 46% 54%,#253e48 54%) }
 [data-door=glazed] { background:repeating-linear-gradient(#a5c7d5 0 8px,#eedabb 8px 10px); border-color:#ae9571 }
 [data-door=steel] { background:linear-gradient(90deg,#53636a 20%,#accacf 20% 40%,#53636a 40%); border-color:#304047 }
+[data-paper] { display:block; margin:0 auto 5px; background:#fff9ed; color:#382b21; width:38px; line-height:26px; font: bold 15px/26px Georgia,serif; text-transform:none; box-shadow:1px 2px 3px #0005 }
+[data-paper=paper] { background:radial-gradient(circle at 50% 10%,#a43923 1.5px,transparent 2px),#faf6ea }
+[data-paper=framed] { outline:2px solid #343332; border:3px solid #cbc4b4 }
+[data-paper=lettering] { background:none; box-shadow:none; color:inherit }
+[data-paper=banner] { background:#efe6cf; border-block:3px solid #906640 }
+[data-paper=chalk] { background:#27302c; color:#eef2e6 }
+[data-paper=neon] { background:#17141c; color:#ff6fae; text-shadow:0 0 4px }

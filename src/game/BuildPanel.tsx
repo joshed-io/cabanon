@@ -18,7 +18,7 @@ export function Catalogue() {
 function Picker() {
   const [query, search] = useState('');
   const matches = names.filter((name) =>
-    (name + (name === 'door' ? ' ' + doorLooks.join(' ') : name === 'sign' ? ' poster chalkboard ' + signLooks.join(' ') : '') + ' ' + (kinds[name]!.shape ?? 'decor')).includes(
+    (name + (name === 'door' ? ' ' + doorLooks.join(' ') : name === 'sign' || name === 'note' ? (name === 'sign' ? ' poster chalkboard ' : ' ') + signLooks.join(' ') : '') + ' ' + (kinds[name]!.shape ?? 'decor')).includes(
       query.trim().toLowerCase(),
     ),
   );

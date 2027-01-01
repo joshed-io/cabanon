@@ -111,15 +111,15 @@ export function libraryWorld(state: LibraryState = 'typical'): Snapshot {
     things.push(t);
     return t;
   }
-  // Clockwise from the entrance. Leave the full growth envelope around writing.
+  // Clockwise from the entrance. One row of fixed formats.
   function row(surface:string, names:string, centres:number[], y=1.5) {
     names.split(' ').forEach((kind,i)=>put(kind,surface,centres[i]!,y));
   }
-  row('left','sign note card slate',[1.8,4.45,6.1,14.25]);
+  row('left','sign note card slate',[.95,2.55,4.05,15]);
   signLooks.slice(1).forEach((look,i)=>{
-    const sign = put('sign','left',7.85+i*1.9,1.5,'sign-'+look);
+    const sign = put('sign','left',5.65+i*1.55,1.5,'sign-'+look);
     sign.look = look;
-    sign.place.size = .56;
+
   });
   row('back','list board clock window bookshelf painting gallery',[2,4.4,7,9,11,13.7,16]);
   row('floor','easel book flashcards timer frame photobook',[2,4.5,7,11,13.5,16],3.7);

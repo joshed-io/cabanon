@@ -822,7 +822,13 @@ const FACE_DENSITY = 600;
  * width is painted finer in Smooth, up to 8×, until it reaches FACE_DENSITY (6× for most).
  * A large face takes the finest whole step that keeps it under FACE_PIXELS.
  */
-export function drawnTexture(w: number, h: number, key: string, paint: Painter, metres?: number): THREE.CanvasTexture {
+export function drawnTexture(w: number, h: number, key: string, paint: Painter, metres?: number, physical = false): THREE.CanvasTexture {
+  // Wall writing uses the same logical units per metre at every size. Allow
+  // fractional supersampling so even a sixfold enlargement fits the cap.
+  if (physical && metres) {
+    const k = Math.min(FACE_DENSITY * metres / w, Math.sqrt(FACE_PIXELS / (w * h)));
+    return canvasTexture(w, h, hash(key), paint, false, k / 4);
+  }
   const wanted = metres ? Math.max(4, Math.min(8, Math.ceil((FACE_DENSITY * metres) / w))) : 4;
   const k = Math.max(2, Math.min(wanted, Math.floor(Math.sqrt(FACE_PIXELS / (w * h)))));
   return canvasTexture(w, h, hash(key), paint, false, k / 4);

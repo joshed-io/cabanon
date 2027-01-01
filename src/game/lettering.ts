@@ -31,6 +31,7 @@ export function letter(
   max: number,
   min: number,
   left = false,
+  page = false,
 ) {
   const source = text
     .slice(0, 2048)
@@ -42,7 +43,7 @@ export function letter(
       const body = line.replace(/^ *#{1,6}\s+/, '').replace(/^\s*[-*+]\s+/, '• ');
       return { heading, bullet, runs: inline(Lexer.lexInline(body), !!heading) };
     });
-  const centred = !left && source.length <= 2 && !source.some((s) => s.bullet) && text.length <= 55;
+  let centred = !left && source.length <= 2 && !source.some((s) => s.bullet) && text.length <= 55;
   type Word = { font: string; x: number; text: string };
   type Row = { words: Word[]; width: number; height: number };
   function wrap(px: number) {
@@ -90,6 +91,7 @@ export function letter(
   let layout = wrap(px);
   while (layout.used > height && px > min) layout = wrap(--px);
   const { rows } = layout;
+  if (page && rows.length > 2) centred = false;
   let used = layout.used;
   if (used > height || text.length > 2048) {
     while (rows.length && used + px * 1.2 > height) used -= rows.pop()!.height;
@@ -98,7 +100,7 @@ export function letter(
   }
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  let top = y + (left ? 0 : (height - used) / 2);
+  let top = y + (left || (page && !centred) ? 0 : (height - used) / 2);
   for (const row of rows) {
     const offset = centred ? (width - row.width) / 2 : 0;
     for (const word of row.words) {

@@ -1,6 +1,6 @@
 import { doorFinish, paints } from '../widgets/door/finish';
 import { Activity, useLayoutEffect, useRef, useState } from 'react';
-import { catalogue, doorLooks, frameLooks, framed, kinds, signLooks } from '../../shared/kinds.mjs';
+import { catalogue, doorLooks, frameLooks, framed, kinds, signLooks, textSizes } from '../../shared/kinds.mjs';
 import { explain } from '../account/api';
 import { rememberFrame } from '../game/Carry';
 import { useGameContext } from '../game/context';
@@ -19,17 +19,18 @@ function Looks({ widget: w, zone, busy, choose }: Piece & { busy: boolean; choos
   const first = w.content?.pictures?.[0];
   const preview = first && imageUrl(source.id, first);
   const door = w.kind === 'door';
-  const finishes = door ? doorLooks : framed(w.kind) ? frameLooks : w.kind === 'sign' ? signLooks : [];
+  const finishes = door ? doorLooks : framed(w.kind) ? frameLooks : w.kind === 'sign' || w.kind === 'note' ? signLooks : [];
   const choices = catalogue.filter(kind => kinds[kind]!.shape === w.shape);
   if (!finishes.length && choices.length < 2) return null;
   return <section className="looks">
     <h3>Look <small>Changes save immediately</small></h3>
     {!!finishes.length && <>
-      <h4>{door ? 'Door' : framed(w.kind) ? 'Frame' : 'Sign'} finish</h4>
+      <h4>{door ? 'Door' : framed(w.kind) ? 'Frame' : 'Wall'} finish</h4>
       <div className="frame-options">
         {finishes.map(look => <button key={look} aria-pressed={look === w.look} aria-disabled={busy || look === w.look}
           onClick={() => look !== w.look && choose({ look }, look)}>
           {door && <span aria-hidden="true" data-door={look} style={look === 'painted' ? {backgroundColor:w.doorColour ?? paints.Pine} : undefined}/>}
+          {!door && !framed(w.kind) && <span aria-hidden="true" data-paper={look}>Aa</span>}
           {framed(w.kind) && <span aria-hidden="true" data-frame={look}>
             {preview && <img alt="" referrerPolicy="no-referrer" src={preview} />}
           </span>}{look}
@@ -46,6 +47,17 @@ function Looks({ widget: w, zone, busy, choose }: Piece & { busy: boolean; choos
           </button>)}
       </div>
     </>}
+    {w.shape === 'words' && w.kind !== 'easel' && (w.look === 'neon'
+      ? <small>Neon lettering fits the piece.</small>
+      : <>
+        <h4>Text size</h4>
+        <div className="pieces">
+          {textSizes.map(textSize => <button key={textSize} aria-pressed={textSize === w.textSize}
+            disabled={busy} onClick={() => textSize !== w.textSize && choose({ textSize })}>
+            {textSize}{textSize === w.textSize && ' ✓'}
+          </button>)}
+        </div>
+      </>)}
     {choices.length > 1 && <>
       <h4>Show as</h4>
       <div className="pieces">

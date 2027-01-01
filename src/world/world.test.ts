@@ -6,7 +6,7 @@ import { libraryWorld, sampleWorld } from './samples';
 import { project } from './schema';
 import { ascii, blocked, enteringDoor, doorArrival, buildLayout, carryOver, zoneAt } from './layout';
 import { follow } from './live';
-import { kinds } from '../../shared/kinds.mjs';
+import { kinds, signLooks } from '../../shared/kinds.mjs';
 it('builds every kind and a stress world with 300 independently placed objects', () => {
   const lib = sampleWorld('library');
   expect(new Set(lib.things.map((t) => t.kind))).toEqual(new Set(Object.keys(kinds)));
@@ -18,7 +18,7 @@ it.each(['typical','full','empty'] as const)('fits every Library box in %s', sta
   const {rooms,things} = libraryWorld(state);
   const showroom = things.filter(t=>t.place.room==='showroom');
   expect(new Set(showroom.map(t=>t.kind))).toEqual(new Set(Object.keys(kinds)));
-  expect(showroom.filter(t=>t.kind==='sign').map(t=>t.look ?? 'plaque')).toEqual(['plaque','banner','chalk','neon']);
+  expect(showroom.filter(t=>t.kind==='sign').map(t=>t.look ?? 'label')).toEqual(signLooks);
   for (const room of spaces(rooms).values()) {
     const boxes = wallBoxes(room,things);
     for (const t of things.filter(t=>t.place.room===room.id)) {
@@ -26,8 +26,7 @@ it.each(['typical','full','empty'] as const)('fits every Library box in %s', sta
       expect(nearest(room,things,t.kind,t.place,t.id,boxes,dims),t.id).toEqual(t.place);
     }
     if (state==='full' && room.id==='showroom') {
-      for (const id of ['sign','sign-banner','sign-chalk','sign-neon','slate']) expect(boxes.get(id),id).toEqual([3.2,2.1]);
-      expect(boxes.get('note')).toEqual([1.8,2.1]);
+      for (const t of showroom.filter(t => kinds[t.kind]!.shape === 'words')) expect(boxes.has(t.id)).toBe(false);
     }
   }
 });

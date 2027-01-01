@@ -52,8 +52,11 @@ export function museum(): Snapshot {
       place: { room: rooms.at(-1)!.id, surface, x, y, size, turn },
     });
   }
-  function sign(id: string, title: string, text: string, surface = 'front', x = 2, look = 'plaque', link?: string) {
-    put(id, 'sign', title, surface, x, 1.55, { text, link }, 1, look);
+  function sign(id: string, title: string, text: string, surface = 'front', x = 2, look = 'label', link?: string) {
+    const banner = look === 'banner';
+    const scale = banner ? 1.85 : id === 'visit' ? .74 : 1;
+    put(id, 'sign', title, surface, x, 1.55, { text, link }, scale, look);
+    things.at(-1)!.textSize = banner ? 'medium' : 'small';
   }
   function decor(kind: string, x: number, y: number, turn = 0, size = 1) {
     put(kind + '-' + things.length, kind, kind, 'floor', x, y, null, size, undefined, turn);
@@ -109,7 +112,7 @@ export function museum(): Snapshot {
     g.credits,
     'end',
     4,
-    'plaque',
+    'label',
     'https://github.com/joshed-io/cabanon/blob/main/public/museum/credits.md',
   );
   sign('history', '1863–1927', 'In 1863, rejected works went on view at the Salon des Refusés. Eleven years later the painters staged their own exhibition. Follow them upstairs, then visit the Water Lilies, opened to the public in 1927.', 'left', 17);
@@ -145,7 +148,7 @@ export function museum(): Snapshot {
     room(p.id, p.name, 'salon', p.sound);
     if (p.id === 'monet') door('to-pond', 'to-monet', 'front', 6.9, 'Water Lilies');
     hang(p.walls, p.frame, 1.16);
-    sign(p.id + '-voice', p.name, p.quote, 'front', 2, 'plaque', p.source);
+    sign(p.id + '-voice', p.name, p.quote, 'front', 2, 'label', p.source);
     put(p.id + '-life', 'card', p.label ?? p.name, 'front', 8.7, 1.5, { text: p.life, url: picture(p.portrait).url });
     put(p.id + '-table', p.kind, p.table, 'floor', 3, 4.4, {
       pictures: p.pictures?.map(picture),

@@ -1,8 +1,8 @@
 // The order within an airy wall is the visitor's left to right.
 export const ground = {
   title: 'Looking at light',
-  welcome: 'Impressionism on three floors. Climb from the break with the Salon to the painters, then to the lilies.',
-  visit: 'E opens a work. M shows the map. Use the door by the entrance to go up.',
+  welcome: 'Impressionism on three floors, from the Salon to the Water Lilies.',
+  visit: 'E opens a work. M shows the map.\nTake the door by the entrance to go up.',
   credits: 'Open the catalogue for dates, collections and public-domain image sources.',
   salon: {
     name: 'The Salon',
