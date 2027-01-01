@@ -41,7 +41,7 @@ For the exact length and openings, use `spaces(get_world.rooms)` in [shared/spac
 | door | Optional to, another door id or ref | Travel or pair |
 | duration | Whole minutes from 1 to 1440 | Set, start, pause or reset |
 | video | MP4 or WebM, optional still and caption | Edit caption and choose silent loop or play on demand |
-| pictures | Uploaded picture ids or HTTPS images with captions | View pictures and edit captions |
+| pictures | Uploaded picture ids or HTTPS images with captions | View pictures and edit captions and descriptions |
 
 Give public image servers permission to serve cross-origin requests for the 3D texture, or upload the bytes instead. The clock follows local time. Timers default to five minutes. The length persists and a countdown runs only in the current tab. Furniture and decor carry no content.
 
@@ -56,6 +56,8 @@ The walking client reads the world and cursor, then fills content in batches. Ev
 Each room may set `sound` to a [built-in name](../shared/sounds.mjs) from `get_guide.sounds`, `none` or the id returned by a successful MP3 upload. An omitted sound follows the room kind. Legacy values `room`, `hall` and `yard` resolve to `keys`, `piano` and `birds` respectively. Optional `volume` runs from 0 to 1 and defaults to 1. The player's master volume and mute are private to the account. See [the recordings](../public/sounds/README.md).
 
 ## Hanging photos
+
+Each entry in `content.pictures` can include a one-line `caption` (500 characters) and `text` (960 characters of Markdown). For example, `{"pictures":[{"picture":"<uploaded id>","caption":"The harbour","text":"**Dawn** at low tide."}]}`. Only the caption goes on the wall. A full content write replaces all entries. The whole value must fit in 48 KiB of UTF-8 JSON, so allow space for long URLs, escapes and multi-byte characters in large galleries.
 
 Choose a top-level `look` for `painting`, `gallery` or desk `frame` with `create_thing` or `update_thing`. For example, send `{"id":"picture-id","look":"gilt"}` to `update_thing` using the real id. A `move_thing` may include the new frame alongside `place` in one event. The picture keeps its size and the trim grows outward. A wider finish in a tight spot scales down in place. Desk footprints stay fixed. Read `frameLooks` separately from `signLooks` in `get_guide`.
 

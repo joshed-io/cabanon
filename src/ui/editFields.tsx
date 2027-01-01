@@ -1,3 +1,4 @@
+import { pictureTextLimit } from '../../shared/kinds.mjs';
 import { useGameContext } from '../game/context';
 import { imageUrl, type Content, type Widget } from '../world/schema';
 
@@ -30,14 +31,19 @@ function Pictures({ content, change }: Fields) {
   if (!pictures.length) return <small>No pictures to caption yet.</small>;
   return <div className="captions">
     {pictures.map((p, index) => (
-      <label key={index}>
+      <div key={index}>
         <img src={imageUrl(source.id, p)} alt="" loading="lazy" referrerPolicy="no-referrer" />
-        <span className="field">Caption {pictures.length > 1 && index + 1}
+        <label className="field">Caption {pictures.length > 1 && index + 1}
           <input maxLength={500} value={p.caption ?? ''} onChange={e => change({
             ...content, pictures: pictures.map((item, i) => i === index ? { ...item, caption: e.target.value } : item),
           })} />
-        </span>
-      </label>
+        </label>
+        <label className="field">Description {pictures.length > 1 && index + 1} (Markdown)
+          <textarea rows={3} maxLength={pictureTextLimit} value={p.text ?? ''} onChange={e => change({
+            ...content, pictures: pictures.map((item, i) => i === index ? { ...item, text: e.target.value } : item),
+          })} />
+        </label>
+      </div>
     ))}
   </div>;
 }

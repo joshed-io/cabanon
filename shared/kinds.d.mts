@@ -1,3 +1,4 @@
+export const pictureTextLimit: number;
 export const frameLooks: readonly string[];
 export function framed(kind:string): boolean;
 export const signLooks: readonly ['label', 'paper', 'framed', 'lettering', 'banner', 'chalk', 'neon'];

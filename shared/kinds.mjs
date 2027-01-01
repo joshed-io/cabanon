@@ -1,5 +1,6 @@
 // Shared by the world service and the renderer. Footprints in metres,
 // at size one, including a table where an object brings its own.
+export const pictureTextLimit = 960;
 export const walls = ['back', 'left', 'right', 'front', 'end'];
 export const styles = ['cabin', 'gallery', 'study', 'stone', 'workshop', 'parlour', 'salon', 'modern', 'library'];
 export const rooms = ['room', 'study', 'gallery'];

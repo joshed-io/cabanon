@@ -28,7 +28,7 @@ export type Content = {
   caption?: string;
   picture?: string;
   url?: string;
-  pictures?: { width?: number; height?: number; url?: string; picture?: string; caption?: string }[];
+  pictures?: { width?: number; height?: number; url?: string; picture?: string; caption?: string; text?: string }[];
   cards?: { id: string; front: string; back: string }[];
 };
 export type Place = { room: string; surface: string; x: number; y: number; size: number; turn: number };

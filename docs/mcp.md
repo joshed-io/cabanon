@@ -127,6 +127,8 @@ Wall writing preserves line breaks, # headings, bold, italics and lists. See [wr
 
 ## Hanging photos
 
+Each entry in `content.pictures` can include a one-line `caption` (500 characters) and `text` (960 characters of Markdown). For example, `{"pictures":[{"picture":"<uploaded id>","caption":"The harbour","text":"**Dawn** at low tide."}]}`. Only the caption goes on the wall. A full content write replaces all entries. The whole value must fit in 48 KiB of UTF-8 JSON, so allow space for long URLs, escapes and multi-byte characters in large galleries.
+
 Choose a top-level `look` for `painting`, `gallery` or desk `frame` with `create_thing` or `update_thing`. For example, send `{"id":"picture-id","look":"gilt"}` to `update_thing` using the real id. A `move_thing` may include the new frame alongside `place` in one event. The picture keeps its size and the trim grows outward. A wider finish in a tight spot scales down in place. Desk footprints stay fixed. Read `frameLooks` separately from `signLooks` in `get_guide`.
 
 For each wall axis add the following metres before multiplying by size, including 3 cm of clearance per side. Wood (default) adds 0.1888, sculpted old gold (gilt) 0.38, soft black or warm white with a linen-coloured mount 0.46, bevelled oak 0.24 and none (dark-edged board) 0.072. The worked row uses wood.
