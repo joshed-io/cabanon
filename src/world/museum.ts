@@ -1,3 +1,4 @@
+import { corridor } from '../../shared/plan.mjs';
 import type { Finishes } from './style';
 import { hangWall } from '../../shared/hang.mjs';
 import works from './art.json';
@@ -110,7 +111,7 @@ export function museum(): Snapshot {
     'credits',
     'Picture credits',
     g.credits,
-    'end',
+    'back',
     4,
     'label',
     'https://github.com/joshed-io/cabanon/blob/main/public/museum/credits.md',
@@ -201,5 +202,10 @@ export function museum(): Snapshot {
     items: late.visits.map(([text, detail], i) => ({ id: String(i), text: text!, detail })),
   });
   put('memory', 'slate', late.goodbye, 'back', 5, 1.5, { text: '' });
-  return { id: 'demo', name: g.title, rooms, things, seq: 0, settings: { time: 'day', yard: true, last_place: null } };
+  const plan = corridor(rooms);
+  for(const t of things) {
+    const h=plan.rooms.find(r=>r.kind==='hall' && r.id===t.place.room);
+    if(h && t.place.surface==='right') t.place.x+=2*(h.depth-4);
+  }
+  return { id: 'demo', name: g.title, ...plan, things, seq: 0, settings: { time: 'day', yard: true, last_place: null } };
 }

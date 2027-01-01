@@ -25,7 +25,7 @@ export function preview(frame: Frame, origin: Point, direction: Point, hand: Han
   const [u, v] = local(origin.x - x0, origin.z - z0);
   const [du, dv] = local(direction.x, direction.z);
   const w = room.width * CELL,
-    d = (room.len ?? room.depth) * CELL;
+    d = room.depth * CELL;
   if (u < -epsilon || u > w + epsilon || v < -epsilon || v > d + epsilon) return null;
   const tx = Math.abs(du) < 1e-8 ? Infinity : ((du > 0 ? w : 0) - u) / du;
   const tz = Math.abs(dv) < 1e-8 ? Infinity : ((dv > 0 ? d : 0) - v) / dv;
@@ -34,7 +34,7 @@ export function preview(frame: Frame, origin: Point, direction: Point, hand: Han
   if (!Number.isFinite(t)) return null;
   const a = u + t * du,
     b = v + t * dv;
-  const surface = t === ty ? 'floor' : t === tx ? (du > 0 ? 'right' : 'left') : dv > 0 ? (room.len ? 'end' : 'back') : 'front';
+  const surface = t === ty ? 'floor' : t === tx ? (du > 0 ? 'right' : 'left') : dv > 0 ? 'back' : 'front';
   const x = surface === 'front' ? w - a : surface === 'left' ? b : surface === 'right' ? room.depth * CELL - b : a;
   const y = surface === 'floor' ? b : origin.y + t * direction.y;
   const { size, turn, kind, id } = hand;

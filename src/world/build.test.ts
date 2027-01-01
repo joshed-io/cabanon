@@ -8,13 +8,13 @@ import { preview, aimPlace } from './build';
 const layout = buildLayout(project(fixture()));
 for (const zone of [0, 1, 2, 4]) {
   const f = layout.frames[zone]!;
-  for (const surface of ['left', 'right', zone === 0 ? 'end' : 'back', 'front', 'floor']) {
+  for (const surface of ['left', 'right', 'back', 'front', 'floor']) {
     test(f.room.name + ' ' + surface + ' maps aim to stored metres', () => {
       const floor = surface === 'floor';
       const hand = { kind: floor ? 'bench' : 'sign', size: 0.75, turn: floor ? 1 : 0 };
       const place = { room: f.room.id, surface, x: 2.33, y: floor ? 5.61 : 1.6, size: hand.size, turn: hand.turn };
       const pos = poseAt(f, place);
-      const start = poseAt(f, { ...place, surface: 'floor', x: 4, y: 4 });
+      const start = poseAt(f, { ...place, surface: 'floor', x: 4, y: zone===0 && surface==='right' ? 22 : 4 });
       const hit = preview(f, { ...start, y: 1.6 }, { x: pos.x - start.x, z: pos.z - start.z, y: floor ? -1.6 : 0 }, hand);
       expect(hit?.place).toEqual({ ...place, x: 2.3, y: floor ? 5.6 : 1.6 });
     });
@@ -57,22 +57,14 @@ test('the threshold sees into either zone but the jamb is not a mounting plane',
   expect(aim(1,0)).toBeNull();
 });
 
-test('passage pieces keep their metres and end follows the longer hall', () => {
-  const s = fixture();
+test('the hall has a real back wall and the right ruler starts there', () => {
   const hall = layout.frames[0]!;
-  const place = { room:'hall', surface:'left', x:10, y:1.6, turn:0, size:1 };
-  const left = poseAt(hall,place);
-  const right = poseAt(hall,{ ...place, surface:'right', x:-2 });
-  const end = poseAt(hall,{ ...place, surface:'end', x:4 });
-  expect(left.x).toBeCloseTo(right.x);
-  const hit = preview(hall,{ x:left.x, y:1.6, z:left.z+2 },{ x:0, y:0, z:1 },{ kind:'note', size:1, turn:0 });
-  expect(hit?.place.x).toBe(-2);
-  s.rooms.push({ ...s.rooms.at(-1)!, id:'new', width:10 });
-  const next = buildLayout(project(s)).frames[0]!;
-  expect(poseAt(next, place).x).toBeCloseTo(left.x);
-  expect(poseAt(next, { ...place, surface:'right', x:-2 }).x).toBeCloseTo(right.x);
-  expect(poseAt(next,{ ...place, surface:'end', x:4 }).x).toBeGreaterThan(end.x);
-  expect(poseAt(next,{ ...place, surface:'back', x:4 }).x).toBeCloseTo(next.x0+7.97);
+  const place = {room:'hall',surface:'left',x:10,y:1.6,turn:0,size:1};
+  const left=poseAt(hall,place);
+  expect(poseAt(hall,{...place,surface:'right',x:16}).x).toBeCloseTo(left.x);
+  expect(poseAt(hall,{...place,surface:'back',x:4}).x).toBeCloseTo(hall.x0+25.97);
+  const hit=preview(hall,{x:left.x,y:1.6,z:left.z+2},{x:0,y:0,z:1},{kind:'note',size:1,turn:0});
+  expect(hit?.place.x).toBe(16);
 });
 
 test('legacy signs stay at base size through text, neighbour and place changes', () => {

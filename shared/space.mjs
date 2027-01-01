@@ -1,3 +1,4 @@
+import { corridor, connections } from './plan.mjs';
 import { kinds } from './kinds.mjs';
 const clamp = (x, min, max) => Math.max(min, Math.min(x, max));
 export const epsilon = 1e-8;
@@ -27,55 +28,49 @@ function halves(kind, { size, turn }, footprint = kinds[kind].footprint) {
   return turn % 2 ? dims.reverse() : dims;
 }
 
-// Inputs in display order. Cell indices here start at the inside of the
-// front wall. Door intervals are in metres as seen facing each wall.
-export function spaces(rooms) {
+// Convert the plan to room-local intervals. The unpositioned service still
+// speaks its old wire coordinates. Only that boundary needs a ruler offset.
+export function spaces(rows, openings) {
   const plan = new Map();
-  for (const hall of rooms.filter(r => r.kind === 'hall')) {
-    passage(plan, hall, rooms.filter(r => (r.floor ?? 1) === (hall.floor ?? 1)));
+  for (const hall of rows.filter(r=>r.kind==='hall')) {
+    const floor=rows.filter(r=>(r.floor??1)===(hall.floor??1));
+    const {rooms, openings:cuts}=hall.x===undefined ? corridor(floor) : {rooms:floor, openings:openings??[]};
+    for(const r of rooms) plan.set(r.id,{...r, doors:[]});
+    const landing=plan.get(hall.id);
+    if(!(hall.floor>1)) landing.doors.push(['front',hall.width*2-2]);
+    for(const link of connections(rooms.filter(r=>r.kind!=='yard'),cuts)){
+      plan.get(link.from).doors.push(link.near);
+      plan.get(link.to).doors.push(link.far);
+    }
+    if(hall.x===undefined){
+      const offset=2*(hall.depth-landing.depth);
+      Object.assign(landing,{len:landing.depth,depth:hall.depth,offset});
+      for(const gap of landing.doors) if(gap[0]==='right') gap[1]+=offset;
+    }
   }
   return plan;
 }
 
-function passage(plan, hall, rooms) {
-  const foyer = hall.depth;
-  const cursor = { north: foyer, south: foyer };
-  const doors = hall.floor > 1 ? [] : [['front', hall.width * 2 - 2]];
-  for (const r of rooms) {
-    if (r.kind === 'hall') continue;
-    if (r.kind === 'yard') {
-      plan.set(r.id, { ...r, doors: [] });
-      continue;
-    }
-    const side = cursor.north <= cursor.south ? 'north' : 'south';
-    const start = cursor[side];
-    cursor[side] += r.width + 1;
-    const cell = Math.floor(r.width / 2);
-    const north = side === 'north';
-    doors.push(north ? ['left', 2 * (start + cell)] : ['right', 2 * (foyer - start - cell - 1)]);
-    plan.set(r.id, { ...r, side, start, doors: [['front', 2 * (north ? r.width - cell - 1 : cell)]] });
-  }
-  plan.set(hall.id, { ...hall, doors, len: Math.max(hall.minLength ?? 0, foyer + 2, cursor.north - 1, cursor.south - 1) });
-}
-
-// Reserve the whole bay (including the room label) and a metre of
-// approach on the floor. Right-wall x keeps its original foyer origin.
 function openings(room, p, w, h) {
-  const width = 2 * room.width;
+  const width = 2 * room.width, depth=2*room.depth;
   const result = [];
-  for (const [wall, x] of room.doors ?? []) {
-    if (p.surface === wall) result.push([x-w, x+2+w, -h, (room.height ?? 3)+h]);
-    if (p.surface !== 'floor') continue;
-    if (wall === 'front') result.push([width-x-2-w, width-x+w, -h, 1+h]);
-    if (wall === 'left') result.push([-w, 1+w, x-h, x+2+h]);
-    if (wall === 'right') result.push([width-1-w, width+w, room.depth*2-x-2-h, room.depth*2-x+h]);
+  for (const [wall, x, span=2, touch=false] of room.doors ?? []) {
+    if (p.surface === wall) result.push([x-w, x+span+w, -h, (room.height ?? 3)+h]);
+    if (p.surface !== 'floor' || touch) continue;
+    if (wall === 'front') result.push([width-x-span-w, width-x+w, -h, 1+h]);
+    if (wall === 'back') result.push([x-w,x+span+w,depth-1-h,depth+h]);
+    if (wall === 'left') result.push([-w, 1+w, x-h, x+span+h]);
+    if (wall === 'right') result.push([width-1-w, width+w, depth-x-span-h, depth-x+h]);
   }
   return result;
 }
 
+function missing(room,surface) {
+  return surface === (room.offset===undefined ? 'end':'back');
+}
+
 export function obstruction(room, kind, p) {
-  if (room.kind === 'hall' && p.surface === 'back') return 'No wall here';
-  if (p.surface === 'end' && room.kind !== 'hall') return 'No wall here';
+  if(missing(room,p.surface)) return 'No wall here';
   const [w,h] = halves(kind,p);
   if (openings(room,p,w,h).some(([a,b,c,d]) => p.x > a+epsilon && p.x < b-epsilon && p.y > c+epsilon && p.y < d-epsilon))
     return p.surface === 'floor' ? 'Keep doorway clear' : 'No wall here';
@@ -88,9 +83,9 @@ export function obstruction(room, kind, p) {
 export function nearest(room, things, kind, p, skip, boxes, dims, content, look) {
   const floor = p.surface === 'floor';
   if (kind === 'door' && room.kind === 'yard') return;
-  if ((room.kind === 'hall' && p.surface === 'back') || (p.surface === 'end' && room.kind !== 'hall')) return;
+  if (missing(room,p.surface)) return;
   const depth = room.len ?? room.depth;
-  const min = p.surface === 'right' ? 2 * (room.depth - depth) : 0;
+  const min = p.surface === 'right' ? room.offset ?? 0 : 0;
   const width = 2 * (['left', 'right'].includes(p.surface) ? depth : room.width);
   const wall = room.height ?? 3;
   const height = floor ? 2 * depth : kind === 'door' ? Math.min(wall, 2.3 * p.size) : wall;
@@ -157,7 +152,7 @@ export function wallBoxes(room, things) {
   for (const t of photos) {
     const full = photoBox(t.kind, t.content, t.look);
     const fits = dims => nearest(room, local, t.kind, t.place, t.id, boxes, dims);
-    if (fits(full) || (room.kind === 'hall' && t.place.surface === 'back')) {
+    if (fits(full) || missing(room,t.place.surface)) {
       boxes.set(t.id, full);
       continue;
     }

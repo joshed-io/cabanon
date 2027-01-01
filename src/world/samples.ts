@@ -1,3 +1,4 @@
+import { corridor } from '../../shared/plan.mjs';
 import { museum } from './museum';
 import { doorLooks, framed, frameLooks, signLooks, kinds, styles, type Shape } from '../../shared/kinds.mjs';
 import type { Snapshot, Content, RoomRow, Thing, Entry } from './schema';
@@ -155,7 +156,7 @@ export function libraryWorld(state: LibraryState = 'typical'): Snapshot {
   down.place.room = 'landing';
   up.content = {to:down.id};
   down.content = {to:up.id};
-  return {id:'library',name:'Kind library',rooms,things,seq:0,settings:{time:'day',yard:false,last_place:null}};
+  return {id:'library',name:'Kind library',...corridor(rooms),things,seq:0,settings:{time:'day',yard:false,last_place:null}};
 }
 
 export function sampleWorld(id: string): Snapshot {
@@ -203,7 +204,7 @@ export function sampleWorld(id: string): Snapshot {
         x: (i%10 + 0.5) * (i < 20 ? 1.2 : 0.8), y: i%20 < 10 ? 1 : 2,
         turn:0, size: [0.5, 0.42, 0.55, 0.48][i%4]! * (i < 20 ? 1.25 : 1) };
     }
-    return { id, name:'Salon', rooms, things, seq:0, settings:{ time:'day', yard:false, last_place:null } };
+    return { id, name:'Salon', ...corridor(rooms), things, seq:0, settings:{ time:'day', yard:false, last_place:null } };
   }
   room('yard', 'Yard', 'yard');
   for (let i=0;i<30;i++) {
@@ -240,7 +241,7 @@ export function sampleWorld(id: string): Snapshot {
   return {
     id,
     name: 'Stress cabin',
-    rooms,
+    ...corridor(rooms),
     things,
     seq: 0,
     settings: { time: 'day', yard: true, last_place: null },

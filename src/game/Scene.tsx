@@ -308,15 +308,6 @@ function Things({
               <WidgetView p={p} source={source} style={style} glow={depth} />
             </Item>
           ))}
-          {zone === 0 &&
-            layout.placements
-              .filter((p) => p.zone === 0 && p.widget.place.surface === 'back')
-              .map((p) => (
-                <group key={'post-' + p.widget.id} position={[p.x + 0.09, 0, p.z]}>
-                  <Box size={[0.1, p.y, 0.1]} at={[0, p.y / 2, 0]} color={style.wood} />
-                  <Box size={[0.35, 0.08, 0.45]} at={[0, 0.04, 0]} color={style.trim} />
-                </group>
-              ))}
           {layout.tables
             .filter((t) => t.zone === zone)
             .map((t) => (

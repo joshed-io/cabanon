@@ -15,11 +15,11 @@ it('builds every kind and a stress world with 300 independently placed objects',
   expect(buildLayout(project(sampleWorld('stress'))).placements).toHaveLength(300);
 });
 it.each(['typical','full','empty'] as const)('fits every Library box in %s', state => {
-  const {rooms,things} = libraryWorld(state);
+  const {rooms,things,openings} = libraryWorld(state);
   const showroom = things.filter(t=>t.place.room==='showroom');
   expect(new Set(showroom.map(t=>t.kind))).toEqual(new Set(Object.keys(kinds)));
   expect(showroom.filter(t=>t.kind==='sign').map(t=>t.look ?? 'label')).toEqual(signLooks);
-  for (const room of spaces(rooms).values()) {
+  for (const room of spaces(rooms,openings).values()) {
     const boxes = wallBoxes(room,things);
     for (const t of things.filter(t=>t.place.room===room.id)) {
       const dims = boxes.get(t.id) ?? kinds[t.kind]!.footprint;

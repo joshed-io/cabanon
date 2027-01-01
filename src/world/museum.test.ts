@@ -6,9 +6,9 @@ import { museum } from './museum';
 import works from './art.json';
 
 test('every museum piece fits, and all doors have a way back', () => {
-  const { rooms, things } = museum();
+  const { rooms, things, openings } = museum();
   expect(new Set(things.map((t) => t.id)).size).toBe(things.length);
-  for (const room of spaces(rooms).values()) {
+  for (const room of spaces(rooms,openings).values()) {
     const boxes = wallBoxes(room, things);
     for (const t of things.filter((t) => t.place.room === room.id)) {
       expect(nearest(room, things, t.kind, t.place, t.id, boxes, boxes.get(t.id), t.content, t.look), t.id).toMatchObject({

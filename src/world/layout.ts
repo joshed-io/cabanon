@@ -1,3 +1,4 @@
+import { connections, rectangle } from '../../shared/plan.mjs';
 import { spaces, wallBoxes, type Dimensions, type Space } from '../../shared/space.mjs';
 import { kinds } from '../../shared/kinds.mjs';
 import type { Decor, Place, Room, Widget, World } from './schema';
@@ -71,7 +72,16 @@ export type Obstacle = { x: number; z: number; r: number };
 /** A table the game put in a room for the things that sit on one. Its front faces the door, like anything on the floor. */
 export type Table = { key: string; zone: number; x: number; z: number; rotY: number; size: number; wide: boolean };
 export type Frame = { boxes?: Map<string, Dimensions>; room: Space; x0: number; z0: number; angle: number };
+// Mouth centre, unit normal pointing to the neighbour, all lengths in metres.
+export type Portal = {from:number; to:number; x:number; z:number; nx:number; nz:number; width:number; height:number; gap:number};
+export function reverse(p:Portal):Portal {
+  return {...p,from:p.to,to:p.from,x:p.x+p.nx*p.gap,z:p.z+p.nz*p.gap,nx:-p.nx,nz:-p.nz};
+}
+export function approach(p:Portal) {
+  return {x:p.x-p.nx,z:p.z-p.nz,yaw:Math.atan2(p.nx,p.nz)};
+}
 export type Layout = {
+  portals: Portal[];
   ceilings: number[];
   frames: Frame[];
   cols: number;
@@ -80,8 +90,8 @@ export type Layout = {
   floor: Uint8Array;
   /** -1 solid, 0 the hall, n the room `plans[n - 1]`. Door cells belong to their room. */
   zone: Int16Array;
-  /** 1 where a cell is a doorway, with a lower ceiling. */
-  door: Uint8Array;
+  /** Clear height in metres, zero outside a cut. */
+  door: Float64Array;
   plans: RoomPlan[];
   placements: Placement[];
   props: Prop[];
@@ -172,7 +182,6 @@ function furnish(l: Layout, room: Space, zone: number, x0: number, z0: number, a
     const wall = surface !== 'floor';
     const table = widget.type === 'table';
     const desk = !wall && !table && widget.type !== 'easel' && (widget.shape || widget.type === 'timer');
-    if (zone === 0 && surface === 'back') l.obstacles.push({ x: pos.x, z: pos.z, r: 0.12 });
     if (table || desk) l.tables.push({ ...pos, key, size, wide: table });
     if (!wall && widget.type !== 'rug' && widget.type !== 'flowers') l.obstacles.push({ x: pos.x, z: pos.z, r: 0.4 * size });
     if (wall && zone === l.yard?.zone) {
@@ -222,9 +231,6 @@ export function poseAt({ room, x0, z0, angle }: Frame, place: Place) {
     v = y,
     rotY = angle - (turn * Math.PI) / 2;
   switch (surface) {
-    case 'end':
-      v = room.len! * CELL - 0.03;
-      break;
     case 'back':
       v = depth - 0.03;
       break;
@@ -267,93 +273,61 @@ export function buildLayout(world: World, plan = planHouse(world)): Layout {
     yard: plan.yard ? { ...plan.yard, stands: [] } : undefined,
     plans: plan.plans.map((p, i) => ({ ...p, room: world.rooms[i]! })),
   };
-  const planRooms = spaces([world.hall, ...world.rooms, ...(outside ? [outside.room] : [])]);
-  for (const p of l.plans) {
-    const flip = p.side === 'south';
-    furnish(l, planRooms.get(p.room.id)!, p.zone, (p.x0 + (flip ? p.w : 0)) * CELL, (p.z0 + (flip ? 0 : p.d)) * CELL, flip ? Math.PI : 0);
+  const planRooms = spaces([world.hall, ...world.rooms, ...(outside ? [outside.room] : [])], world.openings);
+  for (const [zone,room] of [world.hall,...world.rooms].entries()) {
+    const p = l.plans[zone-1];
+    const x = p?.x0 ?? l.hall.cx0, z = p?.z0 ?? l.hall.cz0;
+    const turn = room.turn ?? 0;
+    const {w,d} = rectangle(room);
+    furnish(l,planRooms.get(room.id)!,zone,(x+(turn>=2?w:0))*CELL,(z+(turn===0||turn===3?d:0))*CELL,
+      [0,-Math.PI/2,Math.PI,Math.PI/2][turn]!);
   }
-  // The hall's stored rectangle is the foyer. The passage to the rooms continues beyond it.
-  furnish(l, planRooms.get(world.hall.id)!, 0, l.hall.cx0 * CELL, l.hall.cz0 * CELL, -Math.PI / 2);
   if (outside && l.yard)
     furnish(l, planRooms.get(outside.room.id)!, l.yard.zone, (1 + outside.room.depth) * CELL, cellCentre(l.yard.door.cz) + outside.room.width, Math.PI / 2);
   return l;
 }
 function buildHouse(world: World): Layout {
   const ceilings = [world.hall, ...world.rooms].map(r => (r.height ?? 3) + 0.2);
-  const HALL_W = world.hall.width;
-  const plan = spaces([world.hall, ...world.rooms]);
-  const sized = world.rooms.map(room => {
-    const { side, start } = plan.get(room.id)!;
-    return { room, w: room.width, d: room.depth, x0: 1 + start!, side: side! };
+  const rooms = [world.hall,...world.rooms];
+  const rects = rooms.map(rectangle);
+  const ox = 1-Math.min(...rects.map(r=>r.x)), oz = 1-Math.min(...rects.map(r=>r.z));
+  const cols = ox+1+Math.max(...rects.map(r=>r.x+r.w));
+  const rows = oz+1+Math.max(...rects.map(r=>r.z+r.d));
+  const h = rects[0]!;
+  if(world.outside && (world.hall.turn!==1 || h.x+ox!==1)) throw Error('Entrance must face west on the exterior');
+  const hall = {cx0:h.x+ox,cz0:h.z+oz,len:h.w,rows:h.d};
+  const floor = new Uint8Array(cols*rows);
+  const zone = new Int16Array(cols*rows).fill(-1);
+  const door = new Float64Array(cols*rows);
+  function set(x:number,z:number,id:number,height=0) {
+    const i=(z+oz)*cols+x+ox;
+    floor[i]=1; zone[i]=id; door[i]=height;
+  }
+  rects.forEach(({x,z,w,d},i)=>{
+    for(let u=0;u<w;u++) for(let v=0;v<d;v++) set(x+u,z+v,i);
   });
-  const hallLen = plan.get(world.hall.id)!.len!;
-  const cols = hallLen + 2;
-  const dn = Math.max(0, ...sized.filter((s) => s.side === 'north').map((s) => s.d));
-  const ds = Math.max(0, ...sized.filter((s) => s.side === 'south').map((s) => s.d));
-  const hallRow = dn > 0 ? dn + 2 : 1;
-  const rows = hallRow + HALL_W + (ds > 0 ? ds + 2 : 1);
-
-  const floor = new Uint8Array(cols * rows);
-  const zone = new Int16Array(cols * rows).fill(-1);
-  const door = new Uint8Array(cols * rows);
-  const set = (cx: number, cz: number, z: number) => {
-    floor[cz * cols + cx] = 1;
-    zone[cz * cols + cx] = z;
-  };
-  for (let cz = hallRow; cz < hallRow + HALL_W; cz++) for (let cx = 1; cx <= hallLen; cx++) set(cx, cz, 0);
-
-  const plans: RoomPlan[] = [];
-  const placements: Placement[] = [];
-  const props: Prop[] = [];
-  const tables: Table[] = [];
-  const obstacles: Obstacle[] = [];
-
-  sized.forEach((s, index) => {
-    const z = index + 1;
-    const doorRow = s.side === 'north' ? hallRow - 1 : hallRow + HALL_W;
-    const z0 = s.side === 'north' ? doorRow - s.d : doorRow + 1;
-    const doorCx = s.x0 + Math.floor(s.w / 2);
-    for (let cz = z0; cz < z0 + s.d; cz++) for (let cx = s.x0; cx < s.x0 + s.w; cx++) set(cx, cz, z);
-    set(doorCx, doorRow, z);
-    door[doorRow * cols + doorCx] = 1;
-
-    const hallFace: Face = s.side === 'north' ? { cx: doorCx, cz: hallRow, dir: 'N' } : { cx: doorCx, cz: hallRow + HALL_W - 1, dir: 'S' };
-    const inside = s.side === 'north' ? z0 + s.d - 1 : z0;
-    plans.push({
-      room: s.room,
-      zone: z,
-      side: s.side,
-      x0: s.x0,
-      z0,
-      w: s.w,
-      d: s.d,
-      door: { cx: doorCx, cz: doorRow },
-      sign: facePose(hallFace, DOOR_H + (Math.min(WALL_H, ceilings[0]!) - DOOR_H) / 2, 0.03),
-      entry: { x: cellCentre(doorCx), z: cellCentre(inside), yaw: s.side === 'north' ? 0 : Math.PI },
-    });
+  const ids = new Map(rooms.map((r,i)=>[r.id,i]));
+  const portals:Portal[]=[];
+  for(const cut of connections(rooms,world.openings)){
+    const {dx,dz,width,height,gap}=cut;
+    const from=ids.get(cut.from)!,to=ids.get(cut.to)!;
+    const p={from,to,x:(ox+cut.x+dx*width/2)*CELL,z:(oz+cut.z+dz*width/2)*CELL,
+      nx:dz,nz:-dx,width:width*CELL,height,gap:gap*CELL};
+    portals.push(p,reverse(p));
+    if(gap) for(let j=0;j<width;j++) set(Math.floor(cut.x+dx*(j+.5)+dz*.5),Math.floor(cut.z+dz*(j+.5)-dx*.5),from,height);
+  }
+  const plans:RoomPlan[]=world.rooms.map((room,i)=>{
+    const zone=i+1, {x,z,w,d}=rects[zone]!, x0=x+ox,z0=z+oz;
+    const p=portals.find(p=>p.from===zone);
+    const entry=p?approach(p):{x:(x0+w/2)*CELL,z:(z0+d/2)*CELL,yaw:0};
+    const near=p?reverse(p):{x:entry.x,z:entry.z,nx:0,nz:1};
+    const sign={x:near.x-near.nx*.03,z:near.z-near.nz*.03,y:Math.min(3.2,ceilings[p?.to??0]!)/2+1.15,rotY:Math.atan2(-near.nx,-near.nz)};
+    return {room,zone,x0,z0,w,d,entry,sign,side:room.turn===2?'south':'north',
+      door:{cx:Math.floor((near.x+near.nx)/CELL),cz:Math.floor((near.z+near.nz)/CELL)}};
   });
-  return {
-    frames: [],
-    ceilings,
-    cols,
-    rows,
-    floor,
-    zone,
-    door,
-    plans,
-    placements,
-    props,
-    tables,
-    obstacles,
-    styles: [world.hall.style, ...plans.map((p) => p.room.style)],
-    // Just inside the west end of the hall, looking down it (east is -yaw: forward is -z at yaw 0).
-    spawn: { x: cellCentre(1), z: (hallRow + HALL_W / 2) * CELL, yaw: -Math.PI / 2 },
-
-    hallId: world.hall.id,
-    hallName: world.hall.name,
-    yardName: world.outside?.room.name ?? 'Yard',
-    hall: { cx0: 1, cz0: hallRow, len: hallLen, rows: HALL_W },
-  };
+  return {frames:[],ceilings,cols,rows,floor,zone,door,plans,portals,placements:[],props:[],tables:[],obstacles:[],
+    styles:rooms.map(r=>r.style),spawn:{x:cellCentre(hall.cx0),z:(hall.cz0+hall.rows/2)*CELL,yaw:-Math.PI/2},
+    hallId:world.hall.id,hallName:world.hall.name,yardName:world.outside?.room.name??'Yard',hall};
 }
 
 // ---- the yard -----------------------------------------------------------------------
@@ -373,6 +347,7 @@ function shifted(l: Layout, dx: number, dz: number): Layout {
   const at = <T extends { x: number; z: number }>(o: T): T => ({ ...o, x: o.x + mx, z: o.z + mz });
   return {
     ...l,
+    portals: l.portals.map(at),
     plans: l.plans.map((p) => ({
       ...p,
       x0: p.x0 + dx,
@@ -396,7 +371,7 @@ function yardGrid(house: Layout, outside: Outside, m: Margins): Layout {
   const rows = house.rows + 2 * m.side;
   const floor = new Uint8Array(cols * rows);
   const zone = new Int16Array(cols * rows);
-  const door = new Uint8Array(cols * rows);
+  const door = new Float64Array(cols * rows);
   const ground = new Uint8Array(cols * rows);
   const hx0 = m.front;
   const hz0 = m.side;
@@ -422,7 +397,9 @@ function yardGrid(house: Layout, outside: Outside, m: Margins): Layout {
   const dcx = hx0;
   floor[dz * cols + dcx] = 1;
   zone[dz * cols + dcx] = 0;
-  door[dz * cols + dcx] = 1;
+  door[dz * cols + dcx] = DOOR_H;
+  const front={from:0,to:yardZone,x:(dcx+1)*CELL,z:cellCentre(dz),nx:-1,nz:0,width:CELL,height:DOOR_H,gap:CELL};
+  l.portals.push(front,reverse(front));
   // The porch before it, centred on the door, and the path from there to the gate.
   const porch = { x0: hx0 - PORCH.d, z0: dz - Math.floor(PORCH.w / 2), w: PORCH.w, d: PORCH.d };
   for (let cz = porch.z0; cz < porch.z0 + porch.w; cz++)
@@ -562,40 +539,19 @@ export function carryOver(
     if (zoneAt(next, want.x, want.z) === next.yard.zone && !blocked(next, want.x, want.z)) return want;
     return { ...next.yard.entry };
   }
-  let from = prev.spawn;
-  let to = next.spawn;
-  let flip = false;
-  // A wider hall grows south. Anchor the player to the fixed north wall, like floor pieces.
-  if (z === 0) {
-    from = { ...from, z: prev.hall.cz0 * CELL };
-    to = { ...to, z: next.hall.cz0 * CELL };
-  }
-  if (z > 0) {
-    const was = prev.plans[z - 1]!;
-    const now = next.plans.find((p) => p.room.id === was.room.id);
-    if (!now) return null;
-    from = was.entry;
-    to = now.entry;
-    flip = was.side !== now.side;
-  }
-  // Across a flip from one side of the hall to the other, the room is the same room turned around.
-  const k = flip ? -1 : 1;
-  const want = { x: to.x + (at.x - from.x) * k, z: to.z + (at.z - from.z) * k, yaw: at.yaw + (flip ? Math.PI : 0) };
-  const zone = z === 0 ? 0 : next.plans.findIndex((p) => p.room.id === prev.plans[z - 1]!.room.id) + 1;
-  if (zoneAt(next, want.x, want.z) === zone && !blocked(next, want.x, want.z)) return want;
-  return z === 0 ? { ...next.spawn, yaw: at.yaw } : { ...to };
+  const from = prev.frames[z]!;
+  const zone = next.frames.findIndex(f=>f.room.id===from.room.id);
+  if(zone<0) return null;
+  const to = next.frames[zone]!;
+  const a=to.angle-from.angle, dx=at.x-from.x0, dz=at.z-from.z0;
+  const want={x:to.x0+dx*Math.cos(a)+dz*Math.sin(a),z:to.z0+dz*Math.cos(a)-dx*Math.sin(a),yaw:at.yaw+a};
+  if(zoneAt(next,want.x,want.z)===zone && !blocked(next,want.x,want.z)) return want;
+  return {...(next.plans[zone-1]?.entry ?? next.spawn)};
 }
 
-/** Which wall of its room a wall widget hangs on, as seen on walking in. Null in the hall, or for something on the floor. */
-export function wallOf(layout: Layout, p: Placement): 'back' | 'front' | 'left' | 'right' | null {
-  const plan = layout.plans[p.zone - 1];
-  if (!plan || p.mount !== 'wall') return null;
-  const north = plan.side === 'north';
-  // The cell just in front of it is the room cell whose wall it hangs on.
-  const cx = Math.floor((p.x + Math.sin(p.rotY) * 0.3) / CELL);
-  const cz = Math.floor((p.z + Math.cos(p.rotY) * 0.3) / CELL);
-  if (Math.abs(Math.cos(p.rotY)) > 0.5) return (cz === plan.z0) === north ? 'back' : 'front';
-  return (cx === plan.x0) === north ? 'left' : 'right';
+export function wallOf(layout: Layout, p: Placement) {
+  if(isYard(layout,p.zone) || p.mount!=='wall') return null;
+  return p.widget.place.surface;
 }
 
 /** The plan as text, for tests and for reading a layout in a terminal. */

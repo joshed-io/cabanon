@@ -1,3 +1,4 @@
+import { corridor } from '../../shared/plan.mjs';
 import { clipTier, sheet } from '../../shared/space.mjs';
 import { framed, kinds, type Shape } from '../../shared/kinds.mjs';
 import { resolveStyle, type Finishes, type Style } from './style';
@@ -33,8 +34,10 @@ export type Content = {
 };
 export type Place = { room: string; surface: string; x: number; y: number; size: number; turn: number };
 export type Thing = { doorColour?: string; colour?: string; textSize?: (typeof import('../../shared/kinds.mjs').textSizes)[number]; photoOrder?: number; look?: string; id: string; kind: string; place: Place; title: string; flag: boolean; content: Content | null };
-export type RoomRow = { minLength?: number; finishes?: Finishes; height?: number; floor?: number; sound?: string; volume?: number; id: string; name: string; kind: string; style: string; width: number; depth: number; order: number; note: string };
+export type RoomRow = { x?: number; z?: number; turn?: number; minLength?: number; finishes?: Finishes; height?: number; floor?: number; sound?: string; volume?: number; id: string; name: string; kind: string; style: string; width: number; depth: number; order: number; note: string };
+export type Opening = { from:string; wall:'front'|'back'|'left'|'right'; x:number; width:number; height:number };
 export type Snapshot = {
+  openings?: Opening[];
   name: string;
   id: string;
   seq: number;
@@ -46,7 +49,7 @@ export type DecorType = 'window' | 'bookshelf' | 'bench' | 'tree' | 'rock' | 'fl
 export type Decor = { type: DecorType; colour?: string };
 export type Widget<B extends object = object> = Thing & { route?: { id: string; landing: string; room: string; label: string; direction: number }; label: string; type: string; shape: Shape | null; decor?: DecorType } & B;
 export type Room = Omit<RoomRow, 'style'> & { style: Style; widgets: Widget[] };
-export type World = { destinations: RoomRow[][]; things: Thing[]; name: string; hall: Room; rooms: Room[]; outside?: Outside; structure: string; architecture: string };
+export type World = { openings: Opening[]; destinations: RoomRow[][]; things: Thing[]; name: string; hall: Room; rooms: Room[]; outside?: Outside; structure: string; architecture: string };
 export const attentionOf = (w: Widget) => (w.flag ? true : null);
 export function imageUrl(id: string, p: { picture?: string; url?: string }) {
   return p.picture ? '/api/worlds/' + id + '/pictures/' + encodeURIComponent(p.picture) : p.url;
@@ -85,7 +88,9 @@ export function project(s: Snapshot, cache: WeakMap<Thing, Widget> = new WeakMap
   const destinations = s.rooms.filter(r => r.kind === 'hall')
     .sort((a,b) => (a.floor ?? 1) - (b.floor ?? 1))
     .map(h => [h, ...s.rooms.filter(r => r.kind !== 'hall' && r.kind !== 'yard' && (r.floor ?? 1) === (h.floor ?? 1))]);
-  const rows = s.rooms.filter(r => (r.floor ?? 1) === floor);
+  const input = s.rooms.filter(r => (r.floor ?? 1) === floor);
+  const saved = input.find(r => r.kind === 'hall')!.x === undefined;
+  const {rooms:rows, openings} = saved ? corridor(input) : {rooms:input, openings:(s.openings ?? []).filter(o=>input.some(r=>r.id===o.from))};
   const things = s.things.filter(t => rows.some(r => r.id === t.place.room));
   const rooms = rows.map((row) => ({
     ...row,
@@ -121,13 +126,13 @@ export function project(s: Snapshot, cache: WeakMap<Thing, Widget> = new WeakMap
   }
   return {
     name: s.name,
-    destinations,
+    destinations, openings,
     things: s.things,
     hall,
     outside,
     rooms: rooms.filter((r) => r !== hall && r !== yard),
     // A sound edit should never rebuild the floor, geometry and lighting.
-    architecture: JSON.stringify([rows.map(({ sound, volume, ...physical }) => physical), s.settings.yard, s.settings.time]),
+    architecture: JSON.stringify([openings, rows.map(({ sound, volume, ...physical }) => physical), s.settings.yard, s.settings.time]),
     structure: JSON.stringify([things.map((t) => [t.id, t.kind, t.place, t.look, t.doorColour, t.photoOrder, t.content?.width, t.content?.height, t.content?.pictures?.[0]?.width, t.content?.pictures?.[0]?.height, sheet(t.kind) ? clipTier(t.content?.items?.length) : 0])]),
   };
 }
