@@ -62,6 +62,29 @@ await localGame(async (browser, origin) => {
   assert.equal((await mcp('list_events')).events.at(-1).actor, 'player');
   assert.deepEqual(await page.evaluate(() => window.__wc.state().player), before);
   console.log('Panel refreshed, player tick read back via MCP, pose unchanged');
+  // A failed save keeps the caret. Keystrokes during a retry belong to
+  // the next draft, even after the saved value arrives in the live snapshot.
+  await page.keyboard.press('p');
+  const title = page.locator('.piece-edit').getByLabel('Title', {exact:true});
+  await title.fill('Plans');
+  await page.route('**/ops/update_thing', route =>
+    route.fulfill({status:409, json:{error:'Test rejection'}}), {times:1});
+  await page.keyboard.press('Enter');
+  await page.getByText('Test rejection').waitFor();
+  await page.keyboard.type('e');
+  assert.equal(await title.inputValue(), 'Planse');
+  const pending = Promise.withResolvers();
+  await page.route('**/ops/update_thing', pending.resolve, {times:1});
+  await page.keyboard.press('Enter');
+  const route = await pending.promise;
+  await page.keyboard.type('pe');
+  await route.continue();
+  await page.getByRole('heading', {name:'Planse', exact:true}).waitFor();
+  assert.equal(await title.inputValue(), 'Plansepe');
+  assert(await title.evaluate(el => el === document.activeElement));
+  assert.equal((await mcp('get_thing', {id})).title, 'Planse');
+  await page.getByRole('button', {name:'Cancel',exact:true}).click();
+  console.log('Caret after failed save and pending draft after successful retry passed');
   await mcp('delete_thing', { id });
   await page.waitForFunction(() => !window.__wc.state().open, null, { timeout: 8000 });
   await page.getByText('Leave', { exact: true }).click();

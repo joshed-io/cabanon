@@ -182,12 +182,28 @@ try {
     }
     if (['note', 'list', 'book', 'answerphone', 'choice'].includes(kind)) {
       const field = modal.locator('textarea');
-      if (kind === 'note') await modal.locator('.edit-toggle').click();
+      if (kind === 'note') {
+        await key('p');
+        const title = modal.getByLabel('Title', {exact:true});
+        await title.fill('Plans');
+        await key('Enter');
+        await modal.getByText('Saved', {exact:true}).waitFor();
+        await page.keyboard.type('xye');
+        assert.equal(await title.inputValue(), 'Plansxye');
+        const save = modal.locator('.piece-edit .primary');
+        await save.click();
+        await modal.getByText('Saved', {exact:true}).waitFor();
+        assert(await save.evaluate(el => el === document.activeElement));
+        await key('Tab');
+        await focused('.cancel-edit');
+      }
       if (kind === 'choice') await modal.locator('.edit-start').click();
       await field.fill('keyboard draft');
       await key(kind === 'book' ? 'Meta+Enter' : 'Control+Enter');
       if (kind === 'note') {
         await modal.getByText('Saved', {exact:true}).waitFor();
+        await page.keyboard.type('pe');
+        assert.equal(await field.inputValue(), 'keyboard draftpe');
         await key('Escape');
       }
       await modal
@@ -200,6 +216,14 @@ try {
     await modal.locator('.edit-toggle').click();
     await modal.getByLabel('Title', {exact:true}).waitFor();
     assert(await modal.locator('.panel-body').evaluate(el => el.scrollWidth <= el.clientWidth && !el.scrollTop), kind);
+    if (kind === 'painting') {
+      for (const selector of ['.frame-options button[aria-pressed=false]', '.looks .pieces button:enabled[aria-pressed=false]']) {
+        const button = await modal.locator(selector).first().elementHandle();
+        await button.click();
+        assert(await button.evaluate(el => el === document.activeElement && el.getAttribute('aria-pressed') === 'true'));
+      }
+    }
+
     await key('Escape');
     await key('Escape');
     await closed();

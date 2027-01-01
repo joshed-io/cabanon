@@ -277,6 +277,9 @@ button.danger { border-color: var(--bad); color: var(--bad); }
   display:grid; grid-template-columns:minmax(0,1fr); gap:var(--md);
   border:0; padding:0; margin:0; min-width:0;
 }
+.piece-edit button.primary[aria-disabled=true] {
+  background:transparent; color:var(--dim); border-color:var(--edge); opacity:.75; filter:none;
+}
 .piece-edit small { color:var(--dim); font-weight:400; font-size:var(--small); }
 .piece-edit .looks, .delete-piece { border-top:1px solid var(--edge); padding-top:var(--md); }
 .looks h3 small { margin-left:var(--sm); }

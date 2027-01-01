@@ -38,13 +38,14 @@ type Props = {
   children: ReactNode;
   actions?: ReactNode;
   onBack?: () => void;
+  onEdit?: () => void;
   type?: string;
   className?: string;
 };
 
 type KeyboardLock = { lock(keys: string[]): Promise<void>; unlock(): void };
 
-export function Dialog({ photos = [], label, title, context, shortcut, onClose, actions, onBack, children, type, className = '' }: Props) {
+export function Dialog({ photos = [], label, title, context, shortcut, onClose, actions, onBack, onEdit, children, type, className = '' }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const backdrop = useRef(false);
   const [index, setIndex] = useState<number | null>(null);
@@ -121,10 +122,11 @@ export function Dialog({ photos = [], label, title, context, shortcut, onClose, 
         setIndex((photos.indexOf(photo) + (e.key === 'ArrowRight' ? 1 : -1) + photos.length) % photos.length);
         return;
       }
+      const edit = e.code === 'KeyP' && !photo && onEdit;
       const zoom = e.code === 'KeyZ' && photos.length > 0;
       if (
         e.key !== 'Escape' &&
-        ((!zoom && e.code !== 'Key' + shortcut) || target.isContentEditable || target.matches?.('input:not([type=checkbox]):not([type=range]),textarea,select'))
+        ((!zoom && !edit && e.code !== 'Key' + shortcut) || target.isContentEditable || target.matches?.('input:not([type=checkbox]):not([type=range]),textarea,select'))
       )
         return;
       e.stopPropagation();
@@ -132,11 +134,12 @@ export function Dialog({ photos = [], label, title, context, shortcut, onClose, 
       if (e.repeat) return;
       if (e.key === 'Escape' || (zoom && photo)) escape();
       else if (zoom) maximize(0);
+      else if (edit) edit();
       else onClose();
     };
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
-  }, [shortcut, onClose, photos, photo, onBack]);
+  }, [shortcut, onClose, photos, photo, onBack, onEdit]);
 
   return (
     <dialog
