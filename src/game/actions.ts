@@ -25,8 +25,8 @@ export function interact() {
 export function actionKey(e: KeyboardEvent, source: Source) {
   if (buildKey(e.code, e.repeat, source)) return true;
   const { target, hand } = game.get();
-  if (e.code === 'KeyP' && (target?.kind === 'door' || target?.kind === 'video') && !hand) {
-    if (!e.repeat) game.set({ open: target });
+  if (e.code === 'KeyP' && target && !hand) {
+    if (!e.repeat) game.set({ open: target, editOnOpen: true });
   } else if (source.id === 'library' && e.code === 'KeyT') {
     if (!e.repeat) cycleLibrary();
   } else if (source.id === 'library' && e.code === 'KeyL') {

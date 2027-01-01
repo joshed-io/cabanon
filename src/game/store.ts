@@ -25,6 +25,7 @@ export type GameState = {
   target: Widget | null;
   /** The widget whose panel is open. */
   open: Widget | null;
+  editOnOpen?: boolean;
   /** Where the player stands: -1 nowhere, 0 the hall, n the nth room. */
   zone: number;
   mapOpen: boolean;
@@ -42,6 +43,7 @@ export const game = {
     for (const k of Object.keys(patch) as Array<keyof GameState>) if (state[k] !== patch[k]) changed = true;
     if (!changed) return;
     state = { ...state, ...patch };
+    if (!state.open) state.editOnOpen = false;
     listeners.forEach((l) => l());
   },
   subscribe(listener: () => void): () => void {

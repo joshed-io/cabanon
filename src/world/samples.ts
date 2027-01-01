@@ -285,11 +285,11 @@ export function sampleEdit(s: Snapshot, name: string, args: Partial<Thing> & { s
       if (args.pair && t.id === args.content?.to) return { ...t, content: { to: args.id } };
       if (t.id !== args.id) return t;
       const kind = args.kind ?? t.kind;
-      const look = args.look ?? (framed(kind) ? t.look : undefined);
+      const look = args.look ?? (framed(kind) || kind === 'sign' ? t.look : undefined);
       const finish = framed(kind) && look !== t.look ? {look, photoOrder: s.seq + 1} : {look};
       if (name === 'move_thing') return { ...t, ...(args.look ? finish : {}), place: args.place! };
       if (name === 'update_thing') {
-        if (!args.place) return { ...t, kind, ...finish };
+        if (!args.place) return { ...t, kind, title: args.title ?? t.title, ...finish };
         const room = spaces(s.rooms).get(t.place.room)!;
         const boxes = wallBoxes(room, s.things);
         for (const surface of kinds[args.kind!]!.surfaces) {

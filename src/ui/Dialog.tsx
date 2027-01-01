@@ -32,17 +32,19 @@ type Props = {
   photos?: Photo[];
   label: string;
   title: string;
-  context: string;
+  context: ReactNode;
   shortcut: 'E' | 'M' | 'B' | 'V';
   onClose: () => void;
   children: ReactNode;
+  actions?: ReactNode;
+  onBack?: () => void;
   type?: string;
   className?: string;
 };
 
 type KeyboardLock = { lock(keys: string[]): Promise<void>; unlock(): void };
 
-export function Dialog({ photos = [], label, title, context, shortcut, onClose, children, type, className = '' }: Props) {
+export function Dialog({ photos = [], label, title, context, shortcut, onClose, actions, onBack, children, type, className = '' }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const backdrop = useRef(false);
   const [index, setIndex] = useState<number | null>(null);
@@ -66,9 +68,9 @@ export function Dialog({ photos = [], label, title, context, shortcut, onClose, 
     // The editor waits for Tab: a caret in it would swallow the letter that closes the dialog.
     // A link is never where a dialog opens: leaving the game is rare, and a ring on it draws the eye. Tab reaches it.
     const action = box.querySelector<HTMLElement>(
-      '.panel-body :is(button,input,textarea,select,summary):not(:disabled,[aria-disabled=true],.editor *,.edit-start,.photo-button,.arrange-toggle,.arrange-menu *)',
+      '.panel-body :is(button,input,textarea,select,summary):not(:disabled,[aria-disabled=true],.editor *,.edit-start,.photo-button,.piece-edit *)',
     );
-    (action ?? box).focus({ preventScroll: true });
+    (onBack ? box : action ?? box).focus({ preventScroll: true });
     const keyboard = (navigator as Navigator & { keyboard?: KeyboardLock }).keyboard;
     const lock = document.fullscreenElement && keyboard?.lock ? keyboard : null;
     // Permission and support vary. The close button and shortcut always work.
@@ -81,6 +83,12 @@ export function Dialog({ photos = [], label, title, context, shortcut, onClose, 
 
   function escape() {
     if (photo) return setIndex(null);
+    if (onBack) {
+      const keep = ref.current?.querySelector<HTMLButtonElement>('.delete-piece [role=group] button');
+      if (keep) keep.click();
+      else onBack();
+      return;
+    }
     const editor = ref.current?.querySelector<HTMLButtonElement>('.cancel-edit')?.form;
     if (editor) editor.reset();
     else onClose();
@@ -128,7 +136,7 @@ export function Dialog({ photos = [], label, title, context, shortcut, onClose, 
     };
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
-  }, [shortcut, onClose, photos, photo]);
+  }, [shortcut, onClose, photos, photo, onBack]);
 
   return (
     <dialog
@@ -154,8 +162,9 @@ export function Dialog({ photos = [], label, title, context, shortcut, onClose, 
         </div>
         <div className="row panel-actions">
           {!!photos.length && <button type="button" className="maximize" onClick={() => maximize(0)}>Maximize <kbd>Z</kbd></button>}
+          {actions}
           <button type="button" className="close" onClick={onClose} aria-label="Close">
-            Close <kbd>{shortcut}</kbd> <kbd>Esc</kbd>
+            Close <kbd>{shortcut}</kbd> {!onBack && <kbd>Esc</kbd>}
           </button>
         </div>
       </header>

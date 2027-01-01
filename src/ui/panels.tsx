@@ -199,29 +199,7 @@ type Rows = 'plain' | 'tasks' | 'mixed' | 'dates' | 'tray';
 const Dates = (props: PanelProps) => <ShapePanel {...props} rowsMode="dates" />;
 const Tasks = (props: PanelProps) => <ShapePanel {...props} rowsMode="tasks" />;
 function DoorPanel({ widget }: PanelProps) {
-  const { source, world } = useGameContext();
-  const [busy, wait] = useState(false);
-  const [error, fail] = useState('');
-  async function pair(to: string) {
-    wait(true);
-    fail('');
-    try {
-      await source.write('set_content', { id: widget.id, content: { to }, pair: true });
-    } catch (e) { fail(explain(e)); }
-    finally { wait(false); }
-  }
-  return <>
-    <p>{widget.route ? 'Leads to ' + widget.route.label : 'This door leads nowhere yet.'}</p>
-    <p>Choose a door to link both ways.</p>
-    <div className="destinations">
-      {world.destinations.flat().map(room => world.things.filter(t =>
-        t.kind === 'door' && t.id !== widget.id && t.place.room === room.id
-      ).map(t => <button key={t.id} disabled={busy} aria-pressed={t.id === widget.route?.id}
-        onClick={() => pair(t.id)}>Floor {room.floor ?? 1} · {room.name} · {t.title || t.place.surface + ' ' + t.place.x.toFixed(1) + ' m'}</button>))}
-    </div>
-    {!world.things.some(t => t.kind === 'door' && t.id !== widget.id) && <p>Place a second Door with B first.</p>}
-    {error && <p role="alert">{error}</p>}
-  </>;
+  return <p>{widget.route ? 'Leads to ' + widget.route.label : 'This door leads nowhere yet. Choose Edit to link it.'}</p>;
 }
 
 const panels: Record<string, React.ComponentType<PanelProps>> = {
@@ -257,9 +235,8 @@ function ShapePanel({ widget: w, rowsMode = 'plain', deck = false }: PanelProps 
   const [paper, show] = useState(0);
   const current = Math.min(paper, Math.max(0, rows.length - 1));
   const ticks = (done?: boolean) => tray || rowsMode === 'tasks' || (rowsMode === 'mixed' && done !== undefined);
-  const editable = shape === 'words' || shape === 'question';
-  const [linkDraft, setLink] = useState<string>();
-  const changed = draft !== undefined || linkDraft !== undefined;
+  const editable = shape === 'question';
+  const changed = draft !== undefined;
   const [editing, edit] = useState(false);
   const editButton = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -276,7 +253,6 @@ function ShapePanel({ widget: w, rowsMode = 'plain', deck = false }: PanelProps 
       await source.write(name, { id, ...args });
       if (!keepDraft) {
         set(undefined);
-        setLink(undefined);
         setDate('');
         if (editing) read();
       }
@@ -290,7 +266,7 @@ function ShapePanel({ widget: w, rowsMode = 'plain', deck = false }: PanelProps 
   const editor =
     shape &&
     {
-      words: ['Edit text', 'Save text'],
+      words: null,
       question: ['Your answer', 'Save answer'],
       pages: ['New page', 'Add page'],
       feed: ['New line', 'Add line'],
@@ -302,16 +278,8 @@ function ShapePanel({ widget: w, rowsMode = 'plain', deck = false }: PanelProps 
       pictures: null,
       series: null,
     }[shape];
-  const text = draft ?? (shape === 'words' ? c.text : shape === 'question' ? c.answer : '') ?? '';
+  const text = draft ?? (shape === 'question' ? c.answer : '') ?? '';
   function submit() {
-    if (shape === 'words') {
-      const content = { ...c, text };
-      if (linkDraft !== undefined) {
-        if (linkDraft.trim()) content.link = linkDraft.trim();
-        else delete content.link;
-      }
-      return write('set_content', { content });
-    }
     if (shape === 'question') return answer(text);
     const entry = { id: crypto.randomUUID(), text, ...(dated ? { date } : {}) };
     const at = new Date().toISOString();
@@ -325,7 +293,7 @@ function ShapePanel({ widget: w, rowsMode = 'plain', deck = false }: PanelProps 
           {w.place.surface === 'floor' ? 'Freestanding' : 'Wall-mounted'} {w.kind} · {Math.round(w.place.size * 100)}% size
         </p>
       )}
-      {shape === 'words' && !editing && (
+      {shape === 'words' && (
         <>
           {(c.picture || c.url) && (
             <PhotoButton><img className="words-photo" key={imageUrl(source.id, c)} referrerPolicy="no-referrer"
@@ -403,8 +371,7 @@ function ShapePanel({ widget: w, rowsMode = 'plain', deck = false }: PanelProps 
         </section>
       )}
       {shape === 'video' && w.content && (
-        <VideoPanel key={JSON.stringify(c)} widget={w} busy={busy}
-          save={change => write('set_content', {content:{...c,...change}})} />
+        <VideoPanel key={JSON.stringify(c)} widget={w} />
       )}
       {shape === 'pictures' && c.pictures && (
         <div className="gallery">
@@ -454,7 +421,7 @@ function ShapePanel({ widget: w, rowsMode = 'plain', deck = false }: PanelProps 
             requestAnimationFrame(() => field.current?.focus());
           }}
         >
-          {shape === 'words' ? 'Edit' : c.answer ? 'Edit answer' : deck ? 'Answer deck prompt' : 'Answer'}
+          {c.answer ? 'Edit answer' : deck ? 'Answer deck prompt' : 'Answer'}
         </button>
       )}
       {editor && (!editable || editing) && (
@@ -470,7 +437,7 @@ function ShapePanel({ widget: w, rowsMode = 'plain', deck = false }: PanelProps 
           }
           onSubmit={(e) => {
             e.preventDefault();
-            if (changed && (text.trim() || shape === 'words')) void submit();
+            if (changed && text.trim()) void submit();
           }}
         >
           {dated && (
@@ -496,15 +463,8 @@ function ShapePanel({ widget: w, rowsMode = 'plain', deck = false }: PanelProps 
               }}
             />
           </label>
-          {shape === 'words' && (
-            <label className="field">
-              Link (optional)
-              <input type="url" placeholder="https://" maxLength={2048} readOnly={busy}
-                value={linkDraft ?? c.link ?? ''} onChange={e => setLink(e.target.value)} />
-            </label>
-          )}
           <div className="row">
-            <button className="primary" disabled={busy || !changed || (!text.trim() && shape !== 'words')}>
+            <button className="primary" disabled={busy || !changed || !text.trim()}>
               {editor[1]}
             </button>
             {editable && (
@@ -514,7 +474,6 @@ function ShapePanel({ widget: w, rowsMode = 'plain', deck = false }: PanelProps 
                 disabled={busy}
                 onClick={() => {
                   set(undefined);
-                  setLink(undefined);
                   read();
                 }}
               >
@@ -530,13 +489,10 @@ function ShapePanel({ widget: w, rowsMode = 'plain', deck = false }: PanelProps 
   );
 }
 
-function VideoPanel({widget, busy, save}: {
-  widget: Widget; busy:boolean; save:(change:{mode?:string;caption?:string})=>Promise<void>;
-}) {
+function VideoPanel({widget}: PanelProps) {
   const {source} = useGameContext();
   const c = widget.content!;
   const loop = c.mode !== 'play';
-  const [caption, setCaption] = useState(c.caption ?? '');
   const [failed, fail] = useState(false);
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -552,11 +508,6 @@ function VideoPanel({widget, busy, save}: {
         muted={loop} onVolumeChange={e => { if (loop) e.currentTarget.muted = true; }}
         onPlay={e => { if (!loop) startFilm(e.currentTarget); }}
         onPause={e => stopFilm(e.currentTarget)} onError={()=>fail(true)}/>}
-    <div className="row">
-      <button disabled={busy} aria-pressed={loop} onClick={()=>save({mode:'loop',caption})}>Silent loop</button>
-      <button disabled={busy} aria-pressed={!loop} onClick={()=>save({mode:'play',caption})}>Play on action</button>
-    </div>
-    <label className="field">Caption<input value={caption} maxLength={500} onChange={e=>setCaption(e.target.value)}/></label>
-    <button disabled={busy || caption === (c.caption ?? '')} onClick={()=>save({caption})}>Save caption</button>
+    {c.caption && <p>{c.caption}</p>}
   </>;
 }

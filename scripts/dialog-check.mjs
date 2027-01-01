@@ -37,7 +37,7 @@ try {
         await opener.evaluate((el) => el.focus());
         await inside();
         await key('Shift+Tab');
-        if (shortcut === 'e') assert(await modal.locator('.arrange-toggle').evaluate((el) => el === document.activeElement));
+        if (shortcut === 'e') assert(await modal.locator('.edit-toggle').evaluate((el) => el === document.activeElement));
         await inside();
         await key('Tab');
         await inside();
@@ -45,15 +45,16 @@ try {
         if (shortcut === 'e') {
           const field = modal.locator('textarea');
           assert.equal(await field.count(), 0);
-          await modal.locator('.edit-start').click();
-          assert.equal(await modal.locator('.markdown').count(), 0);
+          await modal.locator('.edit-toggle').click();
+          assert.equal(await modal.locator('.markdown:visible').count(), 0);
+          await field.focus();
           await key('Home');
           await page.keyboard.type('embgfq');
           assert(!(await page.evaluate(() => document.pointerLockElement || document.fullscreenElement || window.__wc.state().hand)));
           await inside();
           assert((await field.inputValue()).startsWith('embgfq'));
           await key('Escape');
-          await modal.locator('.edit-start').click();
+          await modal.locator('.edit-toggle').click();
           assert((await field.inputValue()).startsWith('embgfq'));
           await modal.locator('.cancel-edit').click();
         }
@@ -160,7 +161,8 @@ try {
     await inside();
     await centred(kind);
     assert(await modal.locator('.panel-body').evaluate((el) => el.scrollWidth <= el.clientWidth), kind);
-    assert.equal(await modal.locator('details.arrange-menu:not([open])').count(), 1, kind);
+    await modal.locator('.edit-toggle').waitFor();
+    assert.equal(await modal.locator('.piece-edit').count(), 0, kind);
     if (['words', 'question'].includes(kinds[kind].shape)) assert.equal(await modal.locator('textarea').count(), 0);
     if (kind === 'clock' || ['pictures', 'series', 'words', 'pages', 'feed'].includes(kinds[kind].shape))
       assert(await modal.evaluate((el) => el === document.activeElement), kind);
@@ -180,9 +182,14 @@ try {
     }
     if (['note', 'list', 'book', 'answerphone', 'choice'].includes(kind)) {
       const field = modal.locator('textarea');
-      if (['note', 'choice'].includes(kind)) await modal.locator('.edit-start').click();
+      if (kind === 'note') await modal.locator('.edit-toggle').click();
+      if (kind === 'choice') await modal.locator('.edit-start').click();
       await field.fill('keyboard draft');
       await key(kind === 'book' ? 'Meta+Enter' : 'Control+Enter');
+      if (kind === 'note') {
+        await modal.getByText('Saved', {exact:true}).waitFor();
+        await key('Escape');
+      }
       await modal
         .locator(kind === 'list' ? '.item span' : '.markdown')
         .filter({ hasText: 'keyboard draft' })
@@ -190,6 +197,10 @@ try {
         .waitFor();
       await centred(kind);
     }
+    await modal.locator('.edit-toggle').click();
+    await modal.getByLabel('Title', {exact:true}).waitFor();
+    assert(await modal.locator('.panel-body').evaluate(el => el.scrollWidth <= el.clientWidth && !el.scrollTop), kind);
+    await key('Escape');
     await key('Escape');
     await closed();
   }

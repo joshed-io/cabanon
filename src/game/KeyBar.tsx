@@ -34,12 +34,11 @@ export function KeyBar({ full }: { full: boolean }) {
         {hand && <Key action cap="Esc">Cancel</Key>}
         {!saving && target && (
           target.kind === 'video' ? <FilmKey id={target.id} /> :
-          <Key action cap="E">{target.route?.label ?? (target.kind === 'door' ? 'Choose destination' : 'Open')}</Key>
+          <Key action cap="E">{target.route?.label ?? 'Open'}</Key>
         )}
         {!saving && target && !hand && <>
           <Key action cap="G">Lift</Key>
-          {target.kind === 'door' && <Key action cap="P">Pair</Key>}
-          {target.kind === 'video' && <Key action cap="P">Settings</Key>}
+          <Key action cap="P">Edit</Key>
         </>}
         {!saving && hand && <>
           {!reason && <Key action cap="G">{issue ? 'Retry' : 'Place'}</Key>}

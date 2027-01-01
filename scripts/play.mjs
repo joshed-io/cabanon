@@ -56,7 +56,7 @@ await localGame(async (browser, origin, dataDir) => {
     const state = await page.evaluate(() => {
       if (!window.__wc) return { menu: !!document.querySelector('a[href^="?world="]') };
       const { player: { x, z, yaw, pitch }, zone, target, open, mapOpen, catalogue, hand } = window.__wc.state();
-      return { library:window.__wc.state().library, videos:window.__wc.videos(), draws:window.draws, height: window.__wc.state().height, floor: window.__wc.state().floor, showroom: window.__wc.state().showroom, audio: window.__wc.audio(), pose: [x, z, yaw, pitch].map(n => +n.toFixed(3)), zone, target, open, mapOpen, catalogue,
+      return { editing:!!document.querySelector('.piece-edit'), result:document.querySelector('.edit-result')?.textContent, library:window.__wc.state().library, videos:window.__wc.videos(), draws:window.draws, height: window.__wc.state().height, floor: window.__wc.state().floor, showroom: window.__wc.state().showroom, audio: window.__wc.audio(), pose: [x, z, yaw, pitch].map(n => +n.toFixed(3)), zone, target, open, mapOpen, catalogue,
         maximized: document.querySelector('.photo-view img')?.alt,
         keys: [...document.querySelectorAll('.hint span')].map(el => el.textContent), aimed: document.querySelector('.crosshair')?.dataset.on, frame: hand?.look, carrying: !!hand, dimensions: hand && window.__wc.state().dimensions, issue: window.__wc.state().issue, reason: hand && window.__wc.state().reason, locked: !!document.pointerLockElement, dialog: document.querySelector('dialog[open]')?.innerText.slice(0, 120) };
     });
@@ -217,6 +217,25 @@ await localGame(async (browser, origin, dataDir) => {
         },[fixtures.get(value) ?? value,amount],{timeout:30000});
         break;
       }
+      case 'editors': {
+        assert(account);
+        const pictures = [];
+        for (const file of ['berries','walnuts']) {
+          const {url,picture} = await account.mcp('start_upload');
+          const result = await fetch(url,{method:'PUT',headers:{'Content-Type':'image/jpeg'},body:readFileSync('public/demo/images/'+file+'.jpg')});
+          assert.equal(result.status,201);
+          pictures.push({picture});
+        }
+        for (const [kind,surface,x,y,content] of [
+          ['note','left',2,1.5,{text:'Draft'}], ['gallery','left',5,1.5,{pictures}],
+          ['bench','floor',4,4], ['door','right',3,1.15],
+        ]) {
+          const {id} = await account.mcp('create_thing',{kind,title:kind,place:{room:'study',surface,x,y},content});
+          fixtures.set(kind === 'door' ? 'link' : kind,id);
+        }
+        await page.waitForFunction(id => window.__wc.widgets().includes(id),fixtures.get('link'));
+        break;
+      }
       case 'photos': {
         assert(account);
         const things = [];
@@ -328,7 +347,9 @@ await localGame(async (browser, origin, dataDir) => {
         const text = 'Serve **warm**', link = 'https://example.org/recipe';
         await page.locator('.editor textarea').fill(text);
         await page.locator('.editor input[type=url]').fill(link);
-        await page.getByRole('button', { name: 'Save text' }).click();
+        await page.getByRole('button', { name: 'Save', exact: true }).click();
+        await page.getByText('Saved', {exact:true}).waitFor();
+        await page.keyboard.press('Escape');
         await page.getByText('warm', { exact: true }).waitFor();
         assert.deepEqual((await account.mcp('get_thing', { id })).content, { ...content, text, link });
         break;
@@ -836,12 +857,25 @@ await localGame(async (browser, origin, dataDir) => {
         await page.waitForTimeout(600);
         break;
       }
+      case 'inspect': {
+        const id = await page.evaluate(() => window.__wc.state().open);
+        assert(account && id);
+        console.log('stored',JSON.stringify(await account.mcp('get_thing',{id})));
+        break;
+      }
       case 'events':
         assert(account, 'Use saved for events');
         console.log((await account.mcp('list_events')).events.slice(-5));
         break;
+      case 'fill':
+        await page.locator('.piece-edit').getByRole('textbox',{name:value,exact:true}).fill(step.slice(value.length+6));
+        break;
+      case 'pair':
+        await page.locator('.piece-edit select').selectOption({label:step.slice(5)});
+        break;
+      case 'edit':
       case 'arrange':
-        await page.locator('summary.arrange-toggle').click();
+        if (!await page.locator('.piece-edit').count()) await page.locator('.edit-toggle').click();
         break;
       case 'leave':
         await page.keyboard.press('Escape');

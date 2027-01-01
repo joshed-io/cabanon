@@ -169,3 +169,11 @@ test('a wider frame yields to its neighbour without changing the saved centre or
 test('old gallery links enter the same museum',()=>{
   expect(sampleWorld('gallery')).toEqual(sampleWorld('demo'));
 });
+
+test('renaming a Library sign keeps its finish and leaves the original example alone', () => {
+  const s = libraryWorld('full');
+  const sign = s.things.find(t => t.id === 'sign-neon')!;
+  const changed = sampleEdit(s, 'update_thing', {id:sign.id, title:'After dark'});
+  expect(changed.things.find(t => t.id === sign.id)).toEqual({...sign, title:'After dark', look:'neon'});
+  expect(sign.title).not.toBe('After dark');
+});
