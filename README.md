@@ -130,6 +130,17 @@ pnpm play library shot v dress:ui Escape shot
 pnpm play demo shot door:salon walk:w:3 loaded:20 pitch:0.23 shot pitch:1.04 shot door:refused walk:w:3.5 loaded:28 shot door:opening walk:w:3.5 loaded:36 shot surfaces see:up through shot door:monet walk:w:3.5 loaded:6 shot door:renoir walk:w:3.5 loaded:13 shot door:degas walk:w:3.5 loaded:19 shot door:rivers walk:w:3.5 loaded:25 shot door:gaze walk:w:3.5 loaded:32 shot door:caillebotte walk:w:3.5 loaded:38 shot surfaces see:to-pond through loaded:3 shot pondbench shot door:lilies walk:w:3.5 shot door:series walk:w:3.5 loaded:10 shot door:after walk:w:3.5 loaded:15 shot door:reading walk:w:3.5 shot surfaces m "click:Light and after" shot
 ```
 
+## Hall size
+
+Stand in a saved hall or landing and press V. Choose **Hall width** (4–40 m), **Minimum length** (Automatic or 2–200 m, in 2 m steps), and **Wall height** (2.6–8 m). The current length includes any extra space needed for the rooms. Each floor remembers its settings. Move any pieces named in a refusal before trying again. Tokens use [update_room](docs/mcp.md#hall-size). The museum has 8 m wide halls with 4.6 m walls. The upstairs stress hall tests 40 × 200 m with 8 m walls.
+
+In the open panel, `hallwidth` and `length` take cell counts. `hallcheck` checks both values, height and actual bounds. `narrow` places Edge on the far wall and checks the refusal to shrink onto it.
+
+```sh
+PLAY_SOFTWARE=1 pnpm play saved q v wall:4.6 Escape walk:w:1 v hallwidth:6 Escape walk:w:1 v length:18 Escape walk:w:1 reload q v hallcheck:6:18:4.6 shot narrow shot Escape upstairs m 'click:Floor 2' v hallwidth:3 length:14 wall:5 hallcheck:3:14:5 Escape walk:w:1 shot m click:Hall v hallcheck:6:18:4.6 Escape door:study walk:w:3.5 shot
+pnpm play demo q shot m 'click:The painters' shot m 'click:Light and after' shot
+```
+
 ## Wall height
 
 In a saved world, press V and choose **Wall height**. The hall and its passage share a height. Each landing and ordinary room can have its own. Hover over a map destination to check it. Walls take pieces up to 2.6–8 m in steps of 0.1 m, with 3 m as the default. Move high pieces before lowering a ceiling. See [the world format](docs/world-format.md) for metres and cells.

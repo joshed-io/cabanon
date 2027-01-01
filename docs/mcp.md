@@ -50,6 +50,10 @@ Read `get_guide.sounds` for built-in names and descriptions. Use `update_room({"
 
 For a custom sound, call `start_upload({"type":"sound"})`. Keep both the returned `sound` id and one-use URL private until the upload succeeds. Check the URL belongs to the installation and PUT raw MP3 bytes (at most 5,000,000) with Content-Type audio/mpeg within 15 minutes, without credentials. After HTTP 201 use `update_room({"id":"study","sound":"<returned id>","volume":0.7})` with the actual room id from `get_world`. Optional volume ranges from 0 to 1. Pictures, sounds and videos share 300 slots per world including active reservations. Reads require a world token or the owner's session and are privately cacheable.
 
+## Hall size
+
+Use `update_room({"id":"hall","width":4,"minLength":15,"height":4.6})` for an 8 m wide hall at least 30 m long with 4.6 m walls. Upstairs use that floor’s landing id. Width takes 2–20 cells and the optional hall-only minimum takes 0–100 cells, each 2 m. Omit a field to keep it. Send zero for `minLength` to restore automatic length. The hall always accommodates the foyer plus two cells and every side room. Keep `depth` unchanged when extending a hall because it sets the foyer and [right-wall origin](world-format.md#hall-coordinates). A refused resize names the pieces and their ids. Move them before retrying.
+
 ## Floors
 
 Every room in `get_world` has a whole-number `floor` from 1 to 10. Floor 1 is the default. Try `create_room({"name":"Loft","floor":2})`. If this opens Floor 2, the result includes `landing` alongside the new room fields. Use `landing.id` for its pieces or find the room with `kind: "hall"` and `floor: 2` later. Only the ground hall has id `hall`. On each landing use left x and floor y from the entrance, right x equal to twice its depth minus that distance, and `end` for the far wall.

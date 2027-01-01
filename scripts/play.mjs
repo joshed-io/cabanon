@@ -604,6 +604,35 @@ await localGame(async (browser, origin, dataDir) => {
         await page.waitForFunction(id => window.__wc.rooms().includes(id), fixtures.get('tall'), { timeout: 60000 });
         break;
       }
+      case 'hallwidth':
+      case 'length': {
+        const before = await page.evaluate(() => window.__wc.state().player);
+        const selector = cmd === 'length' ? '#hall-length' : '#hall-width';
+        await page.selectOption(selector, value);
+        await page.waitForFunction(([s,v]) => document.querySelector(s)?.value === v && !document.querySelector(s).disabled, [selector,value]);
+        const after = await page.evaluate(() => window.__wc.state().player);
+        assert.equal(before.x, after.x);
+        assert.equal(before.z, after.z);
+        break;
+      }
+      case 'hallcheck': {
+        const [,width,length,height] = step.split(':');
+        assert.equal(await page.inputValue('#hall-width'),width);
+        assert.equal(await page.inputValue('#hall-length'),length);
+        assert.equal(await page.inputValue('#room-height'),height);
+        const bounds = await page.evaluate(() => window.__wc.hall());
+        assert.equal(bounds.z1 - bounds.z0, 2 * Number(width));
+        assert(bounds.x1 - bounds.x0 >= 2 * Number(length));
+        break;
+      }
+      case 'narrow': {
+        await account.mcp('create_thing', {kind:'note', title:'Edge', place:{room:'hall',surface:'end',x:10,y:1.5}});
+        refusing = true;
+        await page.selectOption('#hall-width','4');
+        await page.getByRole('alert').filter({hasText:'Move Edge'}).waitFor();
+        assert.equal(await page.inputValue('#hall-width'),'6');
+        break;
+      }
       case 'resize':
       case 'wall': {
         // With a piece in hand resize holds plus or minus. Otherwise it sets the tall room's height.
