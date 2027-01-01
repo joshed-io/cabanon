@@ -19,6 +19,8 @@ export type Dir = 'N' | 'S' | 'E' | 'W';
 export type Placement = {
   widget: Widget;
   footprint?: Dimensions;
+  /** Height of the nearest lower wall piece's top edge, or the floor. */
+  below?: number;
   /** Zone the widget is in: a room's index + 1, or 0 for the hall. */
   zone: number;
   /** On a wall, on the floor, or on a table's top (then `y` is the top's height). */
@@ -189,7 +191,19 @@ function furnish(l: Layout, room: Space, zone: number, x0: number, z0: number, a
         d: 1.4,
       });
     }
+    // Read the resolved boxes without reserving any new space for labels.
+    let below = 0;
+    if (wall && (widget.kind === 'painting' || widget.kind === 'gallery' || widget.kind === 'video')) {
+      for (const other of room.widgets) {
+        const q = other.place;
+        if (q.surface !== surface || q.y >= y) continue;
+        const [w, h] = frame.boxes.get(other.id) ?? kinds[other.type]!.footprint;
+        if (Math.abs(q.x - widget.place.x) < (w * q.size + footprint[0] * size) / 2)
+          below = Math.max(below, q.y + h * q.size / 2);
+      }
+    }
     l.placements.push({
+      below,
       ...pos,
       widget,
       footprint,

@@ -1,7 +1,8 @@
 import { Screen } from '../video/Screen';
 import type { PaintingBody } from './fields';
-import { Interactable, WallPlate, usePicture, type LookProps } from '../../game/parts';
+import { Interactable, usePicture, type LookProps } from '../../game/parts';
 import { photoBox, trim } from '../../../shared/space.mjs';
+import { WallPlate } from './WallPlate';
 import { Framed } from './Framed';
 
 export default function Painting({ p, source }: LookProps<PaintingBody>) {
@@ -21,7 +22,13 @@ export default function Painting({ p, source }: LookProps<PaintingBody>) {
   const aspect = video ? maxW / maxH : pic?.aspect ?? maxW / maxH;
   const w = Math.min(maxW, maxH * aspect);
   const h = w / aspect;
-  const plate = Math.max(.001, Math.min(.86, w + border - .02, (h + border) * 2));
+  const bottom = -(h + border) / 2;
+  const clearance = p.y + bottom * widget.place.size - (p.below ?? 0);
+  // A deep frame below a high picture can hide a wall label from eye level.
+  // Mount it flush with the picture on a wide enough lower rail instead.
+  const rail = clearance < .16 && border * widget.place.size / 2 >= .06;
+  const plate = <WallPlate p={p} y={rail ? bottom + border / 4 : bottom}
+    width={w + border} clearance={rail ? border * widget.place.size / 2 : clearance} rail={rail} />;
   return (
     <Interactable p={p}>
       <Framed look={widget.look} scale={scale} w={w} h={h}>
@@ -30,8 +37,9 @@ export default function Painting({ p, source }: LookProps<PaintingBody>) {
           <planeGeometry args={[w, h]} />
           {pic ? <meshBasicMaterial map={pic.texture} color="#d9d4cc" /> : <meshLambertMaterial color={failed ? '#6d5f55' : '#b9ae99'} />}
         </mesh>}
-        <WallPlate p={p} y={-(h + border) / 2 + plate * .085} width={plate} />
+        {rail && plate}
       </Framed>
+      {!rail && plate}
     </Interactable>
   );
 }
