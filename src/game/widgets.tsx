@@ -64,7 +64,7 @@ export function DoorSigns({ plans, lit, glow = false }: { plans: RoomPlan[]; lit
               <Box size={[.055,.045,.15]} at={[1.22,1.78,.075]} color={rim(plan.room.style)} />
               <Box size={[.14,.026,.14]} at={[1.22,1.79,.15]} color={rim(plan.room.style)} />
               <Box size={[.11,.22,.11]} at={[1.22,1.91,.15]} unlit={on}
-                color={on && glow ? [2,1.35,.3] : on ? '#ffd24a' : '#c6bda8'} />
+                color={on && glow ? [2,1.35,.3] : on ? '#ffd24a' : '#998d73'} />
               <Box size={[.14,.022,.14]} at={[1.22,2.03,.15]} color={rim(plan.room.style)} />
               <Box size={[.07,.024,.07]} at={[1.22,2.052,.15]} color={plan.room.style.trim} />
             </group>

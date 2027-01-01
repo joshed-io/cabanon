@@ -73,9 +73,10 @@ await localGame(async (browser, origin, dataDir) => {
           if (!wc.goto(id)) throw Error('Unknown doorway');
           const {x,yaw} = wc.state().player;
           const {z0,z1} = wc.hall();
+          // Look just below the letters so the reticle stays clear. Step sideways in narrow halls.
           const depth = Math.min(d,z1-z0-.5);
           const side = Math.sqrt(d*d-depth*depth);
-          wc.stand(x-side, yaw ? z1-depth : z0+depth, yaw-Math.cos(yaw)*Math.atan2(side,depth), Math.atan2(1.15,d));
+          wc.stand(x-side, yaw ? z1-depth : z0+depth, yaw-Math.cos(yaw)*Math.atan2(side,depth), Math.atan2(.86,d));
         }, [value,Number(amount)]);
         break;
       }

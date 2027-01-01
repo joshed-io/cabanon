@@ -57,7 +57,7 @@ export function paintPlate(ctx: CanvasRenderingContext2D, s: Style, text: string
   const max = w - unit;
   const font = (px:number) => 'bold '+px+'px '+(enamel || paper ? 'Arial, sans-serif' : 'Georgia, serif');
   const available = detail ? h*.46 : h*.78;
-  const {lines,lh} = fitText(ctx,text,max,available,[.56,.48,.4,.32,.26].map(n=>n*unit),font);
+  const {lines,lh} = fitText(ctx,text,max,available,[.62,.52,.44,.36,.29].map(n=>n*unit),font);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   lines.forEach((line,i) => {
