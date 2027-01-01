@@ -8,9 +8,9 @@
 
 For a words face, use `letter` in src/game/lettering.ts and draw inside the placement's derived footprint. See [written faces](world-format.md#written-faces). Leave the header and Edit to the shared piece dialog. A fixed instrument, book cover or cell can still use fitText for its label. Give `drawnTexture` the face's width in metres as its last argument when the piece hangs on a wall: Smooth then paints it finer than 4×, up to 600 canvas pixels a metre within 2 million pixels a face, so the words stay sharp from a step away.
 
-Use `title` in src/game/lettering.ts for a literal, measured title. Supply the available rectangle, maximum and minimum type size. Reserve the remaining space for content and give an empty or unreadable collection its own message. A table edge or frame can carry a plate in src/game/parts.tsx. Keep blank, typical and crowded examples in src/world/samples.ts. Run `node scripts/library-check.mjs` on a build and inspect the three states with `pnpm play library exhibit:checklist:empty shot exhibit:checklist:typical shot exhibit:checklist:full shot`, substituting the new kind.
+Use `title` in src/game/lettering.ts for a literal, measured title. Supply the available rectangle, maximum and minimum type size. Reserve the remaining space for content and give an empty or unreadable collection its own message. A table edge or frame can carry a plate in src/game/parts.tsx. Keep blank, typical and crowded examples in src/world/samples.ts. Run `node scripts/library-check.mjs` on a build and inspect the three states with `pnpm play library exhibit:book:empty shot exhibit:book:typical shot exhibit:book:full shot`, substituting the new kind.
 
-Use the shape panel by default. Choose a kind-specific reading panel in src/ui/panels.tsx. Declare additional required item fields in shared/kinds.mjs and enforce them in validated in server/world/operations.mjs. Share the reader with projection and the dialog as in shared/dates.mjs. Exercise both writers, including changes of kind.
+Choose a kind-specific panel in src/ui/panels.tsx only when the shared shape panel cannot handle the interaction. Validate new constraints in server/world/schema.mjs and exercise both writers, including changes of kind.
 
 ## Edit fields
 

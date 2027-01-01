@@ -29,7 +29,7 @@ Choose a stable, namespaced ref. Match it across the entire world. Keep the mapp
 {"things":[{"ref":"reading:next","kind":"list","title":"Next up","place":{"room":"study","surface":"back"},"content":{"items":[{"id":"ch1","text":"Read chapter one"}]}}]}
 ```
 
-For an existing ref, fetch the thing first. A repeated upsert replaces **all content**, including ticks and answers. Last write wins. For a changed label use `update_items` with the actual thing id and `items: [{"id":"ch1","text":"Read the introduction"}]` to preserve the tick. Keep entry ids stable for pages and feeds too. Append with `add_lines`. Skip identical writes. Avoid deleting, moving, clearing flags or replacing player work without direction.
+For an existing ref, fetch the thing first. A repeated upsert replaces **all content**, including ticks. Last write wins. For a changed label use `update_items` with the actual thing id and `items: [{"id":"ch1","text":"Read the introduction"}]` to preserve the tick. Keep entry ids stable for pages too. Skip identical writes. Avoid deleting, moving, clearing flags or replacing player work without direction.
 
 For a private picture, call `start_upload`. Keep the returned url and picture id private until uploaded. Check the url belongs to this installation. PUT raw bytes once within 15 minutes, without credentials, with the matching image/png, image/jpeg, image/gif or image/webp Content-Type (maximum 1,000,000 bytes). After HTTP 201 use the picture id in content. Never paste the upload address into content or logs.
 
@@ -39,9 +39,9 @@ Read `get_guide.sounds` for built-in names and descriptions. Use `update_room({"
 
 For a custom sound, call `start_upload({"type":"sound"})`. Keep both the returned `sound` id and one-use URL private until the upload succeeds. Check the URL belongs to the installation and PUT raw MP3 bytes (at most 5,000,000) with Content-Type audio/mpeg within 15 minutes, without credentials. After HTTP 201 use `update_room({"id":"study","sound":"<returned id>","volume":0.7})` with the actual room id from `get_world`. Optional volume ranges from 0 to 1. Pictures, sounds and videos share 300 slots per world including active reservations. Reads require a world token or the owner's session and are privately cacheable.
 
-Use checklist for tasks and list for plain lines. A board item with explicit done is a task. Omit done for a notice. Leave up to 2.1 × 2.1 m around a clipboard or list centre at size one. A sign with words does not show its title. Use the slate title for the question and text for the answer.
+Use list for plain lines. A board item with explicit done is a task. Omit done for a notice. Leave up to 2.1 × 2.1 m around a list centre at size one. A sign with words does not show its title. Use the slate title for the question and text for the answer.
 
-Read requires on each kind in get_guide. For upcoming, timeline, calendar and month send items with id, text and date (YYYY-MM-DD). A missing or unreadable date refuses the write and identifies the entry. Old prefixes in detail or text still read. A month also accepts the earlier series, which must be replaced with dated items before patching. Switching between calendar and a wall date look requires place on update_thing. The same entries survive the move.
+Use `book` for a guestbook. Create it with `{"kind":"book","title":"Visitors","content":{"pages":[]}}`. Append with `update_items({"id":"book-id","items":[{"id":"visit-1","text":"I loved the light in the last room."}]})`. Give each page a fresh id. A title is optional. Reusing an id edits that page in place.
 
 ## Photo cards
 
@@ -49,13 +49,12 @@ Use `{"kind":"card","title":"Berry pancakes","content":{"text":"**20 minutes**",
 
 Card reserves 1.2 × 1.5 m times size. A short title leaves a square centre crop below it. An untitled photo fills the face. With no available photo the face shows text. E shows the uncropped image, Markdown and optional HTTPS link for any words kind. Only Card puts the photo on the wall. Players can edit text and link. Set images through MCP.
 
-## Signs, study and counters
+## Signs and study
 
-The catalogue, Library and MCP share the same 46 kinds. Use `diary` for dated pages. For a banner use `create_thing({"kind":"sign","look":"banner","content":{"text":"Welcome"}})`. Use `update_thing` with the id, kind `sign` and a top-level `look` of `plaque`, `banner`, `chalk` or `neon`. The finish survives a whole text replacement. An existing ref in a batch receives only content.
+The catalogue, Library and MCP share the same 29 kinds. For a banner use `create_thing({"kind":"sign","look":"banner","content":{"text":"Welcome"}})`. Use `update_thing` with the id, kind `sign` and a top-level `look` of `plaque`, `banner`, `chalk` or `neon`. The finish survives a whole text replacement. An existing ref in a batch receives only content.
 
-- A tray counts unfinished items. Patch an individual tick by id with `update_items`. Documents count pages. A gallery shows the first picture and the total.
-- Use `flashcards` with `{"prompt":"Recall","cards":[{"id":"lake","front":"The lake","back":"Le lac"}]}`. Turning a card doesn't write an answer. Use quiz for a question on a stand and choice for options on a wall.
-- A jar, progress bar or gauge takes number content. Read it first, keep the label, maximum and unit and send the new value with `set_content`. The player’s buttons do the same.
+- Patch an individual board tick by id with `update_items`. A gallery shows the first picture and the total.
+- Use `flashcards` with `{"cards":[{"id":"lake","front":"The lake","back":"Le lac"}]}`. Turning a card doesn't write an answer.
 - Timer content is `{"minutes":12}`. Use whole minutes from 1 to 1440. An unconfigured timer defaults to five. Only the duration persists. A running or paused session keeps its original length until reset or completion.
 
 ## Room finishes

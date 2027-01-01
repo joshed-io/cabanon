@@ -38,7 +38,7 @@ Indoor `height` is usable wall in metres, 2.6–8 in 0.1 m steps. Omitted height
 
 Existing refs match across writers. Only content is replaced. A replay returns untouched refs and advances no cursor. A batch commits together. On conflict, read again before retrying.
 
-- Read `get_thing` by id. Use `set_content` to replace one content object or `add_lines` to append feed lines by stable id. The latest 100 remain. Markdown is data for the renderer to sanitize. Use absolute HTTPS links. A content object takes up to 48 KiB, a JSON request up to 256 KiB.
+- Read `get_thing` by id. Use `set_content` to replace one content object. Markdown is data for the renderer to sanitize. Use absolute HTTPS links. A content object takes up to 48 KiB, a JSON request up to 256 KiB.
 - `update_thing` changes title, flag, ref or kind. A swap keeps the content shape and must fit the current surface except for the explicit desk switch below.
 - `move_thing` takes an id and a complete new place. Either writer can move any object. `delete_thing` permanently removes it.
 - The [whole hall](world-format.md#hall-coordinates) is available. Use `end` instead of `back` there. Left x and floor y measure metres from the entrance. Right x = twice foyer depth in cells minus metres from the entrance. Keep footprints out of door bays and their first metre of floor. A room edit can require moving a thing first.
@@ -73,15 +73,17 @@ A door accepts another door's id or ref in this world, including a forward ref i
 
 ## Edit one entry
 
-A tick is the item's `done` field. A question holds an optional string `answer` (an option id or free text). Writing a whole list or question with `set_content` replaces everything in it, including earlier ticks and answers.
+A tick is the item's `done` field. A full `set_content` replaces everything, including ticks.
 
-Use `update_items` to change only selected entries. The outer id is the thing. The server infers the collection from its kind. The argument is always called `items`, even for pages and feed lines. For example, to tick an existing item, add another and remove a third in one change, send
+Use `book` for a guestbook. Create it with `{"kind":"book","title":"Visitors","content":{"pages":[]}}`. Append with `update_items({"id":"book-id","items":[{"id":"visit-1","text":"I loved the light in the last room."}]})`. Give each page a fresh id. A title is optional. Reusing an id edits that page in place.
+
+Use `update_items` to change only selected entries. The outer id is the thing. The server infers the collection from its kind. The argument is always called `items`, even for pages. For example, to tick an existing item, add another and remove a third in one change, send
 
 ```json
 {"id":"thing-id","items":[{"id":"a","done":true},{"id":"c","text":"Next chapter"}],"remove":["b"]}
 ```
 
-Existing ids keep their position and omitted fields. New ids append in input order and need all required fields. Pages require text, lines require at and text. Feeds retain the latest 100. Missing removals are harmless. Send an id only once and never both change and remove it. The entire result must validate before anything is written.
+Existing ids keep their position and omitted fields. New ids append in input order and need all required fields. Pages require text. Missing removals are harmless. Send an id only once and never both change and remove it. The entire result must validate before anything is written.
 
 ## Internal browser routes
 
@@ -117,20 +119,6 @@ Check the expected world id. Ignore already processed cursors to avoid replays. 
 
 For words, write ordinary lines, # headings, **bold**, *italics* and lists. Leave up to 3.2 × 2.1 m around a sign's centre at size one for longer writing. A note uses up to 1.8 × 2.1 m. The catalogue gives minimum footprints. A tight space keeps the sign smaller and an ellipsis signals more in the dialog. See [written faces](world-format.md#written-faces).
 
-## Dated entries
-
-Check `get_guide.kinds[kind].requires`. For `upcoming`, `calendar`, `month` and `timeline`, use the list shape with a local date on each item.
-
-```json
-{"kind":"upcoming","title":"Closing soon","content":{"items":[{"id":"orsay","date":"2027-01-10","text":"Exhibition","detail":"Room 41"}]}}
-```
-
-Timeline also accepts a year or year-month. Legacy date prefixes in detail or text still work, including punctuation. A legacy month series can be read or replaced whole. Convert its points to dated items with stable ids before patching or changing to other date looks.
-
-Both sessions and tokens check the resulting entries on creation, upsert, full replacement, item patches and kind or metadata edits. A missing or unreadable date refuses the write with a message such as `timeline entry orsay needs a valid date (YYYY-MM-DD)`. No part of a refused batch commits. Empty collections are valid.
-
-For a switch between a wall date look and calendar, supply a place in the same `update_thing` call, e.g. `{"id":"events","kind":"calendar","place":{"room":"study","surface":"floor"}}`. The usual placement checks apply. The id and content stay intact.
-
 ## Hanging photos
 
 Choose a top-level `look` for `painting`, `gallery` or desk `frame` with `create_thing` or `update_thing`. For example, send `{"id":"picture-id","look":"gilt"}` to `update_thing` using the real id. A `move_thing` may include the new frame alongside `place` in one event. The picture keeps its size and the trim grows outward. A wider finish in a tight spot scales down in place. Desk footprints stay fixed. Read `frameLooks` separately from `signLooks` in `get_guide`.
@@ -159,13 +147,12 @@ Use `{"kind":"card","title":"Berry pancakes","content":{"text":"**20 minutes**",
 
 Card reserves 1.2 × 1.5 m times size. A short title leaves a square centre crop below it. An untitled photo fills the face. With no available photo the face shows text. E shows the uncropped image, Markdown and optional HTTPS link for any words kind. Only Card puts the photo on the wall. Players can edit text and link. Set images through MCP.
 
-## Signs, study and counters
+## Signs and study
 
-The catalogue, Library and MCP share the same 46 kinds. Use `diary` for dated pages. For a banner use `create_thing({"kind":"sign","look":"banner","content":{"text":"Welcome"}})`. Use `update_thing` with the id, kind `sign` and a top-level `look` of `plaque`, `banner`, `chalk` or `neon`. The finish survives a whole text replacement. An existing ref in a batch receives only content.
+The catalogue, Library and MCP share the same 29 kinds. For a banner use `create_thing({"kind":"sign","look":"banner","content":{"text":"Welcome"}})`. Use `update_thing` with the id, kind `sign` and a top-level `look` of `plaque`, `banner`, `chalk` or `neon`. The finish survives a whole text replacement. An existing ref in a batch receives only content.
 
-- A tray counts unfinished items. Patch an individual tick by id with `update_items`. Documents count pages. A gallery shows the first picture and the total.
-- Use `flashcards` with `{"prompt":"Recall","cards":[{"id":"lake","front":"The lake","back":"Le lac"}]}`. Turning a card doesn't write an answer. Use quiz for a question on a stand and choice for options on a wall.
-- A jar, progress bar or gauge takes number content. Read it first, keep the label, maximum and unit and send the new value with `set_content`. The player’s buttons do the same.
+- Patch an individual board tick by id with `update_items`. A gallery shows the first picture and the total.
+- Use `flashcards` with `{"cards":[{"id":"lake","front":"The lake","back":"Le lac"}]}`. Turning a card doesn't write an answer.
 - Timer content is `{"minutes":12}`. Use whole minutes from 1 to 1440. An unconfigured timer defaults to five. Only the duration persists. A running or paused session keeps its original length until reset or completion.
 
 ## Hang a wall

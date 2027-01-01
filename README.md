@@ -1,6 +1,6 @@
 # Cabanon
 
-A first-person place to think, read and write. Walk into a room, tick a list or write in a book. An agent can furnish the same world through [MCP](docs/mcp.md). Both use the same operations and database.
+A first-person place to think, read and write. Walk into a room, tick a task on a board or write in a book. An agent can furnish the same world through [MCP](docs/mcp.md). Both use the same operations and database.
 
 ## Run on Node and SQLite
 
@@ -106,7 +106,6 @@ In saved mode, `painting` uploads a yellow sun on blue over MCP, hangs it in the
 ```sh
 pnpm play demo see:Oly1 e edit shot click:oak click:black fill:Title:Moonlight click:Save shot Escape shot Escape shot p width:400 shot
 pnpm play saved foyer editors see:note e edit fill:Title:Plan fill:Text:Tomorrow click:Save inspect events Escape Escape see:gallery p 'fill:Caption 1:Fruit' 'fill:Caption 2:Nuts' click:Save inspect events Escape Escape see:link p 'pair:Floor 1 · Hall · Shortcut' click:Save inspect events Escape Escape through see:door through
-pnpm play saved dates:timeline p 'click:calendar Move to desk' inspect events 'click:timeline Move to wall' inspect events
 ```
 
 ## Room finishes
@@ -186,47 +185,35 @@ Open `/?library`, press M, choose **bench**, then press L or click **Real materi
 
 Replay with `pnpm play library q m click:bench shot l materials shot l shot m click:table shot`. The `materials` step waits for the model, maps and light. The printed `showroom` field reports off, loading, ready or failed. With the built server running, `node scripts/draw-calls.mjs --showroom --budget` checks twelve directions at the showroom entrance and centre. See [assets and costs](docs/assets.md) and [CC0 credits](src/game/showroom/CREDITS.md).
 
-## Lists and dates
+## Lists, boards and books
 
-Use **checklist** for tasks, **list** for plain lines and **board** for a mix. The clipboard and the plain list grow around their centre and show the remaining overflow. The clipboard counts completed tasks. A sign's words are its face: its title shows only while it has no words. A **slate** keeps the question above the chalk writing. **Upcoming** shows deadlines nearest first. Timeline, month and the desk calendar share the same [dated entries](docs/world-format.md). Edit → Show as labels the switches that move between a desk and a wall.
+Use **list** for plain lines and **board** for a mix of notices and tasks. A task has an explicit `done` value. Open a **book** to read in order and leave a message. Add page appends the text, with no title or date required.
 
 Open `/?library` at the entrance of one 18 × 16 m showroom. Walk the centre aisle, or press **M** and choose a kind under **Go to an exhibit**. **T** cycles Typical → Full → Empty in place. Each set keeps its edits until refresh. The three videos, six frame finishes and linked doors stay available throughout. The shut and upward doors are beside the entrance. Go upstairs for the return door.
 
-`pnpm play library q shot t shot t shot` compares the entrance views. Use `exhibit:bench` to jump in the current state or `exhibit:checklist:full` to select one. The state suffix also selects missing, loop or film for video and shut, up or down for doors. Run `node scripts/draw-calls.mjs --library --budget` with the server running for all three states at the entrance and centre.
+`pnpm play library q shot t shot t shot` compares the entrance views. Use `exhibit:bench` to jump in the current state or `exhibit:list:full` to select one. The state suffix also selects missing, loop or film for video and shut, up or down for doors. Run `node scripts/draw-calls.mjs --library --budget` with the server running for all three states at the entrance and centre.
 
-After building, run `node scripts/library-check.mjs` to check contrast and the painted title of every example. It also runs with the drawing budget. The `exhibit:kind:state` step faces one example. In saved mode `dates:kind` checks refusal of an undated event and keeps one set of dates across looks. `sign:repeat` and `sign:apart` hang a titled sign whose words do or don't open with its title. `clipboard` creates a six-task list and `tick` checks the first box in its open dialog and verifies it over MCP.
+Run `node scripts/library-check.mjs` to check contrast and painted titles. In saved mode `tasks` creates a board and `tick` checks the first box and verifies it over MCP. `sign:repeat` and `sign:apart` hang a sign whose words do or do not begin with its title.
 
 ```sh
-pnpm play library q m click:checklist shot exhibit:checklist:full shot exhibit:slate:empty shot exhibit:upcoming:typical shot
-pnpm play saved q m click:Study dates:upcoming shot dates:timeline shot e shot Escape dates:calendar shot dates:month shot clipboard shot e tick Escape shot
+pnpm play library q m click:list shot exhibit:list:full shot exhibit:slate:empty shot exhibit:board:typical shot
+pnpm play saved q m click:Study tasks e tick Escape
 pnpm play saved q m click:Study sign:repeat shot sign:apart shot
 ```
 
-## Study and counters
+## Guestbook and study
 
-Choose Sign in B and use E → Edit for plaque, banner, chalk or neon. The Library shows all four finishes on the Words wall. The catalogue, Library and MCP share 46 kinds. Migration 0010 converts saved posters and chalkboards to signs and journal lines to dated diary pages. See [the MCP examples](docs/mcp.md#signs-study-and-counters).
+Choose Sign in B and use E → Edit for plaque, banner, chalk or neon. The Library shows all four finishes on the Words wall. The catalogue, Library and MCP share 29 kinds. See [the MCP examples](docs/mcp.md#signs-and-study).
 
-In saved play, `migrate` seeds the three retired kinds in a disposable local Study and replays migrations 0010 and 0011. The diary shows the day of a player entry without its timestamp or player signature. Unrecognised dates show “Undated” on the desk and keep the original label in the panel. Use `migrate:undated` to try the label `today`. Open the converted pieces and edit the banner with this walk.
+In saved play, `migrate` replays migration 0013 on all 17 retired kinds beside a sign, board and older book. In B, `catalogue` checks the count and two retired searches. `places:book` selects the last matching piece as `placed` for `see`. In an open book, `signbook:text` checks one appended page and one player event. E opens a deck, Space turns the card and the arrows change cards. `revise` turns every card and `card-keys` checks keyboard control. Use `set` and `verify` to check a timer duration.
 
 ```sh
-pnpm play saved migrate q m click:Study see:poster shot e shot edit fill:Text:Revised Control+Enter shot Escape Escape see:chalkboard shot e shot Escape see:journal:0.85 shot e shot
+pnpm play saved migrate q m click:Study see:book:0.86 shot e inspect shot Escape see:board e tick Escape see:sign e
+pnpm play saved q m click:Study pitch:-0.8 b catalogue type:pages Enter g places:book see:placed:0.86 e signbook:Welcome signbook:Merci events Escape reload see:guest:0.86 shot e inspect shot
+pnpm play saved q m click:Study piece:flashcards e card-keys revise Escape piece:timer e set:12 verify:minutes:12
+pnpm play demo q see:history:3 shot e shot
+pnpm play library q shot t shot t shot exhibit:book:typical shot
 pnpm play library q shot m click:sign shot see:sign-banner shot see:sign-chalk shot see:sign-neon shot exhibit:slate shot b type:poster shot
-```
-
-
-E opens a deck on its first card. Space flips it and the left and right arrows change cards. Trays show a paper at a time. Set a jar, progress bar or gauge directly, or use −1 and +1. Set a timer in whole minutes, then Start. Reset to change the length.
-
-In saved play, `piece:kind` makes a local deck, jar, timer or tray. `revise` turns every card by keyboard, `set:N` submits the number field and `verify:field:N` checks the stored value and one player event since creation. For an authorized local test, `piece:flashcards:0` takes the first of a JSON array of decks on stdin.
-
-```sh
-pnpm play saved q m click:Study piece:flashcards shot e shot revise shot ArrowLeft shot Escape piece:jar e click:+1 verify:value:8 Escape shot piece:timer e set:12 verify:minutes:12 click:Start shot Escape shot piece:tray shot e tick click:Next shot Escape shot
-```
-
-For keyboard regression checks, `card-keys` clicks the card, turns and navigates, checks Space with Next focused and types in the answer field. `plus-three` tabs to +1 and verifies three consecutive Space presses against the stored value and three player events. `tray-ends` checks that both end stops retain focus and ignore further presses.
-
-```sh
-pnpm play saved q m click:Study piece:flashcards e card-keys Space shot ArrowRight shot Escape piece:jar e plus-three shot Escape shot piece:tray e tray-ends shot tick Escape shot
-pnpm play library q exhibit:documents:full shot e shot Escape exhibit:documents:typical shot exhibit:tray:typical shot
 ```
 
 ## Looking at photos
@@ -281,8 +268,8 @@ Edit [texts and selections](src/world/exhibition.ts) and [catalogue](src/world/a
 ```sh
 pnpm play demo see:welcome shot door:salon walk:w:3 loaded:20 pitch:0.45 shot door:refused walk:w:3.5 loaded:28 shot door:opening walk:w:3.5 loaded:36 shot see:Imp1 e shot
 pnpm play demo see:up through shot door:monet walk:w:3.5 loaded:6 shot door:renoir walk:w:3.5 loaded:13 shot door:degas walk:w:3.5 loaded:19 shot door:rivers walk:w:3.5 loaded:25 shot door:gaze walk:w:3.5 loaded:32 shot door:caillebotte walk:w:3.5 loaded:38 shot see:monet-life shot e shot
-pnpm play gallery see:up through door:monet walk:w:3.5 loaded:6 see:to-pond through loaded:3 shot door:lilies walk:w:3.5 shot door:series walk:w:3.5 loaded:10 shot walk:w:11 shot see:bridge e shot Escape door:after walk:w:3.5 loaded:15 shot door:reading walk:w:3.5 shot see:quiz:1 e shot Escape m shot click:Garden shot
-pnpm play demo m "click:The reading room" see:visit-list e tick shot Escape see:memory e edit fill:Text:Sunrise click:Save shot Escape Escape see:memory g shot Escape reload m "click:The reading room" see:memory e shot Escape see:visit-list e shot
+pnpm play gallery see:up through door:monet walk:w:3.5 loaded:6 see:to-pond through loaded:3 shot door:lilies walk:w:3.5 shot door:series walk:w:3.5 loaded:10 shot walk:w:11 shot see:bridge e shot Escape door:after walk:w:3.5 loaded:15 shot door:reading walk:w:3.5 shot see:questions:1 e shot Escape m shot click:Garden shot
+pnpm play demo m "click:The reading room" see:visit-list e shot Escape see:memory e edit fill:Text:Sunrise click:Save shot Escape Escape see:memory g shot Escape reload m "click:The reading room" see:memory e shot Escape see:visit-list e shot
 pnpm play saved salon:dense loaded:8 shot salon:airy loaded:8 shot see:art0 g above shot g places goto:study shot
 node scripts/draw-calls.mjs --salon --budget
 node scripts/draw-calls.mjs --demo --budget

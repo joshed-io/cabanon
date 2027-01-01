@@ -32,11 +32,8 @@ For the exact length and openings, use `spaces(get_world.rooms)` in [shared/spac
 | --- | --- | --- |
 | words | Text, optional link and one optional picture or url | Edit text and link |
 | list | Items with optional ticks, dates, details and links | Add an item or tick a task |
-| pages | Titled or dated entries | Append a page |
-| feed | Latest 100 lines | Add a line |
-| question | Prompt, options, cards and answer | Choose, answer or turn a card |
-| series | Label and dated numeric points | Read the series |
-| number | Label, value, optional maximum and unit | Set or change by one |
+| pages | Guestbook text with optional page titles | Append a page |
+| question | Flashcards with front and back | Turn a card or move through the deck |
 | door | Optional to, another door id or ref | Travel or pair |
 | duration | Whole minutes from 1 to 1440 | Set, start, pause or reset |
 | video | MP4 or WebM, optional still and caption | Edit caption and choose silent loop or play on demand |
@@ -44,7 +41,7 @@ For the exact length and openings, use `spaces(get_world.rooms)` in [shared/spac
 
 Give public image servers permission to serve cross-origin requests for the 3D texture, or upload the bytes instead. The clock follows local time. Timers default to five minutes. The length persists and a countdown runs only in the current tab. Furniture and decor carry no content.
 
-A flag lights a marker and the room's lantern. Either writer can change the flag independently of the content. Replacing the whole content also replaces any ticks and answers. Read the current thing before doing so.
+A flag lights a marker and the room's lantern. Either writer can change the flag independently of the content. Replacing the whole content also replaces any ticks. Read the current thing before doing so.
 
 ## Live changes
 
@@ -88,11 +85,11 @@ A wall piece with the words shape always owns its catalogue footprint. Cards alw
 
 Before the player's scale, signs and slates use 1.4 × 1, 2 × 1.2, 2.6 × 1.6 or 3.2 × 2.1 m. Notes use 1.4 × 1, 1.4 × 1.35, 1.55 × 1.7 or 1.8 × 2.1 m. The paper can be narrower than this reservation. An easel grows its canvas upward on its stand and keeps its floor footprint. Font metrics affect wrapping only. The wall is a preview and the dialog has the complete text.
 
-## Lists and dates
+## Lists, boards and books
 
-A checklist or a plain list grows from 1.5 × 1.3 to 2.1 × 2.1 m at size one using the same clearance checks as signs. A sign letters its words alone and shows its title only while it has no words. A checklist clipboard counts ticks and strikes out finished rows. Plain lists have no ticks. On a board, set `done: false` for a new task and omit done for a notice. A slate uses its title as the question and its text as the current answer.
+A plain list grows from 1.5 × 1.3 to 2.1 × 2.1 m at size one using the same clearance checks as signs. A sign letters its words alone and shows its title only while it has no words. Plain lists have no ticks. On a board, set `done: false` for a new task and omit done for a notice. A slate uses its title as the question and its text as the current answer.
 
-A dated item has id, text and date (YYYY-MM-DD). Detail and link are optional. Timeline also supports years and year-months. The date field wins. Old entries can start the detail or text with a date, including punctuation after it. Upcoming leaves past dates off the wall. Calendar shows the next date on a desk. Month marks the month of the next date, falling back to the last recorded month. Old series months still read point t and retain the series dialog. A change to or from a desk requires an explicit move in [update_thing](mcp.md#dated-entries). The four list looks preserve all entries, including past events, in date order in the dialog.
+Use `book` for a guestbook. Create it with `{"kind":"book","title":"Visitors","content":{"pages":[]}}`. Append with `update_items({"id":"book-id","items":[{"id":"visit-1","text":"I loved the light in the last room."}]})`. Give each page a fresh id. A title is optional. Reusing an id edits that page in place.
 
 ## Video on the wall
 

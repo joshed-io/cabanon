@@ -23,7 +23,7 @@ The native showModal call makes the background inert. On mount, focus the first 
 
 For photos, pass original file URLs and alt text to Dialog and wrap each thumbnail in PhotoButton with its index. Omit a caption that repeats the heading. Maximize (Z) opens a fixed view inside the same dialog, with 16 px of black padding and the underlying controls inert. Left and Right wrap. Escape, Z or × restores focus in the panel. Keep the × visible for touch and keyboard focus. Mouse movement reveals it for 1.4 seconds.
 
-In a flashcard dialog, Space turns the card and the left and right arrows change cards even after clicking the reading or tabbing to another button. Enter operates the focused button. Text fields retain normal typing and cursor movement. Counter presses queue in order and tray navigation stays focusable at the ends.
+In a flashcard dialog, Space turns the card and the left and right arrows change cards even after clicking the reading or tabbing to another button. Enter operates the focused button. Text fields retain normal typing and cursor movement.
 
 In full screen the dialog requests Keyboard Lock for Escape only, releasing it on unmount. If unavailable or denied, the browser may also exit full screen or consume Escape. Use the displayed shortcut or Close in that case. The browser retains its emergency exit.
 
@@ -35,7 +35,7 @@ Keep account navigation in the shared header and give each route a PageTitle. Th
 
 ## In-game controls
 
-Edit replaces the reading. Escape first dismisses a deletion question, then returns to reading with the draft kept until close. Cancel discards the draft. Save stays in Edit. Keep focus and selection in the active field through a successful or failed save. Keystrokes during a write remain in the next draft. Keep Save and selected looks focusable so Tab continues from the last action. The reading keeps answers, appends, ticks, flashcards, counters and timer operation. Pages, feeds and lists keep an empty append field below existing entries. On checklists, trays and board tasks, Space toggles a native checkbox by item id without clearing an unfinished item. Enter activates options. Ctrl or Command with Enter requests the same form submit as the button. Plain Enter inserts a newline.
+Edit replaces the reading. Escape first dismisses a deletion question, then returns to reading with the draft kept until close. Cancel discards the draft. Save stays in Edit. Keep focus and selection in the active field through a successful or failed save. Keystrokes during a write remain in the next draft. Keep Save and selected looks focusable so Tab continues from the last action. The reading keeps appends, ticks, flashcards and timer operation. Pages and lists keep an empty append field below existing entries. On board tasks, Space toggles a native checkbox by item id without clearing an unfinished item. Ctrl or Command with Enter requests the same form submit as the button. Plain Enter inserts a newline.
 
 The map buttons use the same destinations as the floor plan. The catalogue opens on its filter. Down moves into results, Left and Right step between pieces and Up and Down use the nearest column in the rendered rows. Up from the first row returns to the filter. Enter in the filter takes the first match. Tab still reaches every piece.
 
