@@ -121,7 +121,8 @@ function SignNames({ plans }: { plans: RoomPlan[] }) {
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <mesh geometry={geometry} receiveShadow>
-      <meshLambertMaterial map={atlas.tex} emissive="#ffffff" emissiveMap={atlas.tex} emissiveIntensity={0.3} />
+      {/* The names sit a millimetre proud of their plates: the offset keeps them steady far down a hall. */}
+      <meshLambertMaterial map={atlas.tex} emissive="#ffffff" emissiveMap={atlas.tex} emissiveIntensity={0.3} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-4} />
     </mesh>
   );
 }
