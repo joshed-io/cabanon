@@ -3,7 +3,7 @@ import { stage } from '../files.mjs';
 import { randomId } from '../crypto.mjs';
 import { check } from './schema.mjs';
 
-const cap = category => category === 'video' ? 25_000_000 : category === 'sound' ? 5_000_000 : 1_000_000;
+const cap = category => category === 'sound' ? 5_000_000 : 25_000_000;
 const lifetime = 900000;
 export async function reserve(db, origin, now, category = 'picture') {
   const picture = randomId();
@@ -69,14 +69,27 @@ export async function picture(db, id, req, now, json, raw, files) {
   check(reservation, unavailable, 404);
   const { category } = reservation;
   const MAX = cap(category);
-  const limit = 'Send at most ' + MAX + ' bytes';
+  const limit = 'Send at most ' + MAX.toLocaleString('en-US') + ' bytes';
   const length = Number(req.headers.get('content-length'));
   check(req.body && length >= 0 && length <= MAX, limit, 413);
   check(category !== 'video' || length > 0, 'Send Content-Length for video', 411);
   const chunks = [];
   let size = 0;
   const reader = req.body.getReader();
-  while (category === 'picture' || !length || size < 12) {
+  // Stream fixed-length pictures once image-size has found the dimensions.
+  // JPEG metadata can precede the frame header, so retry at growing intervals.
+  let pixels;
+  let probe = 65536;
+  function measure() {
+    const bytes = new Uint8Array(size);
+    let at = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, at);
+      at += chunk.length;
+    }
+    return dimensions(bytes);
+  }
+  while (!length || size < 12 || (category === 'picture' && !pixels?.width)) {
     const { done, value } = await reader.read();
     if (done) break;
     if (size + value.length > MAX) {
@@ -85,6 +98,10 @@ export async function picture(db, id, req, now, json, raw, files) {
     }
     chunks.push(value);
     size += value.length;
+    if (category === 'picture' && !pixels?.width && size >= probe) {
+      pixels = measure();
+      probe = size * 2;
+    }
   }
   const prefix = new Uint8Array(12);
   let offset = 0;
@@ -121,7 +138,7 @@ export async function picture(db, id, req, now, json, raw, files) {
     },
     cancel: () => reader.cancel(),
   });
-  const pixels = category === 'picture' ? dimensions(new Uint8Array(await new Blob(chunks).arrayBuffer())) : null;
+  if (category === 'picture' && !pixels?.width) pixels = measure();
   const key = await stage(raw, files, body, length || size);
   const row = await db.first(
     `WITH target AS (SELECT id,world FROM pictures WHERE @scope AND id=?)

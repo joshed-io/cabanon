@@ -38,8 +38,10 @@ export function imageBlob(source: Source, path: string): Promise<Blob> {
       }
       return source.imageBlob(path);
     });
-    // A failure isn't remembered: the next look tries again.
-    p.catch(() => bySource!.delete(path));
+    // Let the browser's HTTP cache handle large originals. Keeping sixty
+    // scans here could pin 1.5 GB even after their textures are released.
+    const forget = () => bySource!.delete(path);
+    p.then(blob => { if (blob.size > 1_000_000) forget(); }, forget);
     bySource.set(path, p);
   }
   return p;
@@ -95,7 +97,7 @@ export function picture(source: Source, path: string, side = MAX_SIDE) {
       if (bySource.get(key) === p) bySource.delete(key);
     });
   }
-  // Release obsolete sizes on resize or replacement. Keep the fetched blob.
+  // Release obsolete sizes on resize or replacement. Small originals stay cached.
   const entry = p;
   entry.users++;
   return {

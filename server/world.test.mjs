@@ -233,7 +233,7 @@ it('accepts just the address once, scopes the write and keeps reads private', as
   expect(await refused(wrongWorld)).toBe(missing);
   expect((await upload(url, png, { origin: 'https://other.example' })).status).toBe(403);
   expect((await upload(url, png, { 'content-type': 'image/jpeg' })).status).toBe(415);
-  expect((await upload(url, new Uint8Array(1000001))).status).toBe(413);
+  expect((await upload(url, new Uint8Array(25_000_001))).status).toBe(413);
   const results = await Promise.all([upload(url), upload(url)]);
   expect(results.map(r => r.status).sort()).toEqual([201, 404]);
   expect(await refused(url)).toBe(missing);
@@ -246,8 +246,9 @@ it('accepts just the address once, scopes the write and keeps reads private', as
 });
 
 it('accepts a session upload at the size limit and caps reservations at 300', async () => {
-  const { url } = await play('start_upload', {});
-  const bytes = new Uint8Array(1000000);
+  const { url, max_bytes } = await play('start_upload', {});
+  expect(max_bytes).toBe(25_000_000);
+  const bytes = new Uint8Array(max_bytes);
   bytes.set(png);
   expect((await upload(url, bytes, { cookie })).status).toBe(201);
   for (let i = 1; i < 299; i++) await call('start_upload');
@@ -266,7 +267,9 @@ it('scopes single-use uploads, image reads and content references to a world', a
   const bytes = png;
   const put = (t, body) => request(url, body, { ...auth(t), 'content-type': 'image/png' }, 'PUT');
   expect((await put(b.token, bytes)).status).toBe(404);
-  expect((await put(token, new Uint8Array(1000001))).status).toBe(413);
+  const over = await put(token, new Uint8Array(25_000_001));
+  expect(over.status).toBe(413);
+  expect(await over.text()).toContain('25,000,000 bytes');
   expect((await put(token, bytes)).status).toBe(201);
   expect((await put(token, bytes)).status).toBe(404);
   expect((await request(url, undefined, auth(b.token), 'GET')).status).toBe(404);
