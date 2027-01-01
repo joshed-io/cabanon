@@ -97,7 +97,7 @@ const room = {
   style: one(styles),
   finishes: obj({
     wall: one(finishes.wall), floor: one(finishes.floor), ceiling: one(finishes.ceiling),
-    light: one(finishes.light), wallColour: colour, floorColour: colour, ceilingColour: colour, trim: colour,
+    plate: one(finishes.plate), light: one(finishes.light), wallColour: colour, floorColour: colour, ceilingColour: colour, trim: colour,
   }),
   width: int(2, 20),
   depth: int(2, 20),

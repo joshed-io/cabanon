@@ -21,6 +21,7 @@ export type LightName = (typeof LIGHTS)[number];
 export type Style = {
   /** The preset the rest was filled in from. */
   base: StyleName;
+  plate: (typeof finishes.plate)[number];
   wall: WallName;
   wallColour: string;
   floor: FloorName;
@@ -42,15 +43,15 @@ export type Finishes = Partial<Omit<Style, 'base' | 'key' | 'wood' | 'accent'>>;
 type Preset = Omit<Style, 'base' | 'light' | 'key'> & { light?: LightName };
 
 export const PRESETS: Record<StyleName, Preset> = {
-  salon: { wall: 'fabric', wallColour: '#74383c', floor: 'herringbone', floorColour: '#98714c', ceiling: 'laylight', ceilingColour: '#eee8d7', trim: '#a68450', wood: '#503828', accent: '#a76157', light: 'bright' },
-  modern: { wall: 'paint', wallColour: '#deded7', floor: 'wide', floorColour: '#c4ab87', ceiling: 'laylight', ceilingColour: '#efeee6', trim: '#ada895', wood: '#70563d', accent: '#a3b6b5', light: 'cool' },
-  library: { wall: 'wainscot', wallColour: '#815838', floor: 'herringbone', floorColour: '#926443', ceiling: 'coffers', ceilingColour: '#cdb896', trim: '#513522', wood: '#503828', accent: '#ae8451' },
-  cabin: { wall: 'logs', wallColour: '#8f5f38', floor: 'boards', floorColour: '#7a5230', ceiling: 'beams', ceilingColour: '#5a3d26', trim: '#4a3220', wood: '#5a3a20', accent: '#c98b4a' },
-  study: { wall: 'wallpaper', wallColour: '#33584a', floor: 'boards', floorColour: '#5c3a24', ceiling: 'flat', ceilingColour: '#d2c8ae', trim: '#5b3a22', wood: '#4a2e1a', accent: '#4f8a72' },
-  gallery: { wall: 'plaster', wallColour: '#e9e4d6', floor: 'parquet', floorColour: '#b98d58', ceiling: 'flat', ceilingColour: '#f0ece2', trim: '#8a7a62', wood: '#6e5a3c', accent: '#d8cfb6' },
-  stone: { wall: 'stone', wallColour: '#7d7970', floor: 'flagstones', floorColour: '#66625b', ceiling: 'flat', ceilingColour: '#4c4a46', trim: '#55524c', wood: '#4d4034', accent: '#8f8b82' },
-  workshop: { wall: 'brick', wallColour: '#96503a', floor: 'concrete', floorColour: '#85827c', ceiling: 'beams', ceilingColour: '#4e4035', trim: '#b8ada0', wood: '#54402c', accent: '#b86a4c' },
-  parlour: { wall: 'wallpaper', wallColour: '#6d3340', floor: 'checker', floorColour: '#d9d0b9', ceiling: 'flat', ceilingColour: '#e4dccb', trim: '#e6dcc6', wood: '#5d3b28', accent: '#a4505f' },
+  salon: { plate: 'brass', wall: 'fabric', wallColour: '#74383c', floor: 'herringbone', floorColour: '#98714c', ceiling: 'laylight', ceilingColour: '#eee8d7', trim: '#a68450', wood: '#503828', accent: '#a76157', light: 'bright' },
+  modern: { plate: 'enamel', wall: 'paint', wallColour: '#deded7', floor: 'wide', floorColour: '#c4ab87', ceiling: 'laylight', ceilingColour: '#efeee6', trim: '#ada895', wood: '#70563d', accent: '#a3b6b5', light: 'cool' },
+  library: { plate: 'brass', wall: 'wainscot', wallColour: '#815838', floor: 'herringbone', floorColour: '#926443', ceiling: 'coffers', ceilingColour: '#cdb896', trim: '#513522', wood: '#503828', accent: '#ae8451' },
+  cabin: { plate: 'board', wall: 'logs', wallColour: '#8f5f38', floor: 'boards', floorColour: '#7a5230', ceiling: 'beams', ceilingColour: '#5a3d26', trim: '#4a3220', wood: '#5a3a20', accent: '#c98b4a' },
+  study: { plate: 'board', wall: 'wallpaper', wallColour: '#33584a', floor: 'boards', floorColour: '#5c3a24', ceiling: 'flat', ceilingColour: '#d2c8ae', trim: '#5b3a22', wood: '#4a2e1a', accent: '#4f8a72' },
+  gallery: { plate: 'card', wall: 'plaster', wallColour: '#e9e4d6', floor: 'parquet', floorColour: '#b98d58', ceiling: 'flat', ceilingColour: '#f0ece2', trim: '#8a7a62', wood: '#6e5a3c', accent: '#d8cfb6' },
+  stone: { plate: 'card', wall: 'stone', wallColour: '#7d7970', floor: 'flagstones', floorColour: '#66625b', ceiling: 'flat', ceilingColour: '#4c4a46', trim: '#55524c', wood: '#4d4034', accent: '#8f8b82' },
+  workshop: { plate: 'enamel', wall: 'brick', wallColour: '#96503a', floor: 'concrete', floorColour: '#85827c', ceiling: 'beams', ceilingColour: '#4e4035', trim: '#b8ada0', wood: '#54402c', accent: '#b86a4c' },
+  parlour: { plate: 'brass', wall: 'wallpaper', wallColour: '#6d3340', floor: 'checker', floorColour: '#d9d0b9', ceiling: 'flat', ceilingColour: '#e4dccb', trim: '#e6dcc6', wood: '#5d3b28', accent: '#a4505f' },
 };
 
 type Obj = Record<string, unknown>;
@@ -88,6 +89,7 @@ export function resolveStyle(raw: unknown, fallback: StyleName): Style {
   const p = PRESETS[base];
   const s = {
     base,
+    plate: oneOf(finishes.plate, o.plate) ?? p.plate,
     wall: oneOf(WALLS, o.wall) ?? p.wall,
     wallColour: colour(o.wallColour ?? o.wallColor) ?? p.wallColour,
     floor: oneOf(FLOORS, o.floor) ?? p.floor,

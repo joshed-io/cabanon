@@ -791,13 +791,16 @@ it.each(['mp4','webm'])('keeps %s private, streams ranges and validates wall con
 
 it('shares indoor finishes and resets overrides without changing the preset', async () => {
   expect((await call('get_guide')).finishes.wall).toContain('fabric');
-  const finishes = {wall:'fabric', trim:'#654321', floor:'wide'};
+  expect((await call('get_guide')).finishes.plate).toEqual(['brass','board','enamel','card']);
+  const finishes = {wall:'fabric', trim:'#654321', floor:'wide', plate:'card'};
   const {id,seq} = await call('create_room',{name:'West', style:'modern', finishes});
-  await play('update_room',{id, finishes:{floor:'wide', trim:'#654321', wall:'fabric'}});
+  await play('update_room',{id, finishes:{plate:'card', floor:'wide', trim:'#654321', wall:'fabric'}});
   expect((await call('get_world')).seq).toBe(seq);
-  for (const bad of [{floor:'logs'}, {trim:'red'}, {wallColour:'#1234567'}, {base:'salon'}])
+  for (const bad of [{plate:'gilt'}, {floor:'logs'}, {trim:'red'}, {wallColour:'#1234567'}, {base:'salon'}])
     await call('update_room',{id, finishes:bad},token,/finishes/);
   await call('update_room',{id:'yard', finishes},token,/yard/);
+  await play('update_room',{id, finishes:{plate:'board'}});
+  expect((await call('get_world')).rooms.find(r=>r.id===id).finishes).toEqual({plate:'board'});
   await play('update_room',{id, finishes:{}});
   expect((await call('get_world')).rooms.find(r=>r.id===id)).toMatchObject({style:'modern', finishes:{}});
 });

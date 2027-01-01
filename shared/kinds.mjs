@@ -32,6 +32,7 @@ export const catalogue = Object.keys(kinds);
 export const finishes = {
   wall: ['logs', 'brick', 'stone', 'plaster', 'wallpaper', 'panels', 'paint', 'dado', 'damask', 'fabric', 'wainscot', 'ashlar'],
   floor: ['boards', 'parquet', 'flagstones', 'checker', 'concrete', 'carpet', 'herringbone', 'wide', 'marble', 'terrazzo'],
+  plate: ['brass', 'board', 'enamel', 'card'],
   ceiling: ['beams', 'flat', 'cornice', 'coffers', 'laylight'],
   light: ['warm', 'cool', 'bright', 'dim'],
 };

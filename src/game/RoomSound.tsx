@@ -69,12 +69,12 @@ function FinishEditor({ room, saving, apply }: {
     <label>Preset<select id="preset" value={base} onChange={e => { preset(e.target.value); change({}); }}>
       {styles.map(id => <option key={id}>{id}</option>)}
     </select></label>
-    {(['wall', 'floor', 'ceiling', 'light'] as const).map(key =>
+    {(['wall', 'floor', 'ceiling', 'plate', 'light'] as const).map(key =>
       <div key={key}>
         <label>{key}<select id={'finish-' + key} value={look[key]} onChange={e => change({ ...parts, [key]: e.target.value })}>
           {finishes[key].map(id => <option key={id}>{id}</option>)}
         </select></label>
-        {key !== 'light' && paint(`${key}Colour`)}
+        {key !== 'light' && key !== 'plate' && paint(`${key}Colour`)}
       </div>)}
     <label>Trim{paint('trim')}</label>
     <div>

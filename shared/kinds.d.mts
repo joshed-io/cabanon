@@ -12,6 +12,7 @@ export const rooms: string[], walls: string[];
 export const finishes: {
   wall: readonly ['logs', 'brick', 'stone', 'plaster', 'wallpaper', 'panels', 'paint', 'dado', 'damask', 'fabric', 'wainscot', 'ashlar'];
   floor: readonly ['boards', 'parquet', 'flagstones', 'checker', 'concrete', 'carpet', 'herringbone', 'wide', 'marble', 'terrazzo'];
+  plate: readonly ['brass', 'board', 'enamel', 'card'];
   ceiling: readonly ['beams', 'flat', 'cornice', 'coffers', 'laylight'];
   light: readonly ['warm', 'cool', 'bright', 'dim'];
 };
