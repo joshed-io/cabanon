@@ -126,17 +126,20 @@ function Lamps({ layout, depth, phase }: { layout: Layout; depth: boolean; phase
     }
     // Along the hall, one lamp every three cells.
     const { hall } = layout;
-    const z = (hall.cz0 + hall.rows / 2) * CELL;
-    for (let cx = hall.cx0 + 1; cx < hall.cx0 + hall.len; cx += 3)
-      out.push({
-        ...ceilingLamp(0),
-        key: `hall-${cx}`,
-        x: cellCentre(cx),
-        z,
-        reach: 12,
-        power: 2.3 * LIGHT[layout.styles[0]!.light].k,
-        color: LIGHT[layout.styles[0]!.light].color,
-      });
+    // A single row cannot light both walls of a wide hall (12 m reach).
+    const bands = Math.ceil(hall.rows / 5);
+    for (let band = 0; band < bands; band++) {
+      for (let cx = hall.cx0 + 1; cx < hall.cx0 + hall.len; cx += 3)
+        out.push({
+          ...ceilingLamp(0),
+          key: `hall-${band}-${cx}`,
+          x: cellCentre(cx),
+          z: (hall.cz0 + hall.rows * (band + .5) / bands) * CELL,
+          reach: 12,
+          power: 2.3 * LIGHT[layout.styles[0]!.light].k,
+          color: LIGHT[layout.styles[0]!.light].color,
+        });
+    }
     // Outside, the porch's lantern and the posts along the path: dimmer by day.
     const k = DAYLIGHT[phase].lampK;
     for (const l of layout.yard?.lamps ?? [])

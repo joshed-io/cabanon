@@ -15,15 +15,15 @@ export function RoomSound({ saved }: { saved: boolean }) {
   if (!room) return null;
   const current = roomSound(room);
   const uploaded = current !== 'none' && !Object.hasOwn(sounds, current);
-  async function choose(id: string, fields: { sound: string } | { height: number } | { style: string; finishes: Finishes }) {
+  async function choose(id: string, fields: { sound: string } | { width: number } | { minLength: number } | { height: number } | { style: string; finishes: Finishes }) {
     save(true);
     fail('');
     try {
       await source.write('update_room', { id, ...fields });
     } catch (e) {
-      // The server's refusal names an id and a place for agents. Say it in a player's words.
-      const blocked = 'height' in fields && e instanceof Error && e.message.startsWith('Move thing');
-      fail(blocked ? 'A piece on these walls reaches above ' + fields.height.toFixed(1) + ' m. Move it lower first.' : 'Couldn’t change the room. Try again.');
+      // The second line of a plan refusal names the pieces without ids or coordinates.
+      const reason = e instanceof Error && e.message.startsWith('Move thing ') && e.message.split('\n')[1];
+      fail(reason || 'Couldn’t change the room. Try again.');
     } finally {
       save(false);
     }
@@ -39,19 +39,38 @@ export function RoomSound({ saved }: { saved: boolean }) {
       </select>
       <small className="muted">{uploaded ? 'Changing this replaces the assigned MP3.' : sounds[current] ?? 'Silence'}</small>
       {saved && room.kind !== 'yard' && <>
-        <label htmlFor="room-height">Wall height · {room.name}</label>
-        <select id="room-height" value={room.height ?? 3} disabled={saving}
-          onChange={e => void choose(room.id, { height: Number(e.currentTarget.value) })}>
-          {Array.from({ length: 55 }, (_, i) => (26 + i) / 10).map(h =>
-            <option key={h} value={h}>{h.toFixed(1)} m</option>)}
-        </select>
+        <div className="room-size">
+          {room.kind === 'hall' && <>
+            <label>Hall width
+              <select id="hall-width" value={room.width} disabled={saving}
+                onChange={e => void choose(room.id, { width: Number(e.currentTarget.value) })}>
+                {Array.from({ length: 19 }, (_, i) => <option key={i} value={i + 2}>{2 * (i + 2)} m</option>)}
+              </select>
+            </label>
+            <label>Minimum length
+              <select id="hall-length" value={room.minLength ?? 0} disabled={saving}
+                onChange={e => void choose(room.id, { minLength: Number(e.currentTarget.value) })}>
+                <option value={0}>Automatic</option>
+                {Array.from({ length: 100 }, (_, i) => <option key={i} value={i + 1}>{2 * (i + 1)} m</option>)}
+              </select>
+            </label>
+          </>}
+          <label>{room.kind === 'hall' ? 'Wall height' : 'Wall height · ' + room.name}
+            <select id="room-height" value={room.height ?? 3} disabled={saving}
+              onChange={e => void choose(room.id, { height: Number(e.currentTarget.value) })}>
+              {Array.from({ length: 55 }, (_, i) => (26 + i) / 10).map(h =>
+                <option key={h} value={h}>{h.toFixed(1)} m</option>)}
+            </select>
+          </label>
+        </div>
+        {room.kind === 'hall' && <small className="muted">Currently {layout.hall.len * 2} m long. The hall always fits the foyer and side rooms.</small>}
       </>}
+      {error && <span role="alert" ref={el => { el?.scrollIntoView({ block: 'nearest' }); }}>{error}</span>}
       {room.kind !== "yard" && (saved || source.id === "library") && <details className="finishes">
         <summary>Room finishes</summary>
         <FinishEditor key={room.id + room.style.base + JSON.stringify(room.finishes)} room={room} saving={saving}
           apply={(style, finishes) => void choose(room.id, { style, finishes })} />
       </details>}
-      {error && <span role="alert">{error}</span>}
     </>
   );
 }

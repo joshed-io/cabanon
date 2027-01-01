@@ -214,7 +214,7 @@ export function sampleWorld(id: string): Snapshot {
   if (id === 'stressFloors') {
     // Keep the ground stress test identical. Add ten full rooms above it.
     room('landing', 'Floor 2', 'hall');
-    rooms.at(-1)!.floor = 2;
+    Object.assign(rooms.at(-1)!, { floor: 2, width: 20, height: 8, minLength: 100 });
     for (let i = 0; i < 10; i++) {
       const r = 'upper-' + i;
       room(r, 'Room ' + (31 + i));

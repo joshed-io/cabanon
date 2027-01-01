@@ -100,7 +100,7 @@ export function museum(): Snapshot {
     return rows.map(([title, text], i) => ({ id: String(i), title, text: text! }));
   }
   const g = ground;
-  room('hall', 'The break', 'modern', 'piano', 3, 4, 3, 'hall');
+  room('hall', 'The break', 'modern', 'piano', 4, 4, 4.6, 'hall');
   sign('welcome', g.title, '# ' + g.title + '\n' + g.welcome, 'left', 6, 'banner');
   sign('visit', 'Your visit', g.visit, 'right', 2);
   sign(
@@ -108,7 +108,7 @@ export function museum(): Snapshot {
     'Picture credits',
     g.credits,
     'end',
-    3,
+    4,
     'plaque',
     'https://github.com/joshed-io/cabanon/blob/main/public/museum/credits.md',
   );
@@ -137,7 +137,7 @@ export function museum(): Snapshot {
   sign('leroy', 'A critic laughs', g.opening.text);
   sign('sun', 'Le Havre', g.opening.caption, 'front', 8);
   floor = 2;
-  room('painters', 'The painters', 'modern', 'keys', 3, 4, 3, 'hall');
+  room('painters', 'The painters', 'modern', 'keys', 4, 4, 4.6, 'hall');
   door('down', 'up', 'left', 2, 'The break');
   sign('guide', '1874–1886', g.guide, 'right', 6, 'banner');
   door('up-three', 'back-two', 'right', 2, 'Light and after');
@@ -154,7 +154,7 @@ export function museum(): Snapshot {
     });
   }
   floor = 3;
-  room('light', 'Light and after', 'modern', 'bells', 3, 4, 3, 'hall');
+  room('light', 'Light and after', 'modern', 'bells', 4, 4, 4.6, 'hall');
   door('back-two', 'up-three', 'left', 2, 'The painters');
   sign('guide-three', '1886–1926', late.arrival, 'right', 6, 'banner');
   room('series', 'The series', 'modern', 'strings', 5, 7, 3.6);

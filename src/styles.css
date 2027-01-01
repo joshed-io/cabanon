@@ -240,6 +240,9 @@ button.danger { border-color: var(--bad); color: var(--bad); }
 [data-frame=oak] { border-color:#a18c70; box-shadow:inset 0 0 0 1px #514337 }
 [data-frame=none] { border:1px solid #242126; box-shadow:none }
 
+.room-size { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:var(--md); }
+.room-size label { display:grid; gap:var(--sm); flex:1 1 9rem; min-width:0; }
+.room-size select { width:100%; }
 .finishes { grid-column:1 / -1; }
 .finishes fieldset { display:grid; border:0; margin:var(--md) 0 0; padding:0; gap:var(--sm); min-width:0; }
 .finishes :is(div,label) { display:flex; gap:var(--sm); align-items:center; justify-content:space-between; }

@@ -87,7 +87,7 @@ it('keeps notices distinct from tasks',async()=>{
 
 // Ground grids, including the museum foyer.
 it.each([
-  ['demo', 'f2479392a4faa16c923a3750215a34d437248ca4c2619a77dae7d881ab157145'],
+  ['demo', '8002f3ce079186c06d578ea3bc721ee71752fbbd6a9a24d3e4680931b2c80f69'],
   ['library', '1ae1f141f20e1011a69d50dc6d846620aa795ca3465d75b7b0c22a34f2b5dcdf'],
   ['stress', '7905e9c4fee19298f46d9822e68c812c31bc535cece68b95478357e5914e7fd2'],
 ])('preserves the ground-floor %s grid', (id, digest) => {
