@@ -1,4 +1,4 @@
-import { printPage, units } from '../sign/print';
+import { printPage, units, em } from '../sign/print';
 import { Box, Face, Interactable, usePicture, useTexture, type LookProps } from '../../game/parts';
 import { drawnTexture, grain } from '../../game/textures';
 
@@ -6,16 +6,15 @@ export default function Card({ p, source, style }: LookProps<{ image?: string; t
   const { id, title: heading, image, text, place: { size }, textSize = 'small' } = p.widget;
   const { pic } = usePicture(source, image, p.zone);
   const W = 1.16, H = 1.46;
-  const header = heading.trim() ? 38 : 0;
+  const top = heading.trim() ? Math.min(H * .45, Math.max(H * .19, em[textSize] * 1.75 / size)) : 0;
   const body = pic ? '' : text || (image ? 'Picture unavailable' : 'Add a picture or text');
   const paper = useTexture(() => drawnTexture(Math.round(W*size*units), Math.round(H*size*units), 'card:' + id, (ctx, random, w, h) => {
     ctx.fillStyle = '#fff3d8';
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#382519';
-    printPage(ctx, heading, body, 'Arial, sans-serif', w, pic ? h*header/200 : h, textSize);
+    printPage(ctx, heading, body, 'Arial, sans-serif', w, pic ? h*top/H : h, textSize);
     grain(ctx, random, w, h, 0.02);
-  }, W*size, true), [id, heading, body, header, !!pic, textSize, size]);
-  const top = H * header / 200;
+  }, W*size, true), [id, heading, body, top, !!pic, textSize, size]);
   const height = H - top;
   const ratio = (pic?.aspect ?? 1) * height / W;
   return (

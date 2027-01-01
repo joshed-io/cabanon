@@ -15,8 +15,8 @@ export function printPage(ctx: CanvasRenderingContext2D, heading: string, text: 
   let top = margin;
   if (heading) {
     const font = px * 1.15;
-    const head = written ? Math.min(height*.35, font*2.35) : height;
-    if (written && head < font*1.14) {
+    const head = written ? Math.min(height - 1.52*px, font*2.35) : height;
+    if (head < font*1.14) {
       title(ctx, '…', margin, margin, width, height, px, px);
       ctx.restore();
       return;

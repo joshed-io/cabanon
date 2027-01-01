@@ -138,8 +138,13 @@ await localGame(async (browser, origin, dataDir) => {
       case 'finish': {
         const id = fixtures.get(value);
         await page.waitForFunction(() => !window.__wc.state().hand && !window.__wc.state().open);
-        const {look,place} = await account.mcp('get_thing',{id});
+        const {look,place,textSize} = await account.mcp('get_thing',{id});
         assert.equal(look,amount);
+        if (value === 'notice') {
+          const drawn = await page.evaluate(id=>window.__wc.writing(id),id);
+          assert.equal(drawn.textSize, textSize ?? 'medium');
+          console.log('Text size', drawn.textSize);
+        }
         console.log(value,look,place);
         break;
       }
@@ -373,7 +378,6 @@ await localGame(async (browser, origin, dataDir) => {
         await ready();
         break;
       }
-
       case 'see': {
         const id = account ? fixtures.get(value) : value;
         assert(id);
@@ -544,12 +548,12 @@ await localGame(async (browser, origin, dataDir) => {
           await account.mcp('set_content', { id: notice, content: { text } });
         }
         if (value === 'edge') await account.mcp('move_thing', { id: notice, place: { ...place, x: 0.8 } });
-        const width = { short: 1.4, room: 1.4, long: 1.4, near: 1.4, edge: 1.4 }[value];
-        assert(width);
-        await page.waitForFunction(([id, text, width]) => {
+        assert(['short', 'room', 'long', 'near', 'edge'].includes(value));
+        const width = 1.4;
+        await page.waitForFunction(([id, text, width, x]) => {
           const face = window.__wc.writing(id);
-          return face?.text === text && face.footprint[0] === width;
-        }, [notice, text, width], { timeout: 30000 }).catch(async error => {
+          return face?.text === text && face.place.x === x && face.footprint[0] === width;
+        }, [notice, text, width, value === 'edge' ? .8 : place.x], { timeout: 30000 }).catch(async error => {
           console.log(await page.evaluate(id => window.__wc.writing(id), notice), errors);
           throw error;
         });
