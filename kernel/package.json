@@ -1,7 +1,11 @@
 {
-  "name":"@cabanon/kernel",
-  "private":true,
-  "type":"module",
-  "scripts":{"test":"node --test *.test.mjs"},
-  "dependencies":{"parse5":"7.3.0"}
+  "name": "@cabanon/kernel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test *.test.mjs"
+  },
+  "dependencies": {
+    "parse5": "7.3.0"
+  }
 }
