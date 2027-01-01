@@ -788,7 +788,7 @@ export function textTexture(text: string, opts: TextOpts = {}): THREE.CanvasText
  * `h`, so things lettered alike (the door signs) are one texture and one draw.
  * Returns the texture and, for each entry, its cell as uv bounds.
  */
-export function textAtlas(entries: Array<{ text: string } & TextOpts>, w: number, h: number, cols = 4): { tex: THREE.CanvasTexture; cells: Array<[number, number, number, number]> } {
+export function textAtlas(entries: Array<{ text: string; style: Style }>, paint: (ctx: Ctx, style: Style, text: string, w: number, h: number) => void, w: number, h: number, cols = 4): { tex: THREE.CanvasTexture; cells: Array<[number, number, number, number]> } {
   const rows = Math.max(1, Math.ceil(entries.length / cols));
   const tex = canvasTexture(w * cols, h * rows, hash(entries.map((e) => e.text).join('|')), (ctx) => {
     entries.forEach((e, i) => {
@@ -797,7 +797,7 @@ export function textAtlas(entries: Array<{ text: string } & TextOpts>, w: number
       ctx.beginPath();
       ctx.rect(0, 0, w, h);
       ctx.clip();
-      paintText(ctx, e.text, { ...e, w, h });
+      paint(ctx, e.style, e.text, w, h);
       ctx.restore();
     });
   }, false);

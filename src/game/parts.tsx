@@ -1,4 +1,4 @@
-import { title } from './lettering';
+import { paintPlate, plateBody, plateFront } from './plates';
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -7,7 +7,7 @@ import type { Placement } from '../world/layout';
 import type { Widget } from '../world/schema';
 import type { Style } from '../world/style';
 import { picture, type Picture } from './images';
-import { FONT, drawnTexture } from './textures';
+import { drawnTexture } from './textures';
 import { interactables, useGame } from './store';
 import { bake, type Colour } from './bake';
 import { shown } from './rooms';
@@ -41,7 +41,9 @@ const wallFit: Record<string, number> = {
 export function Interactable({
   p,
   children,
+  plateStyle,
 }: {
+  plateStyle?: Style;
   p: Placement;
   box?: { size: [number, number, number]; at: [number, number, number] };
   children: ReactNode;
@@ -63,7 +65,7 @@ export function Interactable({
       userData={{ widgetId: p.widget.id }}
     >
       {p.widget.kind === 'door' || p.widget.kind === 'painting' || p.widget.kind === 'gallery' || p.widget.kind === 'video' ? children :
-        <Bake>{children}{plates[p.widget.kind] && <Plate widget={p.widget} at={plates[p.widget.kind]!}/>}</Bake>}
+        <Bake>{children}{plateStyle && <Plate widget={p.widget} style={plateStyle} />}</Bake>}
     </group>
   );
 }
@@ -306,56 +308,25 @@ export function usePicture(source: Source, image: string | undefined, zone: numb
 }
 
 // Where the object itself has no writing surface, use the frame or table edge.
-const plates: Record<string, [number, number, number]> = {
-  clock: [0.54, -0.22, 0.065],
-};
-plates.frame = [0.69, -0.046, 0.406];
-
-export function Plate({ widget, at: [width, y, z] }: { widget: Widget; at: [number, number, number] }) {
-  const c = widget.content;
-  const count = c?.pictures?.length ?? 0;
-  const hint =
-    widget.shape === 'pictures' && !count
-      ? 'No pictures yet'
-      : widget.kind === 'gallery'
-        ? '1 of ' + count
-        : '';
-  const tex = useTexture(
-    () =>
-      drawnTexture(168, 36, widget.id, (ctx, _r, w, h) => {
-        ctx.fillStyle = '#382818';
-        ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#ffedbe';
-        title(ctx, widget.label, 4, 1, w - 8, hint ? 22 : 34, 17);
-        if (hint) {
-          ctx.font = '11px ' + FONT;
-          ctx.textAlign = 'center';
-          ctx.fillText(hint, w / 2, 33);
-        }
-      }),
-    [widget.label, hint],
-  );
+function Plate({ widget, style }: { widget: Widget; style: Style }) {
+  const clock = widget.kind === 'clock';
+  const width = clock ? .44 : .38;
+  const height = .08;
+  const hint = !clock && !widget.content?.pictures?.length ? 'No pictures yet' : '';
+  const body = useMemo(() => plateBody(style, width, height, .35), [style, width]);
+  const tex = useTexture(() => drawnTexture(Math.round(width * 400), 32, widget.id,
+    (ctx, _r, w, h) => paintPlate(ctx, style, widget.label, w, h, hint), width * widget.place.size),
+    [style, widget.label, hint, width, widget.place.size]);
   return (
-    <>
-      <Box size={[width, 0.145, 0.016]} at={[0, y, z]} color="#947446" />
-      <Face size={[width - 0.016, 0.13]} at={[0, y, z + 0.01]} map={tex} glow={0.25} />
-    </>
+    <group position={clock ? [0,-.218,.055] : [0,-.046,.4]}>
+      <Moulding geometry={body} />
+      <Face size={[width, height]} at={[0, 0, plateFront(style)*.35]} map={tex} glow={.25} />
+    </group>
   );
 }
 
-// A paper heading with an optional count or question underneath.
-export function useCard(widget: Widget, detail: string, dark = false) {
-  return useTexture(
-    () =>
-      drawnTexture(168, 104, widget.id, (ctx, _r, w, h) => {
-        ctx.fillStyle = dark ? '#203e54' : '#fff4da';
-        ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = dark ? '#f5cb84' : '#853523';
-        ctx.fillRect(12, 56, w - 24, 2);
-        title(ctx, widget.label, 6, 3, w - 12, 50, 22);
-        ctx.fillStyle = dark ? '#fff4da' : '#282019';
-        title(ctx, detail, 6, 60, w - 12, 40, 20);
-      }),
-    [widget.id, widget.label, detail, dark],
-  );
+export function useCard(widget: Widget, style: Style, detail: string) {
+  return useTexture(() => drawnTexture(174, 114, widget.id,
+    (ctx, _r, w, h) => paintPlate(ctx, style, widget.label, w, h, detail), .58 * widget.place.size),
+    [style, widget.label, detail, widget.place.size]);
 }

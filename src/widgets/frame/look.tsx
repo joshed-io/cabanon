@@ -22,7 +22,7 @@ export default function Frame({ p, style, source }: LookProps<FrameBody>) {
   const blank = failed ? '#6d5f55' : '#b9ae99';
   const wood = shade(style.wood, -0.06);
   return (
-    <Interactable p={p} box={{ size: [0.42, 0.38, 0.4], at: [0, 0.17, 0] }}>
+    <Interactable p={p} plateStyle={style} box={{ size: [0.42, 0.38, 0.4], at: [0, 0.17, 0] }}>
       <group position={[0, 0, 0.03]} rotation={[-LEAN, 0, 0]}>
         <group position={[0, height / 2, -.01]}>
           <Framed look={widget.look} desk scale={.25} w={w} h={h}>

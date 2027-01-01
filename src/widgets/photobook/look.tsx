@@ -1,4 +1,4 @@
-import { title } from '../../game/lettering';
+import { paintPlate } from '../../game/plates';
 import { useMemo } from 'react';
 type PhotobookBody = { title?: string; cover?: string; colour?: string; leaves: { image?: string }[]; pages?: { image?: string }[] };
 import { Box, Face, Interactable, usePicture, useTexture, type LookProps } from '../../game/parts';
@@ -19,7 +19,7 @@ const PAGES_THICK = 200;
  * its cover photo above the title when it has one. The cover is one painted
  * face and the rest is boxes, so it costs a room what a `book` does.
  */
-export default function Photobook({ p, source }: LookProps<PhotobookBody>) {
+export default function Photobook({ p, source, style }: LookProps<PhotobookBody>) {
   const widget = p.widget;
   const name = widget.label;
   const cloth = widget.colour ?? COVERS[hash(widget.id) % COVERS.length]!;
@@ -63,20 +63,14 @@ export default function Photobook({ p, source }: LookProps<PhotobookBody>) {
           ctx.drawImage(photo, x, y, dw, dh);
           plateTop = y + dh + 4;
         }
-        // The title on a paper label, as large as it fits.
+        // Keep the album's label inside the stitched border.
         const plateH = photo ? h - plateTop - 5 : h * 0.42;
         const plateW = inner - 12;
         const px0 = left + 6;
-        ctx.fillStyle = '#efe6cf';
-        ctx.fillRect(px0, plateTop, plateW, plateH);
-        ctx.strokeStyle = shade(cloth, -0.2);
-        ctx.strokeRect(px0 + 1.5, plateTop + 1.5, plateW - 3, plateH - 3);
-        ctx.fillStyle = '#2b2118';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'top';
-        title(ctx, widget.label, px0 + 3, plateTop + 2, plateW - 6, plateH - 4, 14, 5);
-      }),
-    [widget.id, cloth, name, photo],
+        ctx.translate(px0, plateTop);
+        paintPlate(ctx, style, name, plateW, plateH);
+      }, (W - .006) * widget.place.size),
+    [widget.id, cloth, name, photo, style, widget.place.size],
   );
 
   const board = 0.006;

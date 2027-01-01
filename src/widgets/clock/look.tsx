@@ -21,7 +21,7 @@ export default function Clock({ p, style }: LookProps) {
     [time],
   );
   return (
-    <Interactable p={p}>
+    <Interactable p={p} plateStyle={style}>
       <Box at={[0, 0, 0.03]} size={[0.6, 0.38, 0.06]} color={style.wood} />
       <Face size={[0.54, 0.32]} at={[0, 0, 0.065]} map={tex} />
     </Interactable>

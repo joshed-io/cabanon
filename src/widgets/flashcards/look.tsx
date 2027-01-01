@@ -4,7 +4,7 @@ import { shade } from '../../game/textures';
 /** A lectern with a deck of cards on it. */
 export default function Flashcards({ p, style }: LookProps) {
   const n = p.widget.content?.cards?.length ?? 0;
-  const tex = useCard(p.widget, n + (n === 1 ? ' card' : ' cards'));
+  const tex = useCard(p.widget, style, n + (n === 1 ? ' card' : ' cards'));
   return (
     <Interactable p={p} box={{ size: [0.9, 1.9, 0.9], at: [0, 0.95, 0] }}>
       <Box size={[0.5, 0.06, 0.5]} at={[0, 0.03, 0]} color={style.wood} />

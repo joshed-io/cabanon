@@ -1,3 +1,4 @@
+import { paintPlate } from './plates';
 import { useEffect, useMemo } from 'react';
 import { CanvasTexture, PlaneGeometry, SRGBColorSpace } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -10,7 +11,7 @@ function labels(layout: Layout, zone: number) {
   const ctx = canvas.getContext('2d')!;
   const planes: PlaneGeometry[] = [];
   function plate(text:string, x:number, y:number, z:number, yaw:number, width:number, floor=false, heading=false) {
-    const height = heading ? .55 : floor ? .35 : .24;
+    const height = heading ? .4 : floor ? .24 : .18;
     const plane = new PlaneGeometry(width,height);
     if (floor) plane.rotateX(-Math.PI/2);
     plane.rotateY(yaw).translate(x,y,z);
@@ -18,15 +19,10 @@ function labels(layout: Layout, zone: number) {
     const uv = plane.attributes.uv!;
     for (let i=0;i<uv.count;i++)
       uv.setXY(i,(col*512+4+504*uv.getX(i))/2048,1-(row*96+92-88*uv.getY(i))/2048);
-    ctx.fillStyle = heading ? '#813e26' : '#173e40';
-    ctx.fillRect(col*512,row*96,512,96);
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#fff3d4';
-    ctx.font = 'bold 56px sans-serif';
     ctx.save();
-    ctx.translate(col*512+256,row*96+68);
+    ctx.translate(col*512+4,row*96+4);
     ctx.scale(504/88*height/width,1);
-    ctx.fillText(text,0,0,80*width/height);
+    paintPlate(ctx,layout.styles[zone]!,text,88*width/height,88);
     ctx.restore();
     planes.push(plane);
   }
@@ -39,9 +35,9 @@ function labels(layout: Layout, zone: number) {
       w.kind==='sign' ? 'sign · '+w.look : w.kind);
     if (w.place.surface==='floor') {
       const offset = w.kind==='rug' ? .96 : .72;
-      plate(name,x+Math.sin(rotY)*offset,.015,z+Math.cos(rotY)*offset,rotY,1.44,true);
+      plate(name,x+Math.sin(rotY)*offset,.015,z+Math.cos(rotY)*offset,rotY,1.12,true);
     } else plate(name,x,2.77,z,rotY,
-      w.id.startsWith('trim-') ? .95 : 1.36);
+      w.id.startsWith('trim-') ? .85 : 1.1);
   }
   if (zone===1) {
     const {x0,z0} = layout.frames[zone]!;
