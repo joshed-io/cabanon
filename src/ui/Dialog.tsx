@@ -10,6 +10,32 @@ export function PhotoButton({ index = 0, children }: { index?: number; children:
 
 function PhotoView({ photo, close }: { photo: Photo; close: () => void }) {
   const view = useRef<HTMLDivElement>(null);
+  const pane = useRef<HTMLDivElement>(null);
+  const image = useRef<HTMLImageElement>(null);
+  const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
+  const [size, setSize] = useState<{ width: number; height: number }>();
+  const [anchor, zoom] = useState<{ x: number; y: number; u: number; v: number } | null>(null);
+  function measure() {
+    const { naturalWidth, naturalHeight } = image.current!;
+    const width = naturalWidth / devicePixelRatio;
+    const height = naturalHeight / devicePixelRatio;
+    const box = pane.current!;
+    if (width > box.clientWidth || height > box.clientHeight) setSize({ width, height });
+    else {
+      setSize(undefined);
+      zoom(null);
+    }
+  }
+  useLayoutEffect(() => {
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+  useLayoutEffect(() => {
+    if (!anchor) return;
+    const rect = image.current!.getBoundingClientRect();
+    pane.current!.scrollBy(rect.left + rect.width * anchor.u - anchor.x, rect.top + rect.height * anchor.v - anchor.y);
+  }, [anchor]);
   const timer = useRef<number | undefined>(undefined);
   useLayoutEffect(() => {
     view.current!.focus({ preventScroll: true });
@@ -21,8 +47,41 @@ function PhotoView({ photo, close }: { photo: Photo; close: () => void }) {
     timer.current = window.setTimeout(() => view.current?.classList.remove('moving'), 1400);
   }
   return (
-    <div className="photo-view" tabIndex={-1} ref={view} onPointerMove={reveal} onPointerDown={reveal}>
-      <img key={photo.src} src={photo.src} alt={photo.alt} referrerPolicy="no-referrer" />
+    <div className="photo-view" tabIndex={-1} ref={view} onPointerMove={reveal} onPointerDown={reveal}
+      onKeyDown={e => {
+        if (!anchor || !e.key.startsWith('Arrow')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        pane.current!.scrollBy(e.key === 'ArrowLeft' ? -80 : e.key === 'ArrowRight' ? 80 : 0,
+          e.key === 'ArrowUp' ? -80 : e.key === 'ArrowDown' ? 80 : 0);
+      }}>
+      <div className="photo-scroll" ref={pane}>
+        <img ref={image} src={photo.src} alt={photo.alt} referrerPolicy="no-referrer" draggable={false}
+          onLoad={measure} style={anchor ? size : undefined}
+          className={anchor ? 'actual' : size ? 'magnifiable' : ''}
+          onPointerDown={e => {
+            drag.current = null;
+            if (!anchor || e.pointerType !== 'mouse' || e.button !== 0) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            const { scrollLeft: left, scrollTop: top } = pane.current!;
+            drag.current = { x: e.clientX, y: e.clientY, left, top, moved: false };
+          }}
+          onPointerMove={e => {
+            const start = drag.current;
+            if (!start || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+            const dx = start.x - e.clientX, dy = start.y - e.clientY;
+            if (!start.moved && Math.hypot(dx, dy) < 4) return;
+            start.moved = true;
+            pane.current!.scrollTo(start.left + dx, start.top + dy);
+          }}
+          onClick={e => {
+            if (!size || drag.current?.moved) return;
+            if (anchor) return zoom(null);
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = e.clientX, y = e.clientY;
+            zoom({ x, y, u: (x - rect.left) / rect.width, v: (y - rect.top) / rect.height });
+          }} />
+      </div>
       <button type="button" aria-label="Return to panel" onClick={close}>×</button>
     </div>
   );
@@ -174,7 +233,7 @@ export function Dialog({ photos = [], label, title, context, shortcut, onClose, 
       <div className="panel-body" inert={!!photo}>
         <Maximize.Provider value={maximize}>{children}</Maximize.Provider>
       </div>
-      {photo && <PhotoView photo={photo} close={escape} />}
+      {photo && <PhotoView key={index + '/' + photo.src} photo={photo} close={escape} />}
     </dialog>
   );
 }
