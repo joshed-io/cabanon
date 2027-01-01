@@ -1,3 +1,4 @@
+import { PhotoButton } from './Dialog';
 import { startFilm, stopFilm } from '../game/audio';
 import { entryDate, eventText } from '../../shared/dates.mjs';
 import { useEffect, useState, useRef } from 'react';
@@ -327,8 +328,8 @@ function ShapePanel({ widget: w, rowsMode = 'plain', deck = false }: PanelProps 
       {shape === 'words' && !editing && (
         <>
           {(c.picture || c.url) && (
-            <img className="words-photo" key={imageUrl(source.id, c)} referrerPolicy="no-referrer"
-              src={imageUrl(source.id, c)} alt={w.title} onError={e => e.currentTarget.hidden = true} />
+            <PhotoButton><img className="words-photo" key={imageUrl(source.id, c)} referrerPolicy="no-referrer"
+              src={imageUrl(source.id, c)} alt={w.title} onError={e => e.currentTarget.hidden = true} /></PhotoButton>
           )}
           {c.text ? <Markdown text={c.text} /> : !c.picture && !c.url && !c.link && <p>Blank {w.kind}</p>}
           <Link url={c.link} />
@@ -409,8 +410,8 @@ function ShapePanel({ widget: w, rowsMode = 'plain', deck = false }: PanelProps 
         <div className="gallery">
           {c.pictures.map((p, i) => (
             <figure key={i}>
-              <img loading="lazy" referrerPolicy="no-referrer" src={imageUrl(source.id, p)} alt={p.caption ?? ''} />
-              {p.caption && <figcaption>{p.caption}</figcaption>}
+              <PhotoButton index={i}><img loading="lazy" referrerPolicy="no-referrer" src={imageUrl(source.id, p)} alt={p.caption || w.title} /></PhotoButton>
+              {p.caption && p.caption.trim() !== (w.title || w.label).trim() && <figcaption>{p.caption}</figcaption>}
             </figure>
           ))}
         </div>

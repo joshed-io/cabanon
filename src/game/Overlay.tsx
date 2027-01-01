@@ -5,7 +5,7 @@ import { Arrange, CarryHint } from './BuildPanel';
 import { useEffect, useMemo, useRef } from 'react';
 import { CELL, GROUND, isYard, type Layout, type Placement } from '../world/layout';
 import { Panel } from '../ui/panels';
-import { attentionOf } from '../world/schema';
+import { attentionOf, imageUrl } from '../world/schema';
 import { useGameContext } from './context';
 import { poseFacing } from './Player';
 import { aimPoint } from './aim';
@@ -109,12 +109,16 @@ export function Hud({ onExit }: { onExit: () => void }) {
 }
 
 export function Modal() {
-  const { layout } = useGameContext();
+  const { layout, source } = useGameContext();
   const widget = useGame((s) => s.open);
   if (!widget) return null;
+  const content = widget.content;
+  const photos = widget.shape === 'pictures' ? content?.pictures :
+    widget.shape === 'words' && (content?.picture || content?.url) ? [content] : undefined;
   const placement = layout.placements.find((p) => p.widget.id === widget.id);
   return (
     <Dialog
+      photos={photos?.map(p => ({ src: imageUrl(source.id, p), alt: p.caption || widget.title }))}
       label={widget.label}
       context={placement ? zoneName(layout, placement.zone) : ''}
       title={(typeof widget.title === 'string' && widget.title) || widget.label}

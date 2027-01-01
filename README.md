@@ -218,6 +218,18 @@ pnpm play saved q m click:Study piece:flashcards e card-keys Space shot ArrowRig
 pnpm play library q exhibit:documents:full shot e shot Escape exhibit:documents:typical shot exhibit:tray:typical shot
 ```
 
+## Looking at photos
+
+Open a painting, gallery, desk frame, photobook or illustrated text with **E**. Click a photo to enlarge it, or use **Maximize (Z)** for the first picture. Left and Right cycle through the pictures. Move the mouse or press Tab for the × in the top right. Touch users always see it. **Esc** returns to the panel, then **Esc** again returns to the room. **F** while walking still toggles browser full screen.
+
+In local play, `maximize` clicks the header button and waits for the image. `album` adds a saved gallery with three uploads. `width:400` sets a narrow window.
+
+```sh
+pnpm play demo q see:Oly1 e maximize shot Escape shot Escape shot see:The_F1 e z shot Escape Escape see:up through see:to-pond through see:Wat160 e maximize shot
+pnpm play saved q album see:album e shot maximize shot ArrowRight shot ArrowLeft shot Escape Escape
+pnpm play library q width:400 exhibit:frame:typical e shot maximize shot Escape Escape exhibit:card:typical e z shot
+```
+
 ## Hanging photos
 
 Wood has a dark walnut rail and a fine brass inner line. Gilt has an old gold ridge and a shadowed cove. Oak is bevelled with a dark inner edge. Soft black and warm white share a linen-coloured mount. None leaves just the dark board. The [mouldings](src/widgets/painting/moulding.ts) follow the same trim as placement, with vertex colours baked into the room.

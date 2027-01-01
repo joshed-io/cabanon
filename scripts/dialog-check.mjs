@@ -67,6 +67,25 @@ try {
       console.log(shortcut, via, 'focus and pointer restored');
     }
   }
+  await page.evaluate(() => window.__wc.open('Oly1'));
+  await modal.waitFor();
+  assert.equal(await modal.locator('figcaption').count(), 0);
+  const viewer = modal.locator('.photo-view');
+  await key('z');
+  await viewer.locator('img').evaluate(img => img.decode());
+  assert.deepEqual(await viewer.locator('img').boundingBox(), {x:16, y:16, width:868, height:568});
+  await key('Tab');
+  await key('Tab');
+  assert(await viewer.locator('button').evaluate(el => el === document.activeElement));
+  await key('Escape');
+  await viewer.waitFor({state:'detached'});
+  assert(await modal.isVisible());
+  assert(!await page.evaluate(() => document.pointerLockElement));
+  await modal.locator('.photo-button').click();
+  await viewer.locator('button').click();
+  await key('Escape');
+  await held();
+  console.log('Photo fit, Tab, return, Escape and pointer restored');
   // Simulate the browser unlocking just before delivering the same Escape.
   await page.evaluate(() => {
     document.addEventListener('pointerlockchange', (release) => {

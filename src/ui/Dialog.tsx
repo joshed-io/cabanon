@@ -1,6 +1,35 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useState, useLayoutEffect, useRef, type ReactNode } from 'react';
+
+type Photo = { src?: string; alt: string };
+const Maximize = createContext<(index: number) => void>(() => {});
+
+export function PhotoButton({ index = 0, children }: { index?: number; children: ReactNode }) {
+  const maximize = useContext(Maximize);
+  return <button type="button" className="photo-button" onClick={() => maximize(index)}>{children}</button>;
+}
+
+function PhotoView({ photo, close }: { photo: Photo; close: () => void }) {
+  const view = useRef<HTMLDivElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useLayoutEffect(() => {
+    view.current!.focus({ preventScroll: true });
+    return () => clearTimeout(timer.current);
+  }, []);
+  function reveal() {
+    view.current!.classList.add('moving');
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => view.current?.classList.remove('moving'), 1400);
+  }
+  return (
+    <div className="photo-view" tabIndex={-1} ref={view} onPointerMove={reveal} onPointerDown={reveal}>
+      <img key={photo.src} src={photo.src} alt={photo.alt} referrerPolicy="no-referrer" />
+      <button type="button" aria-label="Return to panel" onClick={close}>×</button>
+    </div>
+  );
+}
 
 type Props = {
+  photos?: Photo[];
   label: string;
   title: string;
   context: string;
@@ -13,9 +42,23 @@ type Props = {
 
 type KeyboardLock = { lock(keys: string[]): Promise<void>; unlock(): void };
 
-export function Dialog({ label, title, context, shortcut, onClose, children, type, className = '' }: Props) {
+export function Dialog({ photos = [], label, title, context, shortcut, onClose, children, type, className = '' }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const backdrop = useRef(false);
+  const [index, setIndex] = useState<number | null>(null);
+  const photo = index === null ? undefined : photos[Math.min(index, photos.length - 1)];
+  const opener = useRef<HTMLElement | null>(null);
+  function maximize(i: number) {
+    opener.current = document.activeElement as HTMLElement;
+    setIndex(i);
+  }
+  useLayoutEffect(() => {
+    if (!photo && opener.current) {
+      setIndex(null);
+      (opener.current.isConnected ? opener.current : ref.current)?.focus({ preventScroll: true });
+      opener.current = null;
+    }
+  }, [photo]);
 
   useLayoutEffect(() => {
     const box = ref.current!;
@@ -23,7 +66,7 @@ export function Dialog({ label, title, context, shortcut, onClose, children, typ
     // The editor waits for Tab: a caret in it would swallow the letter that closes the dialog.
     // A link is never where a dialog opens: leaving the game is rare, and a ring on it draws the eye. Tab reaches it.
     const action = box.querySelector<HTMLElement>(
-      '.panel-body :is(button,input,textarea,select,summary):not(:disabled,[aria-disabled=true],.editor *,.edit-start,.arrange-toggle,.arrange-menu *)',
+      '.panel-body :is(button,input,textarea,select,summary):not(:disabled,[aria-disabled=true],.editor *,.edit-start,.photo-button,.arrange-toggle,.arrange-menu *)',
     );
     (action ?? box).focus({ preventScroll: true });
     const keyboard = (navigator as Navigator & { keyboard?: KeyboardLock }).keyboard;
@@ -37,6 +80,7 @@ export function Dialog({ label, title, context, shortcut, onClose, children, typ
   }, []);
 
   function escape() {
+    if (photo) return setIndex(null);
     const editor = ref.current?.querySelector<HTMLButtonElement>('.cancel-edit')?.form;
     if (editor) editor.reset();
     else onClose();
@@ -53,7 +97,7 @@ export function Dialog({ label, title, context, shortcut, onClose, children, typ
         const items = Array.from(
           box.querySelectorAll<HTMLElement>('button,input,textarea,select,video[controls],a[href],summary,[tabindex],[contenteditable=true]'),
         ).filter(
-          (el) => el.tabIndex >= 0 && !el.matches(':disabled, details:not([open]) > :not(summary) *') && el.getClientRects().length,
+          (el) => el.tabIndex >= 0 && !el.closest('[inert]') && !el.matches(':disabled, details:not([open]) > :not(summary) *') && el.getClientRects().length,
         );
         const first = items[0]!;
         const last = items[items.length - 1]!;
@@ -64,18 +108,27 @@ export function Dialog({ label, title, context, shortcut, onClose, children, typ
         return;
       }
       const target = e.target as HTMLElement;
+      if (photo && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault();
+        setIndex((photos.indexOf(photo) + (e.key === 'ArrowRight' ? 1 : -1) + photos.length) % photos.length);
+        return;
+      }
+      const zoom = e.code === 'KeyZ' && photos.length > 0;
       if (
         e.key !== 'Escape' &&
-        (e.code !== 'Key' + shortcut || target.isContentEditable || target.matches?.('input:not([type=checkbox]):not([type=range]),textarea,select'))
+        ((!zoom && e.code !== 'Key' + shortcut) || target.isContentEditable || target.matches?.('input:not([type=checkbox]):not([type=range]),textarea,select'))
       )
         return;
       e.stopPropagation();
       e.preventDefault();
-      if (!e.repeat) e.key === 'Escape' ? escape() : onClose();
+      if (e.repeat) return;
+      if (e.key === 'Escape' || (zoom && photo)) escape();
+      else if (zoom) maximize(0);
+      else onClose();
     };
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
-  }, [shortcut, onClose]);
+  }, [shortcut, onClose, photos, photo]);
 
   return (
     <dialog
@@ -94,16 +147,22 @@ export function Dialog({ label, title, context, shortcut, onClose, children, typ
         if (backdrop.current && e.target === e.currentTarget) onClose();
       }}
     >
-      <header className="panel-head">
+      <header className="panel-head" inert={!!photo}>
         <div>
           <span className="panel-room">{context}</span>
           <h2>{title}</h2>
         </div>
-        <button type="button" className="close" onClick={onClose} aria-label="Close">
-          Close <kbd>{shortcut}</kbd> <kbd>Esc</kbd>
-        </button>
+        <div className="row panel-actions">
+          {!!photos.length && <button type="button" className="maximize" onClick={() => maximize(0)}>Maximize <kbd>Z</kbd></button>}
+          <button type="button" className="close" onClick={onClose} aria-label="Close">
+            Close <kbd>{shortcut}</kbd> <kbd>Esc</kbd>
+          </button>
+        </div>
       </header>
-      <div className="panel-body">{children}</div>
+      <div className="panel-body" inert={!!photo}>
+        <Maximize.Provider value={maximize}>{children}</Maximize.Provider>
+      </div>
+      {photo && <PhotoView photo={photo} close={escape} />}
     </dialog>
   );
 }

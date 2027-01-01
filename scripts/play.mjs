@@ -57,7 +57,7 @@ await localGame(async (browser, origin, dataDir) => {
       if (!window.__wc) return { menu: !!document.querySelector('a[href^="?world="]') };
       const { player: { x, z, yaw, pitch }, zone, target, open, mapOpen, catalogue, hand } = window.__wc.state();
       return { library:window.__wc.state().library, videos:window.__wc.videos(), draws:window.draws, height: window.__wc.state().height, floor: window.__wc.state().floor, showroom: window.__wc.state().showroom, audio: window.__wc.audio(), pose: [x, z, yaw, pitch].map(n => +n.toFixed(3)), zone, target, open, mapOpen, catalogue,
-        aimed: document.querySelector('.crosshair')?.dataset.on, frame: hand?.look, carrying: !!hand, dimensions: hand && window.__wc.state().dimensions, issue: window.__wc.state().issue, reason: hand && window.__wc.state().reason, locked: !!document.pointerLockElement, dialog: document.querySelector('dialog[open]')?.innerText.slice(0, 120) };
+        maximized: document.querySelector('.photo-view img')?.alt, aimed: document.querySelector('.crosshair')?.dataset.on, frame: hand?.look, carrying: !!hand, dimensions: hand && window.__wc.state().dimensions, issue: window.__wc.state().issue, reason: hand && window.__wc.state().reason, locked: !!document.pointerLockElement, dialog: document.querySelector('dialog[open]')?.innerText.slice(0, 120) };
     });
     console.log(action, JSON.stringify(state));
     assert.deepEqual(errors, []);
@@ -697,7 +697,35 @@ await localGame(async (browser, origin, dataDir) => {
       case 'list':
         console.log(await page.evaluate(() => [window.__wc.rooms(), window.__wc.widgets()]));
         break;
+      case 'width':
+        await page.setViewportSize({width: Number(value), height: 600});
+        break;
+      case 'album': {
+        assert(account);
+        const pictures = [];
+        for (const key of ['The_F1', 'Wat160', 'Oly1']) {
+          const {url, picture} = await account.mcp('start_upload');
+          assert.equal(new URL(url).origin, origin);
+          const upload = await fetch(url, {method:'PUT', headers:{'Content-Type':'image/jpeg'},
+            body:readFileSync('public/museum/' + key + '.jpg')});
+          assert.equal(upload.status, 201);
+          pictures.push({picture, caption:museumArt[key].title});
+        }
+        const {id} = await account.mcp('create_thing', {kind:'gallery', title:'Album',
+          place:{room:'study', surface:'back', x:3, y:1.5}, content:{pictures}});
+        fixtures.set('album',id);
+        await page.waitForFunction(id => window.__wc.widgets().includes(id), id);
+        break;
+      }
+      case 'maximize':
+        await page.locator('dialog .maximize').click();
+        await page.locator('.photo-view img').evaluate(img => img.decode());
+        break;
       case 'shot':
+        if (await page.locator('.photo-view').count()) {
+          await page.locator('.photo-view img').evaluate(img => img.decode());
+          await page.waitForSelector('.photo-view:not(.moving)');
+        }
         mkdirSync('shots', { recursive: true });
         dir ??= mkdtempSync('shots/play-');
         console.log(await saveFrame());
