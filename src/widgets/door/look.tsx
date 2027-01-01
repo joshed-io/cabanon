@@ -18,7 +18,7 @@ function DoorPlate({ route }: Pick<LookProps['p']['widget'], 'route'>) {
     while (chars.length && ctx.measureText(chars.join('') + '…').width > 398) chars.pop();
     ctx.fillText(ctx.measureText(label).width <= 398 ? label : chars.join('') + '…',224,66);
   }, .448), [label]);
-  return <Face size={[.448,.096]} at={[0,.42,.093]} map={tex}/>;
+  return <Face size={[.448,.096]} at={[0,.56,.093]} map={tex}/>;
 }
 
 export default function Door({ p, style }: LookProps) {
@@ -49,8 +49,8 @@ export default function Door({ p, style }: LookProps) {
     <Box at={[0,-.03,.036]} size={[.98,2.14,.02]} color={leaf}/>
     {twin && <Box at={[0,-.03,.05]} size={[.014,2.14,.01]} color="#141819"/>}
     {glass ? <>
-      {[-1,1].map(s => [.805,.13,-.31].map((y,i) =>
-        <Box key={s+','+i} at={[s*.208,y,.055]} size={[.385,i===2?.52:.32,.018]}
+      {[-1,1].map(s => [.817,.211,-.31].map((y,i) =>
+        <Box key={s+','+i} at={[s*.208,y,.055]} size={[.385,[.28,.45,.52][i]!,.018]}
           color={['#acced0','#85acb5','#63889a'][i]!}/>))}
       {panel(0,-.83,.82,.34)}
     </> : steel ? <>
@@ -58,7 +58,7 @@ export default function Door({ p, style }: LookProps) {
       <Box at={[-.26,.44,.063]} size={[.14,.91,.012]} color="#9abec6"/>
       {[0,1,2,3].map(i => <Box key={i} at={[0,-.85+i*.06,.055]} size={[.58,.025,.02]} color={edge}/>)}
     </> : look === 'painted' ? <>
-      {panel(0,.775,.82,.37)}{panel(0,.085,.82,.43)}{panel(0,-.65,.82,.69)}
+      {panel(0,.818,.82,.29)}{panel(0,.14,.82,.54)}{panel(0,-.65,.82,.69)}
     </> : [-1,1].map(s => <group key={s}>
       {panel(s*.228,.45,.36,1.02)}{panel(s*.228,-.63,.36,.73)}
     </group>)}

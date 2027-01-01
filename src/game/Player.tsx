@@ -38,6 +38,8 @@ export function poseFacing(
 ): { x: number; z: number; yaw: number; pitch: number } {
   const x = p.x + Math.sin(p.rotY) * distance;
   const z = p.z + Math.cos(p.rotY) * distance;
+  // The room bake leaves only the plate in a door's local bounds. Aim at the leaf.
+  if (p.widget.kind === 'door') aim = {x:p.x, y:p.y, z:p.z};
   if (aim) {
     const dx = aim.x - x;
     const dz = aim.z - z;
