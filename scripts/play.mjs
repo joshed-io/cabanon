@@ -56,7 +56,10 @@ await localGame(async (browser, origin, dataDir) => {
     const state = await page.evaluate(() => {
       if (!window.__wc) return { menu: !!document.querySelector('a[href^="?world="]') };
       const { player: { x, z, yaw, pitch }, zone, target, open, mapOpen, catalogue, hand } = window.__wc.state();
-      return { editing:!!document.querySelector('.piece-edit'), result:document.querySelector('.edit-result')?.textContent, library:window.__wc.state().library, videos:window.__wc.videos(), draws:window.draws, height: window.__wc.state().height, floor: window.__wc.state().floor, showroom: window.__wc.state().showroom, audio: window.__wc.audio(), pose: [x, z, yaw, pitch].map(n => +n.toFixed(3)), zone, target, open, mapOpen, catalogue,
+      const img = document.querySelector('.photo-view img');
+      return { photo:img && { cursor:getComputedStyle(img).cursor, natural:img.naturalWidth,
+        pixels:img.getBoundingClientRect().width*devicePixelRatio, pan:[img.parentElement.scrollLeft,img.parentElement.scrollTop] },
+        editing:!!document.querySelector('.piece-edit'), result:document.querySelector('.edit-result')?.textContent, library:window.__wc.state().library, videos:window.__wc.videos(), draws:window.draws, height: window.__wc.state().height, floor: window.__wc.state().floor, showroom: window.__wc.state().showroom, audio: window.__wc.audio(), pose: [x, z, yaw, pitch].map(n => +n.toFixed(3)), zone, target, open, mapOpen, catalogue,
         maximized: document.querySelector('.photo-view img')?.alt,
         keys: [...document.querySelectorAll('.hint span')].map(el => el.textContent), aimed: document.querySelector('.crosshair')?.dataset.on, frame: hand?.look, carrying: !!hand, dimensions: hand && window.__wc.state().dimensions, issue: window.__wc.state().issue, reason: hand && window.__wc.state().reason, locked: !!document.pointerLockElement, dialog: document.querySelector('dialog[open]')?.innerText.slice(0, 120) };
     });
@@ -765,6 +768,54 @@ await localGame(async (browser, origin, dataDir) => {
       case 'list':
         console.log(await page.evaluate(() => [window.__wc.rooms(), window.__wc.widgets()]));
         break;
+      case 'describe': {
+        const id = await page.evaluate(() => window.__wc.state().open);
+        const text = 'Saved **description**.';
+        await page.getByLabel(/Description/).first().fill(text);
+        await page.getByRole('button',{name:'Save',exact:true}).click();
+        await page.getByText('Saved',{exact:true}).waitFor();
+        assert.equal((await account.mcp('get_thing',{id})).content.pictures[0].text,text);
+        break;
+      }
+      case 'studies': {
+        const things = [];
+        for (const [ref,width,height,x] of [['print',4000,3000,3],['plain',360,270,5]]) {
+          const png = await page.evaluate(([w,h]) => {
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#224961';
+            ctx.fillRect(0,0,w,h);
+            ctx.fillStyle = '#ffc968';
+            for (let i=0; i<w; i+=2) ctx.fillRect(i,0,1,h);
+            ctx.font = 'bold 42px sans-serif';
+            for (let y=100; y<h; y+=200)
+              for (let x=40; x<w; x+=400) ctx.fillText(x+', '+y,x,y);
+            return canvas.toDataURL().split(',')[1];
+          },[width,height]);
+          const {url,picture} = await account.mcp('start_upload');
+          const response = await fetch(url,{method:'PUT',headers:{'Content-Type':'image/png'},body:Buffer.from(png,'base64')});
+          assert.equal(response.status,201);
+          const title = ref === 'print' ? 'Between the lines' : 'Small study';
+          const text = ref === 'print' ? 'From a distance, two colours blend into one. Look closely at the surface and the grey separates into **gold and blue**.\n\nEvery vertical line is exactly one pixel wide. The numbers mark distances from the left and top edges of the print.\n\nOpen the picture and click near a corner. Follow a stripe down the page, then click again to see the whole.' : undefined;
+          things.push({ref,kind:'painting',title,place:{room:'study',surface:'back',x,y:1.5},content:{pictures:[{picture,caption:title,text}]}});
+        }
+        await account.mcp('upsert_things',{things});
+        for (const t of (await account.mcp('get_world')).things) if (t.ref) fixtures.set(t.ref,t.id);
+        await page.waitForFunction(id => window.__wc.widgets().includes(id),fixtures.get('print'),{timeout:60000});
+        break;
+      }
+      case 'detail': {
+        const img = page.locator('.photo-view img');
+        await img.evaluate(el => el.decode());
+        const box = await img.boundingBox();
+        await page.mouse.click(Math.max(16,box.x)+50,Math.max(16,box.y)+50);
+        break;
+      }
+      case 'pan':
+        await page.mouse.wheel(250,300);
+        break;
       case 'width':
         await page.setViewportSize({width: Number(value), height: 600});
         break;
@@ -777,7 +828,8 @@ await localGame(async (browser, origin, dataDir) => {
           const upload = await fetch(url, {method:'PUT', headers:{'Content-Type':'image/jpeg'},
             body:readFileSync('public/museum/' + key + '.jpg')});
           assert.equal(upload.status, 201);
-          pictures.push({picture, caption:museumArt[key].title});
+          pictures.push({picture, caption:museumArt[key].title,
+            text:pictures.length < 2 ? '*' + museumArt[key].artist + '* · ' + museumArt[key].date : undefined});
         }
         const {id} = await account.mcp('create_thing', {kind:'gallery', title:'Album',
           place:{room:'study', surface:'back', x:3, y:1.5}, content:{pictures}});

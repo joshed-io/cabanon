@@ -696,6 +696,21 @@ it('uses indoor wall metres for both writers and refuses to strand a high piece'
   expect((await call('get_world')).rooms.find(r => r.id === id).height).toBe(8);
 });
 
+it('fits 30 described uploads, preserves player text and enforces the per-picture limit', async () => {
+  const { url, picture } = await call('start_upload');
+  await upload(url);
+  const entry = { picture, caption:'a'.repeat(500), text:'b'.repeat(960) };
+  const pictures = Array(30).fill(entry);
+  const {id} = await call('create_thing',{kind:'gallery',content:{pictures}});
+  const content = (await call('get_thing',{id})).content;
+  expect(content.pictures[29].text).toBe(entry.text);
+  content.pictures[0].text = '**First**';
+  await play('set_content',{id,content});
+  expect((await call('get_thing',{id})).content).toEqual(content);
+  content.pictures[1].text += '!';
+  await call('set_content',{id,content},token,/960/);
+});
+
 it('measures uploads, backfills old files and exposes identical dimensions to both readers', async () => {
   const { url, picture } = await call('start_upload');
   expect(await (await upload(url)).json()).toEqual({picture,width:1,height:1});
