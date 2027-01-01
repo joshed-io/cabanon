@@ -264,11 +264,12 @@ export function sampleEdit(s: Snapshot, name: string, args: Partial<Thing> & { s
       if (args.pair && t.id === args.content?.to) return { ...t, content: { to: args.id } };
       if (t.id !== args.id) return t;
       const kind = args.kind ?? t.kind;
-      const look = args.look ?? (framed(kind) || kind === 'door' || kind === 'sign' ? t.look : undefined);
+      const look = args.look ?? (framed(kind) || kind === 'door' || kind === 'sign' || kind === 'note' ? t.look : undefined);
       const finish = framed(kind) && look !== t.look ? {look, photoOrder: s.seq + 1} : {look};
       if (name === 'move_thing') return { ...t, ...(args.look ? finish : {}), place: args.place! };
       if (name === 'update_thing') {
-        return { ...t, kind, doorColour: args.doorColour ?? t.doorColour, title: args.title ?? t.title, ...finish };
+        return { ...t, kind, doorColour: args.doorColour ?? t.doorColour, textSize: kind === 'easel' ? undefined : args.textSize ?? t.textSize,
+          colour: kind === 'sign' || kind === 'note' ? args.colour ?? t.colour : undefined, title: args.title ?? t.title, ...finish };
       }
       if (name === 'set_content') return { ...t, content: args.content! };
       const field = kinds[t.kind]?.shape === 'pages' ? 'pages' : 'items';

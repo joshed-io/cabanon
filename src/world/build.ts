@@ -55,7 +55,7 @@ export function preview(frame: Frame, origin: Point, direction: Point, hand: Han
         ? obstruction(room, kind, place) || 'No space here'
         : '';
   let footprint = photoBox(kind, hand.content, hand.look) ?? kinds[kind]!.footprint;
-  if (id && (kinds[kind]!.shape === 'words' || sheet(kind)) && surface !== 'floor') {
+  if (id && sheet(kind) && surface !== 'floor') {
     const held = hand.content;
     const candidate = { id, kind, place, content: held ?? null, title: '', flag: false };
     const pieces = [...room.widgets.filter(w => w.id !== id), candidate];

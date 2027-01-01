@@ -75,24 +75,26 @@ test('passage pieces keep their metres and end follows the longer hall', () => {
   expect(poseAt(next,{ ...place, surface:'back', x:4 }).x).toBeCloseTo(next.x0+7.97);
 });
 
-test('signs grow around their centre, yielding to a neighbour, wall edge or door', () => {
+test('legacy signs stay at base size through text, neighbour and place changes', () => {
   const s = sampleWorld('library');
   const sign = s.things.find(t => t.kind === 'sign' && t.place.room !== 'hall')!;
+  sign.look = 'plaque';
   s.things = [sign];
+  expect(buildLayout(project(s)).placements[0]!.widget.look).toBe('label');
   sign.place.x = 3;
   const face = () => buildLayout(project(s)).placements[0]!.footprint;
   expect(face()).toEqual([1.4, 1]);
   sign.content = { text: 'Long paragraph. '.repeat(30) };
-  expect(face()).toEqual([3.2, 2.1]);
+  expect(face()).toEqual([1.4, 1]);
   s.things.push({ ...sign, kind: 'clock', id: 'clock', content: null, place: { ...sign.place, x: 4.5 } });
-  expect(face()).toEqual([2, 1.2]);
+  expect(face()).toEqual([1.4, 1]);
   sign.place.x = 0.8;
   expect(face()).toEqual([1.4, 1]);
   sign.place.surface = 'front';
   sign.place.x = 1;
-  expect(face()).toEqual([2, 1.2]);
+  expect(face()).toEqual([1.4, 1]);
   sign.place.size = 0.5;
-  expect(face()).toEqual([3.2, 2.1]);
+  expect(face()).toEqual([1.4, 1]);
 });
 
 test('list grows with entries, but a clock keeps its space', () => {

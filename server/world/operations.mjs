@@ -8,9 +8,15 @@ import { check, parse, tools, guide, shapes, storedPages } from './schema.mjs';
 import { locate } from './place.mjs';
 import { reserve } from './pictures.mjs';
 
+const acceptsFinish = kind => kind === 'sign' || kind === 'note';
+function validateWriting(kind, fields) {
+  if (fields.colour !== undefined) check(acceptsFinish(kind), 'Colour requires sign or note');
+  if (fields.textSize !== undefined) check(kinds[kind]?.shape === 'words' && kind !== 'easel', 'Text size requires wall writing');
+}
+
 function validateLook(kind, look, moving = false) {
   if (look === undefined) return;
-  const choices = kind === 'door' ? doorLooks : framed(kind) ? frameLooks : kind === 'sign' && !moving ? signLooks : [];
+  const choices = kind === 'door' ? doorLooks : framed(kind) ? frameLooks : acceptsFinish(kind) && !moving ? signLooks : [];
   check(choices.includes(look), choices.length ? 'For ' + kind + ' choose ' + choices.join(', ') : 'No look available here for ' + kind);
 }
 const json = JSON.stringify;
@@ -285,12 +291,15 @@ async function run(db, actor, name, args, origin, now) {
     const { kind, title = '', flag = false, ref = null, place } = item;
     validateLook(kind, item.look);
     check(!item.doorColour || kind === 'door', 'Only doors take doorColour');
+    validateWriting(kind, item);
     check(kind, 'Send kind when creating a new ref');
     unique(ref);
     const content = linked ?? (item.content ? await contentFor(kind, id, item.content) : null);
     const t = {
       id,
       kind,
+      ...(item.textSize ? { textSize: item.textSize } : {}),
+      ...(item.colour ? { colour: item.colour } : {}),
       ...(item.look ? { look: item.look } : {}),
       ...(item.doorColour ? { doorColour: item.doorColour } : {}),
       title,
@@ -446,7 +455,12 @@ async function run(db, actor, name, args, origin, now) {
       Object.assign(t, a);
       validateLook(t.kind, a.look);
       check(!a.doorColour || t.kind === 'door', 'Only doors take doorColour');
-      if (!framed(t.kind) && t.kind !== 'door' && t.kind !== 'sign') delete t.look;
+      validateWriting(t.kind, a);
+      if (!acceptsFinish(t.kind)) {
+        if (!framed(t.kind) && t.kind !== 'door') delete t.look;
+        delete t.colour;
+      }
+      if (t.kind === 'easel') delete t.textSize;
       const content = JSON.parse((await read(id)).content);
       const shape = kinds[old.kind].shape;
       // Preserve swaps between empty legacy timers and furniture.

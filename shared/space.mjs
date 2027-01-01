@@ -138,22 +138,12 @@ export function nearest(room, things, kind, p, skip, boxes, dims, content, look)
   return best;
 }
 
-// A face can spend spare wall space, never a neighbour's base footprint.
-// Score a bounded prefix identically without a browser font on the server.
-const boards = [[1.4, 1], [2, 1.2], [2.6, 1.6], [3.2, 2.1]];
-const paper = [[1.4, 1], [1.4, 1.35], [1.55, 1.7], [1.8, 2.1]];
 const clips = [[1.5, 1.3], [1.7, 1.55], [1.9, 1.85], [2.1, 2.1]];
 // The clipboard and the plain list both grow with their rows.
 export const sheet = (kind) => kind === 'list';
 export function clipTier(count) {
   return count > 6 ? 3 : count > 4 ? 2 : count > 2 ? 1 : 0;
 }
-export function faceTier(text = '') {
-  const lines = text.slice(0, 512).split(/\r?\n/);
-  const score = lines.reduce((n, line) => n + Math.max(line.length, 16) + (/^#/.test(line) ? 12 : 0), 0);
-  return score <= 44 && lines.length <= 2 ? 0 : score <= 80 ? 1 : score <= 145 ? 2 : 3;
-}
-
 // Resolve competing claims in stable id order, independent of fetch order.
 // Derived dimensions stay out of both the place and the stored thing.
 export function wallBoxes(room, things) {
@@ -184,11 +174,10 @@ export function wallBoxes(room, things) {
     boxes.set(t.id, scaled(lo));
   }
   for (const t of local.sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) {
-    const clip = sheet(t.kind);
-    if (t.kind === 'card' || (!clip && kinds[t.kind].shape !== 'words')) continue;
-    const steps = clip ? clips : t.kind === 'note' ? paper : boards;
+    if (!sheet(t.kind)) continue;
+    const steps = clips;
     const p = t.place;
-    for (let i = clip ? clipTier(t.itemCount ?? t.content?.items?.length) : faceTier(t.content?.text); i > 0; i--) {
+    for (let i = clipTier(t.itemCount ?? t.content?.items?.length); i > 0; i--) {
       const dims = steps[i];
       const spot = nearest(room, local, t.kind, p, t.id, boxes, dims);
       if (spot && Math.hypot(spot.x - p.x, spot.y - p.y) <= epsilon) {
@@ -198,4 +187,9 @@ export function wallBoxes(room, things) {
     }
   }
   return boxes;
+}
+export function faceTier(text = '') {
+  const lines = text.slice(0, 512).split(/\r?\n/);
+  const score = lines.reduce((n, line) => n + Math.max(line.length, 16) + (/^#/.test(line) ? 12 : 0), 0);
+  return score <= 44 && lines.length <= 2 ? 0 : score <= 80 ? 1 : score <= 145 ? 2 : 3;
 }

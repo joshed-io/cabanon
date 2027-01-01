@@ -27,7 +27,8 @@ group('video', 'video', 1.3848, .86155);
 kinds.timer.shape = 'duration';
 export const frameLooks = ['wood', 'gilt', 'black', 'white', 'oak', 'none'];
 export const framed = kind => ['painting', 'gallery', 'video', 'frame'].includes(kind);
-export const signLooks = ['plaque', 'banner', 'chalk', 'neon'];
+export const signLooks = ['label', 'paper', 'framed', 'lettering', 'banner', 'chalk', 'neon'];
+export const textSizes = ['small', 'medium', 'large'];
 export const catalogue = Object.keys(kinds);
 export const finishes = {
   wall: ['logs', 'brick', 'stone', 'plaster', 'wallpaper', 'panels', 'paint', 'dado', 'damask', 'fabric', 'wainscot', 'ashlar'],

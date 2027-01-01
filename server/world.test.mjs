@@ -543,14 +543,12 @@ it('keeps long cards at their catalogue footprint and preserves an upload on a p
   await call('create_thing', { kind: 'card', place: { ...place, x: 5.3 } });
 });
 
-it('reserves the grown board without moving it or exposing content in metadata', async () => {
+it('keeps the original sign footprint without moving it or exposing content in metadata', async () => {
   const place = { room: 'study', surface: 'back', x: 4, y: 1.5 };
   const { id } = await call('create_thing', { kind: 'sign', place, content: { text: 'Play' } });
   const clock = { kind: 'clock', place: { ...place, x: 5.5 } };
   const content = { text: 'A new paragraph. '.repeat(30) };
   await play('set_content', { id, content });
-  await call('create_thing', clock, token, /overlapping/);
-  await call('set_content', { id, content: { text: 'Small' } });
   await call('create_thing', clock);
   await call('set_content', { id, content });
   expect((await call('get_thing', { id })).place).toMatchObject(place);
@@ -560,6 +558,12 @@ it('reserves the grown board without moving it or exposing content in metadata',
 it('keeps sign finishes apart from writing and rejects retired kinds', async () => {
   const guide = await call('get_guide');
   expect(guide.catalogue).toHaveLength(29);
+  expect(guide.textSizes).toEqual(['small','medium','large']);
+  const note = await call('create_thing', {kind:'note', textSize:'large', look:'framed', colour:'#112233'});
+  await play('update_thing', {id:note.id, textSize:'small', look:'paper'});
+  expect(await call('get_thing',{id:note.id})).toMatchObject({textSize:'small', look:'paper', colour:'#112233'});
+  await call('create_thing', {kind:'easel',textSize:'small'},token,/wall writing/);
+  await call('create_thing', {kind:'card',textSize:'tiny'},token,/small|textSize/);
   const content = { text: 'Read me' };
   const { id } = await call('create_thing', { kind: 'sign', look: 'banner', content });
   await play('set_content', { id, content: { text: 'New words' } });

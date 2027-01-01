@@ -1,6 +1,7 @@
 export const frameLooks: readonly string[];
 export function framed(kind:string): boolean;
-export const signLooks: readonly ['plaque','banner','chalk','neon'];
+export const signLooks: readonly ['label', 'paper', 'framed', 'lettering', 'banner', 'chalk', 'neon'];
+export const textSizes: readonly ['small', 'medium', 'large'];
 export const catalogue: string[];
 export type Shape = 'video' | 'door' | 'duration' | 'list' | 'words' | 'pictures' | 'pages' | 'question';
 export const kinds: Record<
