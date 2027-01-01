@@ -293,3 +293,9 @@ button.danger { border-color: var(--bad); color: var(--bad); }
   .panel-head:has(.edit-toggle) > div:first-child { flex-basis:100%; }
   .panel-head:has(.edit-toggle) h2 { -webkit-line-clamp:1; font-size:var(--lead); }
 }
+
+[data-door] { display:block; width:20px; height:36px; margin:0 auto 4px; border:2px solid #55392a; background:#935736; box-shadow:inset 0 0 0 3px #0002,inset 0 0 0 4px #fff4 }
+[data-door=auto] { background:linear-gradient(135deg,#935736 49%,#34645a 50%) }
+[data-door=double] { background:linear-gradient(90deg,#253e48 46%,#dfb26b 46% 54%,#253e48 54%) }
+[data-door=glazed] { background:repeating-linear-gradient(#a5c7d5 0 8px,#eedabb 8px 10px); border-color:#ae9571 }
+[data-door=steel] { background:linear-gradient(90deg,#53636a 20%,#accacf 20% 40%,#53636a 40%); border-color:#304047 }

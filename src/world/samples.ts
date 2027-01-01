@@ -1,5 +1,5 @@
 import { museum } from './museum';
-import { framed, frameLooks, signLooks, kinds, styles, type Shape } from '../../shared/kinds.mjs';
+import { doorLooks, framed, frameLooks, signLooks, kinds, styles, type Shape } from '../../shared/kinds.mjs';
 import type { Snapshot, Content, RoomRow, Thing, Entry } from './schema';
 
 function sunset() {
@@ -143,6 +143,11 @@ export function libraryWorld(state: LibraryState = 'typical'): Snapshot {
     print.content = examples.pictures;
     print.place.size = .68;
   });
+  doorLooks.slice(1).forEach((look,i) => {
+    const example = put('door','front',1+i*1.45,1.15,'leaf-'+look);
+    example.look = example.title = look;
+    example.content = null;
+  });
   const shut = put('door','front',15,1.15,'door-empty');
   shut.content = null;
   const up = put('door','front',16.65,1.15);
@@ -259,11 +264,11 @@ export function sampleEdit(s: Snapshot, name: string, args: Partial<Thing> & { s
       if (args.pair && t.id === args.content?.to) return { ...t, content: { to: args.id } };
       if (t.id !== args.id) return t;
       const kind = args.kind ?? t.kind;
-      const look = args.look ?? (framed(kind) || kind === 'sign' ? t.look : undefined);
+      const look = args.look ?? (framed(kind) || kind === 'door' || kind === 'sign' ? t.look : undefined);
       const finish = framed(kind) && look !== t.look ? {look, photoOrder: s.seq + 1} : {look};
       if (name === 'move_thing') return { ...t, ...(args.look ? finish : {}), place: args.place! };
       if (name === 'update_thing') {
-        return { ...t, kind, title: args.title ?? t.title, ...finish };
+        return { ...t, kind, doorColour: args.doorColour ?? t.doorColour, title: args.title ?? t.title, ...finish };
       }
       if (name === 'set_content') return { ...t, content: args.content! };
       const field = kinds[t.kind]?.shape === 'pages' ? 'pages' : 'items';

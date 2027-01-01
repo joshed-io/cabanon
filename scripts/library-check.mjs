@@ -41,7 +41,7 @@ await localGame(async (browser, origin) => {
         // A sign with words shows the words, not its title.
         const w = window.__wc.writing(id);
         const worded = w?.kind === 'sign' && w.text?.trim();
-        const label = w?.kind === 'door' ? (id === 'door-empty' ? 'Closed' : 'Floor 2') : worded ? w.text.trim().split(/\r?\n/)[0].replace(/^[#*+-]+\s*/, '').split(/\s+/).slice(0, 3).join(' ') : w?.title;
+        const label = w?.kind === 'door' ? (id === 'door-empty' ? 'Shut' : 'Floor 2') : worded ? w.text.trim().split(/\r?\n/)[0].replace(/^[#*+-]+\s*/, '').split(/\s+/).slice(0, 3).join(' ') : w?.title;
         const full = mode==='full', empty = mode==='empty';
         const count = empty ? 0 : full ? 12 : 2;
         const fact = {
@@ -90,7 +90,7 @@ await localGame(async (browser, origin) => {
     let found = false;
     window.__wc.scene().traverse(n => {
       if (n.userData.widgetId === 'door-full')
-        n.traverse(m => { if (m.material?.map?.image?.words?.includes('Floor 1')) found = true; });
+        n.traverse(m => { if (m.material?.map?.image?.words?.includes('↓ Floor 1')) found = true; });
     });
     return found;
   });
