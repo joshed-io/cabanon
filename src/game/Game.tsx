@@ -10,7 +10,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Raycaster, Vector2 } from 'three';
 import type * as THREE from 'three';
 import type { Source } from '../source/types';
-import { CELL, planHouse, buildLayout, zoneAt, type Layout } from '../world/layout';
+import { ascii, CELL, planHouse, buildLayout, zoneAt, type Layout } from '../world/layout';
 import { type World } from '../world/schema';
 import { Ctx } from './context';
 import { Hud, MapOverlay, Modal } from './Overlay';
@@ -182,6 +182,9 @@ function installDebug(layout: Layout, world: World): () => void {
     roomStyle: () => layout.styles[game.get().zone],
     stats: sceneStats,
     /** Turns the culling of rooms off and on again (rooms.tsx): the picture should be the same either way. */
+    plan: () => ascii(layout),
+    portals: () => layout.portals.map(p=>({...p,from:layout.frames[p.from]?.room.id,to:layout.frames[p.to]?.room.id})),
+    cullStats: () => ({...culling}),
     cull: (on: boolean) => {
       culling.on = on;
     },

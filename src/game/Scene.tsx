@@ -354,10 +354,6 @@ export function Scene({ layout, source, depth = false }: { layout: Layout; sourc
       <Lamps layout={layout} depth={depth} phase={phase} />
       <Markers />
       <DoorSigns plans={layout.plans} lit={(plan) => plan.room.widgets.some((w) => attentionOf(w) !== null)} glow={depth} />
-      {/* The hall's things are always drawn; the yard's only where it can be seen; a room's only when the player is in it or sees in through its door (rooms.tsx). */}
-      <group>
-        <Things layout={layout} zone={0} source={source} depth={depth} phase={phase} surfaces={surfaces} />
-      </group>
       {layout.yard && (
         <Outdoors layout={layout}>
           <Things layout={layout} zone={layout.yard.zone} source={source} depth={depth} phase={phase} surfaces={surfaces} />
