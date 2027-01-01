@@ -378,6 +378,13 @@ await localGame(async (browser, origin, dataDir) => {
         await ready();
         break;
       }
+      case 'view': {
+        const id = account ? fixtures.get(value) : value;
+        const distance = Number(amount);
+        assert(id && Number.isFinite(distance) && distance > 0);
+        await page.waitForFunction(([id,d]) => window.__wc.face(id,d), [id, distance]);
+        break;
+      }
       case 'see': {
         const id = account ? fixtures.get(value) : value;
         assert(id);

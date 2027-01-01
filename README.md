@@ -229,11 +229,11 @@ pnpm play saved q m click:Study sign:repeat shot sign:apart shot
 
 Choose Sign or Note in B. E → Edit saves the finish and text size immediately. The Library has label, paper, framed, lettering, banner, chalk and neon. Only neon scales its type with the piece. On signs, notes, slates and cards, choose small, medium or large. Plus and minus change the amount of room for writing. E reads the whole piece. See [the MCP examples](docs/mcp.md#signs-and-study).
 
-`notice:short` also registers `notice` for `see` and `finish`. The latter also compares the displayed text size with the saved value. Compare the type before and after holding plus, then edit and reload.
+`notice:short` also registers `notice` for `see` and `finish`. The latter also compares the displayed text size with the saved value. Use `view:id:metres` to face a piece beyond opening range. Keep `see` for targeting. Compare the type before and after holding plus, then edit and reload.
 
 ```sh
 pnpm play saved q notice:short see:notice:2 shot g resize:5 g see:notice:2 shot p shot click:small click:framed shot Escape reload see:notice:1.2 shot finish:notice:framed e shot
-pnpm play demo q shot stand:18.79:25:-1.052:0 shot see:welcome:3 shot see:welcome:1.2 shot stand:18.79:25:-2.09:0 shot see:visit:3 shot see:visit:1.2 shot
+pnpm play demo shot view:welcome:6 shot see:welcome:3 shot see:welcome:1.2 shot view:visit:6 shot see:visit:3 shot see:visit:1.2 shot
 ```
 
 In saved play, `migrate` replays migration 0013 on all 17 retired kinds beside a sign, board and older book. In B, `catalogue` checks the count and two retired searches. `places:book` selects the last matching piece as `placed` for `see`. In an open book, `signbook:text` checks one appended page and one player event. E opens a deck, Space turns the card and the arrows change cards. `revise` turns every card and `card-keys` checks keyboard control. Use `set` and `verify` to check a timer duration.
