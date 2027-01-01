@@ -85,13 +85,15 @@ Card reserves 1.2 × 1.5 m times size. A short title leaves a square centre crop
 
 ## Written faces
 
-A wall piece with the words shape always owns its catalogue footprint. Cards always keep this size. For other wall writing, once all these minimums are reserved, the game tries progressively smaller boards around each fixed centre, in stable thing id order. Existing expanded faces count as obstacles for placement. A change to the writing or room can change how much extra space is available. The saved centre and size never change on their own. Both services use `wallBoxes` from shared/space.mjs with the current text. The client also uses these dimensions for the carry preview and yard stands.
+Use top-level `look` on a sign or note. Choose `label`, `paper`, `framed`, `lettering`, `banner`, `chalk` or `neon` from `get_guide.signLooks`. Set `colour` with six hex digits after # for the paper, board, cloth or neon light. For example, `create_thing({"kind":"note","look":"framed","textSize":"small","content":{"text":"A quiet corner"}})`. Change the format with `update_thing` and the real id. Content changes preserve these fields. An existing ref in a batch receives only content.
 
-Before the player's scale, signs and slates use 1.4 × 1, 2 × 1.2, 2.6 × 1.6 or 3.2 × 2.1 m. Notes use 1.4 × 1, 1.4 × 1.35, 1.55 × 1.7 or 1.8 × 2.1 m. The paper can be narrower than this reservation. An easel grows its canvas upward on its stand and keeps its floor footprint. Font metrics affect wrapping only. The wall is a preview and the dialog has the complete text.
+Signs, notes and slates occupy 1.4 × 1 m and cards 1.2 × 1.5 m, multiplied by `place.size`. For all four use top-level `textSize` from `get_guide.textSizes`. Small suits reading up close, medium suits a poster, large suits a headline. Signs default to label and medium, notes to paper and small, cards and slates to small. Only neon fits its lettering to the piece. Overflow ends in … and E opens the full reading.
+
+A saved piece keeps its centre and scale. Extra space once borrowed by long writing returns to the wall. A legacy plaque appears as a label. No stored values change. Printed text uses 5.5, 12 or 24 cm em sizes independent of the scale. Notes and slates keep a literal title above the body. An easel still grows its canvas upward on its stand.
 
 ## Lists, boards and books
 
-A plain list grows from 1.5 × 1.3 to 2.1 × 2.1 m at size one using the same clearance checks as signs. A sign letters its words alone and shows its title only while it has no words. Plain lists have no ticks. On a board, set `done: false` for a new task and omit done for a notice. A slate uses its title as the question and its text as the current answer.
+A plain list grows from 1.5 × 1.3 to 2.1 × 2.1 m at size one when wall clearance allows. A sign letters its words alone and shows its title only while it has no words. Plain lists have no ticks. On a board, set `done: false` for a new task and omit done for a notice. A slate uses its title as the question and its text as the current answer.
 
 Use `book` for a guestbook. Create it with `{"kind":"book","title":"Visitors","content":{"pages":[]}}`. Append with `update_items({"id":"book-id","items":[{"id":"visit-1","text":"I loved the light in the last room."}]})`. Give each page a fresh id. A title is optional. Reusing an id edits that page in place.
 

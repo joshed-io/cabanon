@@ -51,7 +51,9 @@ Card reserves 1.2 × 1.5 m times size. A short title leaves a square centre crop
 
 ## Signs and study
 
-The catalogue, Library and MCP share the same 29 kinds. For a banner use `create_thing({"kind":"sign","look":"banner","content":{"text":"Welcome"}})`. Use `update_thing` with the id, kind `sign` and a top-level `look` of `plaque`, `banner`, `chalk` or `neon`. The finish survives a whole text replacement. An existing ref in a batch receives only content.
+Use top-level `look` on a sign or note. Choose `label`, `paper`, `framed`, `lettering`, `banner`, `chalk` or `neon` from `get_guide.signLooks`. Set `colour` with six hex digits after # for the paper, board, cloth or neon light. For example, `create_thing({"kind":"note","look":"framed","textSize":"small","content":{"text":"A quiet corner"}})`. Change the format with `update_thing` and the real id. Content changes preserve these fields. An existing ref in a batch receives only content.
+
+Signs, notes and slates occupy 1.4 × 1 m and cards 1.2 × 1.5 m, multiplied by `place.size`. For all four use top-level `textSize` from `get_guide.textSizes`. Small suits reading up close, medium suits a poster, large suits a headline. Signs default to label and medium, notes to paper and small, cards and slates to small. Only neon fits its lettering to the piece. Overflow ends in … and E opens the full reading.
 
 - Patch an individual board tick by id with `update_items`. A gallery shows the first picture and the total.
 - Use `flashcards` with `{"cards":[{"id":"lake","front":"The lake","back":"Le lac"}]}`. Turning a card doesn't write an answer.
