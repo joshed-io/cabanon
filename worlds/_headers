@@ -1,0 +1,6 @@
+/*
+  X-Content-Type-Options: nosniff
+/:name/world.html
+  Content-Security-Policy: default-src 'none'; script-src 'none'; img-src 'self' https:; media-src 'self' https:; base-uri 'none'; form-action 'none'
+/*.svg
+  Content-Security-Policy: script-src 'none'

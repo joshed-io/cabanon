@@ -335,3 +335,7 @@ pnpm play saved q videos door:study walk:w:3 see:loop screen:loop:loop shot see:
 pnpm play saved q six goto:study screen:all:six shot
 pnpm play library q exhibit:video:empty shot e shot Escape exhibit:video:full p shot Escape Escape exhibit:video:typical shot
 ```
+
+## Public world documents
+
+See [Publish a world](worlds/README.md) for the separate static cabanon-worlds Worker. The worlds workflow builds one kernel reader and checks every document before publishing on main.
