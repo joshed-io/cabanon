@@ -12,7 +12,7 @@ const b = await chromium.launch({ args: ['--disable-gpu-compositing', '--disable
 const servers = [];
 try {
   writeFileSync(file, orig, { flag: 'wx' });
-  for (const path of [file, 'kernel/worlds/library.html']) servers.push(await run(path, null, true, 0));
+  for (const path of [file, 'worlds/library/world.html']) servers.push(await run(path, null, true, 0));
   const origins = servers.map((s) => 'http://127.0.0.1:' + s.address().port);
   const plain = await b.newPage({ viewport: { width: 820, height: 900 } });
   await plain.goto('file://' + process.cwd() + '/kernel/worlds/tour.html');
@@ -153,6 +153,7 @@ try {
   assert(!('row:names' in (await stored())));
   console.log('clear OK');
   await p.goto(origins[1] + '/?pixels=retro&steady');
+  assert.equal(new URL(p.url()).pathname, '/library/');
   await ready();
   await press('m');
   await click('Showroom');
