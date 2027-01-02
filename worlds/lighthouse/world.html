@@ -1,0 +1,67 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Lighthouse</title>
+<w-world time="dusk"><h1>Lighthouse</h1>
+  <w-floor n="1">
+    <w-room id="keeper" kind="hall" look="stone" floor="flagstones" light="warm" sound="none" width="8" depth="8"><h2>Keeper's room</h2>
+      <p>The round room at the foot of the tower, warm and a little damp.</p>
+      <w-piece id="welcome" kind="sign" wall="left" at="4,1.5">
+        <h3>Gull Rock Light</h3><p>Wipe your boots.<br>The lamp is up the stair.</p>
+      </w-piece>
+      <w-piece id="up" kind="door" wall="back" look="painted" colour="#2f5d73" at="4,1.15">
+        <h3>Stair to the lamp</h3><a href="#lamp-room">Lamp room</a>
+      </w-piece>
+      <w-piece id="out" kind="door" wall="right" look="walnut" at="4,1.15">
+        <h3>Door to the shore</h3><a href="#shore">Rocky shore</a>
+      </w-piece>
+      <w-piece id="keeper-clock" kind="clock" wall="left" at="4,2.3"></w-piece>
+      <w-piece id="keeper-shelf" kind="bookshelf" wall="front" at="4,1.5"></w-piece>
+      <w-piece id="duties" kind="list" wall="right" at="5.35,1.5">
+        <h3>Before dark</h3>
+        <ul>
+          <li id="duty-wick">Trim the wick</li>
+          <li id="duty-oil">Carry up the oil<small>Two cans</small></li>
+          <li id="duty-glass" data-done>Wipe the salt off the glass</li>
+        </ul>
+      </w-piece>
+      <w-piece id="keeper-table" kind="table" at="4,4"></w-piece>
+      <w-piece id="keeper-rug" kind="rug" at="4,2.9"></w-piece>
+      <w-piece id="log" kind="book" at="4,4.8">
+        <h3>The keeper's log</h3>
+        <article id="log-monday"><h4>Monday</h4><p>Fog from noon. Lit early. Two boats passed, both well off the rocks.</p></article>
+        <article id="log-tuesday"><h4>Tuesday</h4><p>Clear and cold. A seal on the low ledge all morning.</p></article>
+        <article id="log-wednesday"><h4>Wednesday</h4><p>Gale from the west. The bench held. So did I.</p></article>
+      </w-piece>
+    </w-room>
+    <w-room id="shore" kind="yard"><h2>Rocky shore</h2>
+      <p>Black rock, white spray, and one bench.</p>
+      <w-piece id="sea-bench" kind="bench" flag at="4,4">
+        <h3>Bench facing the sea</h3>
+      </w-piece>
+      <w-piece id="sea" kind="sign" wall="back" look="lettering" at="4,1.5">
+        <h3>The sea</h3><p>Nothing between here and the horizon.</p>
+      </w-piece>
+      <w-piece id="rock-north" kind="rock" at="1.5,2"></w-piece>
+      <w-piece id="rock-south" kind="rock" at="6.5,2.5"></w-piece>
+      <w-piece id="rock-ledge" kind="rock" at="2,6"></w-piece>
+      <w-piece id="thrift" kind="flowers" at="6,5.5"><h3>Sea thrift</h3></w-piece>
+    </w-room>
+  </w-floor>
+  <w-floor n="2">
+    <w-room id="lamp-room" kind="hall" look="modern" wall="paint" wall-colour="#e8e4d8" light="bright" sound="none" width="6" depth="6"><h2>Lamp room</h2>
+      <p>Glass all round, and the lamp in the middle.</p>
+      <w-piece id="lamp" kind="lamp" flag at="3,3">
+        <h3>The lamp</h3>
+      </w-piece>
+      <w-piece id="window-sea" kind="window" wall="back" at="3,1.5"></w-piece>
+      <w-piece id="window-left" kind="window" wall="left" at="3,1.5"></w-piece>
+      <w-piece id="window-right" kind="window" wall="right" at="3,1.5"></w-piece>
+      <w-piece id="signal" kind="note" wall="left" at="1.5,1.5">
+        <h3>The signal</h3><p>Two flashes, then dark for ten seconds.<br>Ships read it as <strong>Gull Rock</strong>.</p>
+      </w-piece>
+      <w-piece id="down" kind="door" wall="front" at="3,1.15">
+        <h3>Stair down</h3><a href="#keeper">Keeper's room</a>
+      </w-piece>
+    </w-room>
+  </w-floor>
+</w-world>
