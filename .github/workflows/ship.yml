@@ -36,8 +36,6 @@ jobs:
       - run: pnpm test
       - name: Check the built-in loops
         run: |
-          # The Azure mirror timed out twice fetching FFmpeg dependencies.
-          sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list.d/ubuntu.sources
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ffmpeg python3-numpy
           /usr/bin/python3 scripts/check-sounds.py
