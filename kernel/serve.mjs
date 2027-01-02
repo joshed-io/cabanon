@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
-import { dirname, extname, join, resolve } from 'node:path';
+import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './bundle.mjs';
 import { parse } from './parse.mjs';
@@ -78,7 +78,10 @@ export async function run(file, out, live, port = Number(process.env.PORT ?? 417
     return;
   }
 
-  const prefix = '/' + encodeURIComponent(resolve(file).split('/').pop()) + '/';
+  const path = resolve(file);
+  const folder = basename(dirname(path));
+  const name = basename(path) === 'world.html' && folder ? folder : basename(path);
+  const prefix = '/' + encodeURIComponent(name) + '/';
   const server = createServer((req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
