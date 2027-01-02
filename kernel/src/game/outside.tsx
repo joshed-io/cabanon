@@ -11,7 +11,7 @@ import { DAYLIGHT, SKY_BANDS, paintDome, paintHills, phaseAt, sunDirection, type
 import { player } from './store';
 import { canvasTexture, hash, outsideTextures } from './textures';
 import { Bake, Box, Marker, useTexture } from './parts';
-import { culled } from './rooms';
+import { culling, culled } from './rooms';
 import { ATTENTION } from './widgets';
 
 // Outside: the yard, the house seen from it, the sky over it, and the light,
@@ -111,19 +111,10 @@ function geometryOf(m: Mesher): THREE.BufferGeometry {
   return g;
 }
 
-/** True where the yard can be seen from: in it, or in the hall near enough the front door to see out. */
-function seesOut(layout: Layout): boolean {
-  const yard = layout.yard;
-  if (!yard) return false;
-  const zone = zoneAt(layout, player.x, player.z);
-  return zone === yard.zone || (zone === 0 && Math.hypot(player.x - yard.door.cx * CELL, player.z - cellCentre(yard.door.cz)) < 40);
-}
-
-/** What's drawn only when the yard can be seen. Its pieces are big and many: from a room, none of it is drawn. */
 export function Outdoors({ layout, children }: { layout: Layout; children: ReactNode }) {
   const g = useRef<THREE.Group>(null);
   useFrame(() => {
-    if (g.current) g.current.visible = seesOut(layout);
+    if (g.current) g.current.visible = (!culling.on || culling.outside);
   });
   return (
     <group
@@ -260,7 +251,7 @@ export function Sky({ layout, phase, now, glow }: { layout: Layout; phase: Phase
   useFrame(() => {
     const g = group.current;
     if (!g) return;
-    g.visible = seesOut(layout);
+    g.visible = (!culling.on || culling.outside);
     if (mask.current) mask.current.visible = g.visible;
     g.position.set(camera.position.x, 0, camera.position.z);
     disc.current?.lookAt(camera.position);
