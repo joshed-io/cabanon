@@ -3,7 +3,7 @@ import { game, useGame, paused } from '../src/game/store';
 import { useGameContext } from '../src/game/context';
 import { toggleFilm } from '../src/game/videos';
 import { Dialog, PhotoButton } from '../src/ui/Dialog';
-import { Markdown } from '../src/ui/Markdown';
+import { Prose } from './Prose';
 import { timer, left, useSession } from '../src/widgets/timer/session';
 import { clock } from '../src/widgets/timer/fields';
 
@@ -139,7 +139,7 @@ function Pages({ w, c, state, choose }) {
   return (
     <article className="page">
       <h3>{row.title ?? row.front}</h3>
-      <Markdown text={c.cards ? (state[side] ? row.back : '') : row.text} />
+      <Prose text={c.cards ? (state[side] ? row.back : '') : row.text} />
       <div className="row">
         <button disabled={!i} onClick={() => move(-1)}>
           Previous
@@ -185,12 +185,12 @@ export function PieceDialog({ widget: w, room }) {
           </PhotoButton>
           <article>
             <h2>{photos[0].caption || w.label}</h2>
-            <Markdown text={photos[0].text} />
+            <Prose text={photos[0].text} />
           </article>
         </>
       ) : (
         <>
-          {c.text && <Markdown text={c.text} />}
+          {c.text && <Prose text={c.text} />}
           {!!photos.length && (
             <div className="gallery">
               {photos.map((p, i) => (
@@ -199,7 +199,7 @@ export function PieceDialog({ widget: w, room }) {
                     <img src={p.url} alt={p.alt} />
                   </PhotoButton>
                   <figcaption>{p.caption}</figcaption>
-                  {p.text && <Markdown text={p.text} />}
+                  {p.text && <Prose text={p.text} />}
                 </figure>
               ))}
             </div>
@@ -217,7 +217,7 @@ export function PieceDialog({ widget: w, room }) {
       {w.kind === 'video' && (
         <>
           <video controls style={{ maxWidth: '100%' }} src={c.url} />
-          <p>{c.caption}</p>
+          <Prose text={c.caption}/>
         </>
       )}
       {c.items?.map((i) => (

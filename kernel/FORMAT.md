@@ -25,18 +25,18 @@ UTF-8 HTML. Optional html (lang), head and body wrappers, charset and tab title 
 
 - One w-world. Optional time is auto (clock), day, dusk or night. Optional pixels is smooth (default), sharp, retro or chunky. Include a yard to show it.
 - w-floor n="1" through 10 in sequence. One hall first on each floor, one optional yard on Floor 1. Then rooms in reading order. The walk alternates sides by choosing the shorter corridor side first.
-- w-room requires id. kind is room by default, study, gallery, hall or yard. width and depth are 2–20 cells of 2 m each (both default 4). height is usable metres, 2.6–8, default 3. Hall depth sizes the foyer. min-length sets a lower bound in cells for the passage (1–100, default automatic). A p after h2 gives an optional room note.
+- w-room requires id. kind is room by default, study, gallery, hall or yard. width and depth are metres (4–40, default 8, hall depth up to 1000). Height is usable metres, 2.6–8, default 3. A p after h2 gives an optional room note.
 - Room look defaults to cabin. Override its finishes individually, e.g. `look="salon" wall="dado" wall-colour="#829597" floor="marble" ceiling="cornice" trim="#806b50" light="warm" plate="enamel"`. floor-colour and ceiling-colour also take #rrggbb. Yard uses outdoor styling. volume is 0–1 (1). sound defaults to piano in halls, birds outside and keys elsewhere. Use none for silence.
-- w-piece requires id and kind. Include wall for wall pieces (front, left, right, back or end in place of back in a hall). Outside these stand on supports. Floor pieces omit wall. at="4,1.6" is the centre in metres, right then up facing a wall, right then away from the entrance on a floor. A hall’s right wall counts from the back of the foyer so passage values are negative. scale multiplies the footprint (0.25–6, default 1). Floor turn counts clockwise quarter turns (0–3, default 0). Optional flag marks a map highlight.
-- Piece look defaults to wood for frame, painting, gallery and video, auto for door, paper for note and label for sign. Optional colour="#336699" for sign, note or door. Slate is chalk. text-size on sign (medium), note, slate and card (small) sets letter height independently of scale.
+- w-piece requires id and kind. Include wall for wall pieces (front, left, right or back). Outside these stand on supports. Floor pieces omit wall. at="4,1.6" is the centre in metres, right then up facing a wall, right then away from the entrance on a floor. Count from the left facing each wall from inside, including halls. Optional width in metres sets the unturned footprint width (pictures include trim but exclude clearance). Height follows proportionally. Omit for catalogue size or choose ¼ to 6 times that width. Floor turn counts clockwise quarter turns (0–3, default 0). Optional flag marks a map highlight.
+- Piece look defaults to wood for frame, painting, gallery and video, auto for door, paper for note and label for sign. Optional colour="#336699" for sign, note or door. Slate is chalk. text-size on sign (medium), note, slate and card (small) sets letter height independently of width.
 
 Run `pnpm kernel check file.html`. Explicit centres reserve space first. In document order each missing centre takes the nearest legal spot to the floor centre or the middle of its wall at 1.5 m, using the shared footprint and doorway rules. Doors sit on the ground. Use `check --fix file.html` to insert only those at attributes before adding pieces. The converter alone uses canonical write. A future `<w-row wall="back" gap="0.5">` could feed ordered paintings to hangWall and pin the results in one pass.
 
 ## Plan
 
-**The walk still draws corridors.** Use `pnpm kernel plan file.html` for the checked plan. On a planned floor give every indoor room at="x,z" in integer cells at the top left of its bounding box. Local back faces north before turn="0" (default, 0–3 clockwise). Depth here means the whole rectangle. Leave a cell for a partition. Touching edges are open. Different floors are independent. Omit positions for a corridor floor.
+Use `pnpm kernel plan file.html` for the checked plan. On a planned floor give every indoor room at="x,z" in metres at the top left of its bounding box. Local back faces north before turn="0" (default, 0–3 clockwise). Depth here means the whole rectangle. Use multiples of 2 m for room sizes, positions, opening offsets and widths. The first hall must face west (turn="1") at the westernmost edge. Leave a 2 m cell for a partition. Touching edges are open. Different floors are independent. Omit all room positions, turns and cuts together for a corridor. Its depth expands to fit both rows of rooms, starting 8 m in.
 
-Write a cut once inside its owning room, e.g. `<w-opening id="west" wall="left" at="4" width="2" height="2.3"></w-opening>`. Required at is the start in metres from the left facing that wall, on a cell boundary. Width counts cells (default 1). Height runs from 2.3 m (default) to the lower ceiling. One room must face the whole cut across one solid cell. Both sides stay clear, as do touching edges. A door piece is a link independent of this geometry.
+Write a cut once inside its owning room, e.g. `<w-opening id="west" wall="left" at="4" width="2" height="2.3"></w-opening>`. Required at is the start in metres from the left facing that wall, on a cell boundary. Width is metres (default 2). Height runs from 2.3 m (default) to the lower ceiling. One room must face the whole cut across one solid cell. Both sides stay clear, as do touching edges. A door piece is a link independent of this geometry.
 
 ## Reading
 
@@ -44,7 +44,7 @@ Each row below gives the content after h3. Decorations need none. Paths start be
 
 | Shape | HTML example |
 | --- | --- |
-| words | `<p>First line<br>Next line</p><img src="lake.jpg" alt="Lake"><a href="https://example.org">Source</a>` · paragraphs with optional line breaks, one optional illustration and source. Paragraph text supports the scene’s Markdown. |
+| words | `<p>First line<br>Next line</p><img src="lake.jpg" alt="Lake"><a href="https://example.org">Source</a>` · paragraphs with optional line breaks, one optional illustration and source. Within p use em, strong, a with HTTPS href and br. Between paragraphs use ul or ol with li, without attributes. Only the list and board kinds have interactive ul entries with ids. Markdown punctuation is literal. |
 | list | `<ul><li id="bag" data-done>Pack<small>By nine</small></li></ul>` · optional detail and initial tick. Board entries without data-done are notices unless data-task is present. |
 | pictures | Repeat `<figure><img src="lake.jpg" alt="Blue water"><p>Study</p><figcaption>June</figcaption></figure>` with optional caption and reading text (put caption last when using both). |
 | pages | Repeat `<article id="may"><h4>May</h4><p>The first swifts.</p></article>` with optional title. |
@@ -59,9 +59,9 @@ Append #id to the walk URL to arrive at a room or face a piece. Press I to inspe
 
 The floor number already identifies a floor. A room, piece, opening, list item, page or card gets its own id because an agent can move or revise it independently. Shared ids across the whole file keep fragments unambiguous. The converter prefixes snapshot entry ids with the piece id because several books use page zero. The heading hierarchy leaves h4 for page titles. Figures pair captions with their pictures even without a renderer. The title element names a browser tab only.
 
-The checker inherits a 50-room limit and the metre clearances of the corridor scene. A planned floor uses all explicit indoor positions so an unplaced neighbour cannot silently change the meaning of a cut. Coordinates can be negative, within ±10,000 cells and a total span of 500 cells per axis. The first plan reserves the entire bay on each face even above a low cut. The corridor preview can put an entrance where the plan has a wall. Read the plan before judging that placement.
+The checker inherits a 50-room limit and the metre clearances of the corridor scene. A planned floor uses all explicit indoor positions so an unplaced neighbour cannot silently change the meaning of a cut. Coordinates can be negative, within ±20,000 m and a total span of 500 cells per axis. The first plan reserves the entire bay on each face even above a low cut.
 
-The museum needs exact frame scales to preserve its dense hanging, while the tour works with omitted centres. Cell dimensions keep current room sizes intact. Use metres for piece placement and opening offsets, where writers care about individual objects. Use scale="1.5" to preserve a frame’s proportions. In plan output # is solid, + is a cut and the legend identifies each rectangle.
+Width replaces scale so the same ruler measures the piece and its wall. In plan output # is solid, + is a cut and the legend identifies each rectangle.
 
 ## Vocabulary
 

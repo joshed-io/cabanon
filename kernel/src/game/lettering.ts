@@ -1,23 +1,4 @@
-import { Lexer, type Token } from 'marked';
-
-type Run = { text: string; bold: boolean; italic: boolean };
-function inline(tokens: Token[], bold = false, italic = false): Run[] {
-  return tokens.flatMap((t): Run[] => {
-    if (t.type === 'html') return [];
-    if ('tokens' in t && t.tokens) return inline(t.tokens, bold || t.type === 'strong', italic || t.type === 'em');
-    return [
-      {
-        bold,
-        italic,
-        text: ('text' in t ? t.text : t.raw)
-          .replace(/&amp;/g, '&')
-          .replace(/&#39;/g, "'")
-          .replace(/&quot;/g, '"'),
-      },
-    ];
-  });
-}
-
+import {lines} from '../../prose.mjs';
 // Keep authored lines separate. Measure styled words at the actual canvas
 // font, never using platform font metrics to decide a physical footprint.
 export function letter(
@@ -33,24 +14,15 @@ export function letter(
   left = false,
   page = false,
 ) {
-  const source = text
-    .slice(0, 2048)
-    .trim()
-    .split(/\r?\n/)
-    .map((line) => {
-      const heading = line.match(/^ *(#{1,6})\s+/)?.[1]?.length;
-      const bullet = line.match(/^\s*([-*+]|\d+[.)])\s+/);
-      const body = line.replace(/^ *#{1,6}\s+/, '').replace(/^\s*[-*+]\s+/, '• ');
-      return { heading, bullet, runs: inline(Lexer.lexInline(body), !!heading) };
-    });
+  const source = lines(text);
   let centred = !left && source.length <= 2 && !source.some((s) => s.bullet) && text.length <= 55;
   type Word = { font: string; x: number; text: string };
   type Row = { words: Word[]; width: number; height: number };
   function wrap(px: number) {
     const rows: Row[] = [];
     let used = 0;
-    for (const { heading, bullet, runs } of source) {
-      const size = px * (heading === 1 ? 1.48 : heading ? 1.2 : 1);
+    for (const { bullet, runs } of source) {
+      const size = px;
       const lh = runs.length ? size * 1.22 : px * 0.6;
       const start = (indent: number): Row => {
         const row = { words: [], width: indent, height: lh };

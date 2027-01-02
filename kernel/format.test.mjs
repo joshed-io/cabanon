@@ -12,13 +12,13 @@ test('automatic places are stable and only insert at', () => {
   assert.deepEqual(parse(fixed), parse(tour));
   assert.equal(fix(fixed), fixed);
   assert.equal(fixed.replace(/ at="[^"]+"/g, ''), tour.replace(/ at="[^"]+"/g, ''));
-  assert.equal(geometry(parse(tour).rooms).print.match(/\+/g).length, 4);
+  assert.equal(geometry(parse(tour).rooms).print.match(/\+/g).length, 7);
 });
 test('invalid plans and unsafe markup', () => {
   for (const [a, b, re] of [
-    ['6,0', '4,0', /overlaps/],
-    ['0,0', '-1,0', /no facing/],
-    ['2,1.5', '5,1.5', /opening/],
+    ['12,-12', '8,-12', /overlaps/],
+    ['0,-12', '0,-14', /no facing/],
+    ['11,1.5', '5,1.5', /opening/],
     ['wall="back" look', 'wall="right" at="5,1.5" look', /opening/],
     ['alt=', 'onload=', /remove/],
     ['<h1>', '<script></script><h1>', /script/],
@@ -38,3 +38,25 @@ for (const name of ['tour', 'museum', 'library'])
     if (name === 'museum') assert.equal(m.things.filter((t) => t.kind === 'painting').length, 90);
     if (name === 'library') assert.deepEqual(m.things.map((t) => t.kind).sort(), Object.keys(kinds).sort());
   });
+test('metres, wall gaps and all diagnostics in source order',()=>{
+ const bad=tour.replace('width="6"','width="5"').replace('kind="timer"','kind="unknown"').replace('width="8" depth="8"','width="9" depth="8"');
+ const errors=parse(bad);
+ assert.equal(errors.length,3);
+ assert.match(errors[0],/#wide width 5 must be a multiple of 2 m/);
+ assert.match(errors[1],/#pause unknown kind/);
+ assert.match(errors[2],/#glass width 9 must be a multiple of 2 m/);
+ for(const [a,b,re] of [['2.274','-1',/width/],['at="2" width','at="3" width',/multiple/],['34,0','35,0',/multiple/],['at="34,0"','',/needs at/],['at="34,0"','at="-10,0"',/east/],['wall="right" at="30,1.15"','wall="back" at="3,1.15"',/no space/],['width="2.274"','scale="2"',/remove scale/],['wall="left" at="11','wall="end" at="11',/use wall/]])
+ assert.match(parse(tour.replace(a,b))[0],re);
+});
+import {lines} from './prose.mjs';
+test('inline formatting, literal stars, prose and tick lists',()=>{
+ const m=parse(tour.replace('Start at dawn','*Stars*'));
+ const c=m.things[0].content;
+ const runs=lines(c.text).flatMap(r=>r.runs);
+ assert.ok(runs.some(r=>r.bold&&r.text==='glass roof'));
+ assert.ok(runs.some(r=>r.italic&&r.text==='north bank'));
+ assert.ok(runs[0].text.includes('*Stars*'));
+ assert.deepEqual(parse(write(m)),m);
+ for(const [a,b] of [['<em>','<em style="x">'],['<li>','<li data-done>'],['https://','javascript:'],['<strong>glass roof</strong>','<code>glass roof</code>']])
+ assert.match(parse(tour.replace(a,b))[0],/#welcome/);
+});

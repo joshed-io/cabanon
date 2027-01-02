@@ -7,6 +7,7 @@ try {
   const source = readFileSync(file, 'utf8');
   const m = parse(source);
   if (Array.isArray(m)) throw Error(m.join('\n'));
+  for(const warning of geometry(m.rooms).warnings)console.warn(warning);
   if (cmd === 'check') {
     if (args.includes('--fix')) {
       const fixed = fix(source);
