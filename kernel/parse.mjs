@@ -402,7 +402,12 @@ function room(n, floor, order) {
   );
   return r;
 }
-const coords = (p) => [p.x, p.y].join(',');
+// Keep genuinely sub-centimetre constraints in suggestions and tight fits.
+function clean(v) {
+  const cm = Math.round(v * 100) / 100;
+  return Math.abs(cm - v) < 1e-12 ? cm : v;
+}
+const coords = (p) => [clean(p.x), clean(p.y)].join(',');
 function place(model, nodes, report) {
   const { plans } = geometry(model.rooms, report);
   const edits = [],
@@ -415,6 +420,10 @@ function place(model, nodes, report) {
       r = plans.get(p.room),
       n = nodes.get(t.id);
     if (!r) continue;
+    if (r.kind === 'yard' && t.kind === 'door') {
+      check(n, false, 'doors go indoors only. Walk through the porch to return to the hall');
+      continue;
+    }
     const find = (others) => nearest(r, others, t.kind, p, t.id, boxes, t.content, t.look);
     const q = find(done);
     check(n, q, 'no space here; reduce width or change wall');
@@ -422,7 +431,7 @@ function place(model, nodes, report) {
     if (p.x == null) {
       p.x = q.x;
       p.y = q.y;
-      edits.push({ offset: n.sourceCodeLocation.startTag.endOffset - 1, value: ' at="' + coords(p) + '"' });
+      edits.push({ offset: n.sourceCodeLocation.startTag.endOffset - 1, room: r, thing: t });
     } else if (Math.hypot(p.x - q.x, p.y - q.y) > epsilon) {
       const base = find([]);
       const hit =
@@ -444,7 +453,7 @@ function place(model, nodes, report) {
     const box = photoBox(t.kind, t.content, t.look);
     if (box) boxes.set(t.id, box);
   }
-  return edits;
+  return { edits, boxes };
 }
 function read(source) {
   const ids = new Map(),
@@ -499,7 +508,7 @@ function read(source) {
   }
   check(w, m.rooms.length <= 50, 'use at most 50 rooms');
   m.settings.yard = m.rooms.some((r) => r.kind === 'yard');
-  const edits = place(m, nodes, (id, msg) => doc.report(nodes.get(id) ?? w, msg));
+  const { edits, boxes } = place(m, nodes, (id, msg) => doc.report(nodes.get(id) ?? w, msg));
   if (faults.length)
     throw Error(
       faults
@@ -507,7 +516,7 @@ function read(source) {
         .map((f) => f[1])
         .join('\n'),
     );
-  return { model: m, edits };
+  return { model: m, edits, boxes };
 }
 export function parse(source) {
   try {
@@ -516,9 +525,28 @@ export function parse(source) {
     return e.message.split('\n');
   }
 }
+// Try the nearest centimetre on either side. Check against all pieces,
+// including later ones. A scaled door may need its exact sill height.
+function centimetres(v) {
+  const lo = Math.floor(v * 100) / 100, hi = Math.ceil(v * 100) / 100;
+  return lo === hi ? [lo] : [lo, hi];
+}
 export function fix(source) {
-  const { edits } = read(source);
-  for (const { offset, value } of edits.sort((a, b) => b.offset - a.offset))
-    source = source.slice(0, offset) + value + source.slice(offset);
+  const { model, edits, boxes } = read(source);
+  for (const { room, thing: t } of edits) {
+    const p = t.place;
+    if (Number.isInteger(p.x * 100) && Number.isInteger(p.y * 100)) continue;
+    const candidates = centimetres(p.x).flatMap((x) => centimetres(p.y).map((y) => ({ ...p, x, y })));
+    const distance = (q) => Math.hypot(q.x - p.x, q.y - p.y);
+    for (const c of candidates.sort((a, b) => distance(a) - distance(b))) {
+      const q = nearest(room, model.things, t.kind, c, t.id, boxes, t.content, t.look);
+      if (q && Math.hypot(q.x - c.x, q.y - c.y) <= epsilon) {
+        t.place = c;
+        break;
+      }
+    }
+  }
+  for (const { offset, thing } of edits.sort((a, b) => b.offset - a.offset))
+    source = source.slice(0, offset) + ' at="' + coords(thing.place) + '"' + source.slice(offset);
   return source;
 }

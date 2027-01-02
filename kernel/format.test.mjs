@@ -87,3 +87,33 @@ test('placement and opening failures remain independent across floors', () => {
     ['#welcome', '#second', '#sun'],
   );
 });
+
+const shore = `<w-world><h1>Shore</h1><w-floor n="1">
+  <w-room id="keeper" kind="hall"><h2>Hall</h2>
+    <w-piece id="exit" kind="door" wall="back"></w-piece>
+    <w-piece id="desk" kind="table"></w-piece>
+    <w-piece id="mat" kind="rug"></w-piece>
+    <w-piece id="log" kind="book"></w-piece>
+  </w-room>
+  <w-room id="shore" kind="yard"><h2>Rocky shore</h2></w-room>
+</w-floor></w-world>`;
+
+test('the porch connects the yard to the hall without a door piece', () => {
+  assert.match(geometry(parse(shore).rooms).print, /yard #shore .8 × 8 m.*porch to #keeper/);
+  for (const wall of ['front', 'left', 'right', 'back']) {
+    const door = `<w-piece id="in" kind="door" wall="${wall}"></w-piece>`;
+    assert.match(parse(shore.replace('<h2>Rocky shore</h2>', '$&' + door))[0], /#in doors go indoors.*porch/);
+  }
+});
+test('fix writes clean centimetres without rounding into a neighbour or lifting a door', () => {
+  const fixed = fix(shore);
+  const overlap = parse(fixed.replace('4,2.9', '4,4'));
+  assert.equal(overlap[0], '#mat overlaps #desk; nearest free spot is 4,2.9');
+  assert.match(fixed, /kind="rug" at="4,2.9"/);
+  assert.match(fixed, /kind="book" at="4,4.8"/);
+  assert.doesNotMatch(fixed, /\d\.\d{3}/);
+  const tight = fix(shore.replace('kind="table"', 'kind="table" width="1.61"')
+    .replace('kind="door"', 'kind="door" width="1"'));
+  assert.equal(fix(tight), tight);
+  assert.match(tight, /kind="rug" at="4,2.89"/);
+});

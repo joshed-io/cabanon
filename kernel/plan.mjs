@@ -30,7 +30,8 @@ export function geometry(
       for (const r of rooms) if (r.x < rooms[0].x) report(r.id, 'move east of the hall front wall');
     }
     const links = connections(rooms, openings, report);
-    const all = [...rooms, ...floor.filter((r) => r.kind === 'yard')];
+    const yards = floor.filter((r) => r.kind === 'yard');
+    const all = [...rooms, ...yards];
     for (const [id, p] of spaces(all, links)) plans.set(id, p);
     floors.push({ rooms: all, links });
     for (const r of rooms.slice(1))
@@ -60,6 +61,7 @@ export function geometry(
       [
         'Floor ' + hall.floor + ' ' + rooms.map((r, i) => letters[i] + '=' + r.id).join(' '),
         ...grid.map((row) => row.join('')),
+        ...yards.map((r) => `Outside grid: yard #${r.id} (${2 * r.width} × ${2 * r.depth} m), porch to #${hall.id}`),
       ].join('\n'),
     );
   }
