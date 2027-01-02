@@ -1,5 +1,4 @@
-import { LibraryLabels } from './LibraryLabels';
-import { Component, type ReactNode, Suspense, lazy, useEffect, useMemo, useRef } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Source } from '../source/types';
@@ -12,7 +11,7 @@ import { Daylight, FOG, Lights, Outdoors, Sky, Yard, usePhase } from './outside'
 import { Bake, Box, Markers } from './parts';
 import { Inside, Item, Rooms, shadowsStale } from './rooms';
 import { DAYLIGHT, type Phase } from './sky';
-import { game, player, useGame } from './store';
+import { player } from './store';
 import { retainSurfaces, styleTextures } from './textures';
 import { TableView } from './table';
 import { DoorSigns, WidgetView } from './widgets';
@@ -21,15 +20,6 @@ import { DoorSigns, WidgetView } from './widgets';
 const Effects = lazy(() => import('./Effects'));
 
 export { FOG };
-
-const Showroom = lazy(() => import('./showroom/Showroom'));
-
-class AssetBoundary extends Component<{ children: ReactNode; fallback: ReactNode }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch() { game.set({ showroom: 'failed' }); }
-  render() { return this.state.failed ? this.props.fallback : this.props.children; }
-}
 
 export type SurfaceMesh = { glass: boolean; kind: import('./geometry').SurfaceKind; key: string; geometry: THREE.BufferGeometry; map: THREE.Texture };
 
@@ -114,13 +104,15 @@ function Lamps({ layout, depth, phase }: { layout: Layout; depth: boolean; phase
     };
     for (const p of layout.plans) {
       const light = LIGHT[p.room.style.light];
-      out.push({
+      const cols=Math.ceil(p.w/5),rows=Math.ceil(p.d/5);
+      const w=p.w/cols,d=p.d/rows;
+      for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)out.push({
         ...ceilingLamp(p.zone),
-        key: `room-${p.zone}`,
-        x: (p.x0 + p.w / 2) * CELL,
-        z: (p.z0 + p.d / 2) * CELL,
-        reach: Math.hypot(p.w, p.d) * CELL * 0.8 + 4,
-        power: (2.1 + Math.sqrt(p.w * p.d) * 0.22) * light.k,
+        key: `room-${p.zone}-${i}-${j}`,
+        x: (p.x0 + (i+.5)*w) * CELL,
+        z: (p.z0 + (j+.5)*d) * CELL,
+        reach: Math.hypot(w,d) * CELL * 0.8 + 4,
+        power: (2.1 + Math.sqrt(w*d) * 0.22) * light.k,
         color: light.color,
       });
     }
@@ -273,27 +265,9 @@ function Things({
   surfaces: Map<number, SurfaceMesh[]>;
 }) {
   const style = layout.styles[zone]!;
-  const enabled = useGame(s => s.showroom !== 'off');
-  const preview = source.id === 'library' && layout.plans[zone - 1]?.room.id === 'showroom' && enabled;
-  const bench = preview ? layout.props.find(p => p.zone === zone && p.decor.type === 'bench') : undefined;
   // Doors and frame mouldings share the room bake. Faces keep their own images.
   const sharedBake = layout.placements.filter(p => p.zone === zone && (p.widget.kind === 'door' || p.widget.kind === 'painting' || p.widget.kind === 'gallery' || p.widget.kind === 'video'));
-  const painted = (
-    <>
-      <Surfaces meshes={surfaces.get(zone)} />
-      {bench && <Inside><Bake><DecorView p={bench} style={style} glow={depth} phase={phase} /></Bake></Inside>}
-    </>
-  );
-  return (
-    <>
-      {source.id === 'library' && (zone === 1 || layout.hallId === 'landing') && <LibraryLabels layout={layout} zone={zone} />}
-      {preview ? (
-        <AssetBoundary fallback={painted}>
-          <Suspense fallback={painted}>
-            <Showroom meshes={surfaces.get(zone) ?? []} bench={bench} />
-          </Suspense>
-        </AssetBoundary>
-      ) : painted}
+  return (<> <Surfaces meshes={surfaces.get(zone)} />
       {layout.placements
         .filter((p) => p.zone === zone && !sharedBake.includes(p) && (p.widget.flag || (!p.widget.decor && p.widget.type !== 'table')))
         .map((p) => (
@@ -314,7 +288,7 @@ function Things({
               <TableView key={t.key} t={t} style={style} />
             ))}
           {layout.props
-            .filter((p) => p.zone === zone && p !== bench)
+            .filter((p) => p.zone === zone)
             .map((p) => (
               <DecorView key={p.key} p={p} style={style} glow={depth} phase={phase} />
             ))}
@@ -353,7 +327,7 @@ export function Scene({ layout, source, depth = false }: { layout: Layout; sourc
       )}
       <Lamps layout={layout} depth={depth} phase={phase} />
       <Markers />
-      <DoorSigns plans={layout.plans} lit={(plan) => plan.room.widgets.some((w) => attentionOf(w) !== null)} glow={depth} />
+      <DoorSigns layout={layout} lit={(plan) => plan.room.widgets.some((w) => attentionOf(w) !== null)} glow={depth} />
       {layout.yard && (
         <Outdoors layout={layout}>
           <Things layout={layout} zone={layout.yard.zone} source={source} depth={depth} phase={phase} surfaces={surfaces} />

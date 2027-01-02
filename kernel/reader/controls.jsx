@@ -1,3 +1,4 @@
+import {baseWidth} from "../parse.mjs";
 import { useEffect, useState } from 'react';
 import { game, useGame, paused } from '../src/game/store';
 import { useGameContext } from '../src/game/context';
@@ -7,11 +8,6 @@ import { Prose } from './Prose';
 import { timer, left, useSession } from '../src/widgets/timer/session';
 import { clock } from '../src/widgets/timer/fields';
 
-// Empty slots in the hosted Game shell.
-export const Carry = () => null,
-  Catalogue = Carry,
-  RoomSound = Carry,
-  cycleLibrary = Carry;
 export function interact() {
   if (paused() || game.get().crossing) return;
   const { target } = game.get();
@@ -26,10 +22,10 @@ function inspect(t) {
     url.href,
     p.room,
     p.surface === 'floor' ? 'floor' : p.surface + ' wall',
-    p.x + ' along',
-    p.y + (p.surface === 'floor' ? ' in' : ' up'),
-    'scale ' + p.size,
-    'turn ' + p.turn,
+    p.x.toFixed(1) + (p.surface==="floor"?" m right":" m from the left"),
+    p.y.toFixed(1) + " m" + (p.surface === 'floor' ? ' in' : ' up'),
+    (baseWidth(t.kind,t.content,t.look)*p.size).toFixed(1)+" m wide",
+    ...(p.surface==="floor"?["turn "+p.turn]:[]),
   ].join(', ');
   const show = (message) => window.dispatchEvent(new CustomEvent('inspected', { detail: message + value }));
   show('');

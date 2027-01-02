@@ -50,7 +50,7 @@ export async function run(file, out, live, port = Number(process.env.PORT ?? 417
     const html = readFileSync(file, 'utf8');
     if (html === source) return;
     const m = parse(html);
-    if (Array.isArray(m)) throw Error(m[0]);
+    if (Array.isArray(m)) throw Error(m[0]+(m.length>1?' (+'+(m.length-1)+' more)':''));
     files = media(file, m);
     source = html;
     built.set('document/world.txt', source);

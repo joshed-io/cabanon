@@ -1,10 +1,7 @@
-import { RoomSound } from '../../reader/controls.jsx';
 import { videoState, rankLoops } from './videos';
 import { playEffect, soundState, useSound } from './audio';
 import { Dialog } from '../ui/Dialog';
 import { useGame } from './store';
-import { Carry } from '../../reader/controls.jsx';
-import { Catalogue } from '../../reader/controls.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Raycaster, Vector2 } from 'three';
@@ -308,8 +305,7 @@ export function Game({
     };
   }, [base, world]);
   useEffect(() => {
-    const { open, hand } = game.get();
-    if (hand?.id && !world.things.some(t => t.id === hand.id && t.kind === hand.kind)) game.set({ hand: null });
+    const { open } = game.get();
     if (open) game.set({ open: layout.placements.find((p) => p.widget.id === open.id)?.widget ?? null });
   }, [layout, world.things]);
   const crossing = useGame(s => s.crossing);
@@ -364,7 +360,6 @@ export function Game({
         >
           <Scene layout={layout} source={source} depth={smooth} />
           <Player destination={destination} onExit={onExit} layout={layout} start={start} />
-          <Carry things={world.things} layout={layout} />
           <Pace />
           <Probe />
           {!PIXELS[pixels] && !steady && <FrameGuard onSlow={() => setEase((e) => Math.min(e + 1, EASE.length - 1))} />}
@@ -375,7 +370,6 @@ export function Game({
           pointerEvents: crossing ? 'auto' : 'none'}} />
         <MapOverlay travel={travel} />
         <Modal />
-        <Catalogue />
         {soundOpen && (
           <Dialog label="Sound" title="Sound" context={world.name} shortcut="V" onClose={() => game.set({ soundOpen: false })}>
             {prefs ? (
@@ -387,7 +381,6 @@ export function Game({
                   {prefs.muted ? 'Unmute' : 'Mute'}
                 </button>
                 <small className="muted">Ambience is softer while a panel is open.</small>
-                <RoomSound saved={!!savedWorldId} />
                 {error && <span role="alert">Couldn’t sync sound settings. Change them to retry.</span>}
               </div>
             ) : 'Loading…'}

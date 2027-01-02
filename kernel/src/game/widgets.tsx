@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, type ComponentType } from 'react';
 import * as THREE from 'three';
 const folderOf = (key: string) => key.split('/').at(-2)!;
 import { attentionOf } from '../world/schema';
-import type { RoomPlan } from '../world/layout';
+import type { Layout } from '../world/layout';
 import { Mesher, type V3 } from './mesher';
 import { Bake, Box, Moulding, Marker, type LookProps } from './parts';
 import { paintPlate, plateBody, plateFront, rim } from './plates';
@@ -38,10 +38,11 @@ function ViewOf(props: LookProps) {
 const SIGNS_PER_ATLAS = 32;
 const WIDTH = 1.2, HEIGHT = .24;
 
-function DoorPlate({plan}: {plan: RoomPlan}) {
+type Sign={room:Layout['plans'][number]['room'];sign:{x:number;y:number;z:number;rotY:number;scale:number}};
+function DoorPlate({plan}: {plan: Sign}) {
   const {style} = plan.room;
   const body = useMemo(() => plateBody(style, WIDTH, HEIGHT), [style]);
-  return <group position={[0,plan.sign.y,-.03]}><Moulding geometry={body} /></group>;
+  return <group position={[0,0,-.03]}><Moulding geometry={body} /></group>;
 }
 
 /**
@@ -50,16 +51,26 @@ function DoorPlate({plan}: {plan: RoomPlan}) {
  * boards, brackets and lanterns are one bake and the names one lettered texture
  * for every 32 rooms: a long hall is a handful of draws.
  */
-export function DoorSigns({ plans, lit, glow = false }: { plans: RoomPlan[]; lit: (plan: RoomPlan) => boolean; glow?: boolean }) {
+export function DoorSigns({ layout, lit, glow = false }: { layout: Layout; lit: (plan: Sign) => boolean; glow?: boolean }) {
+  const plans:Sign[]=useMemo(()=>layout.portals
+    .filter(p=>p.gap&&p.from!==layout.yard?.zone&&p.to!==layout.yard?.zone)
+    .map(p=>{
+      const clearance=layout.ceilings[p.from]!-p.height;
+      return {room:layout.frames[p.to]!.room,sign:{
+        x:p.x-p.nx*.03,z:p.z-p.nz*.03,rotY:Math.atan2(-p.nx,-p.nz),
+        y:p.height+Math.min(.45,clearance/2),scale:Math.min(1,clearance/.36)
+      }};
+    }),[layout]);
   return (
     <>
       <Bake>
-        {plans.map((plan) => {
+        {plans.map((plan,i) => {
           const pose = plan.sign;
           const on = lit(plan);
           return (
-            <group key={plan.room.id} position={[pose.x, 0, pose.z]} rotation={[0, pose.rotY, 0]}>
+            <group key={i} position={[pose.x, pose.y, pose.z]} scale={pose.scale} rotation={[0, pose.rotY, 0]}>
               <DoorPlate plan={plan} />
+              <group position={[-.45,-1.9,0]}>
               <Box size={[.105,.31,.045]} at={[1.22,1.9,0]} color={plan.room.style.trim} />
               <Box size={[.055,.045,.15]} at={[1.22,1.78,.075]} color={rim(plan.room.style)} />
               <Box size={[.14,.026,.14]} at={[1.22,1.79,.15]} color={rim(plan.room.style)} />
@@ -67,6 +78,7 @@ export function DoorSigns({ plans, lit, glow = false }: { plans: RoomPlan[]; lit
                 color={on && glow ? [2,1.35,.3] : on ? '#ffd24a' : '#998d73'} />
               <Box size={[.14,.022,.14]} at={[1.22,2.03,.15]} color={rim(plan.room.style)} />
               <Box size={[.07,.024,.07]} at={[1.22,2.052,.15]} color={plan.room.style.trim} />
+              </group>
             </group>
           );
         })}
@@ -79,7 +91,7 @@ export function DoorSigns({ plans, lit, glow = false }: { plans: RoomPlan[]; lit
 }
 
 /** Up to 32 rooms' names: one texture, one mesh of quads. */
-function SignNames({ plans }: { plans: RoomPlan[] }) {
+function SignNames({ plans }: { plans: Sign[] }) {
   const key = JSON.stringify(plans.map(({room:{name,style}}) => [name,style.plate,style.trim,style.accent]));
   const atlas = useMemo(
     () =>
@@ -93,11 +105,11 @@ function SignNames({ plans }: { plans: RoomPlan[] }) {
   const geometry = useMemo(() => {
     const m = new Mesher();
     plans.forEach((plan, i) => {
-      const { x, y, z, rotY } = plan.sign;
+      const { x, y, z, rotY,scale } = plan.sign;
       const cos = Math.cos(rotY);
       const sin = Math.sin(rotY);
       const depth = plateFront(plan.room.style) - .03;
-      const at = (u: number, v: number): V3 => [x + u * cos + depth * sin, y + v, z - u * sin + depth * cos];
+      const at = (u: number, v: number): V3 => [x + scale*(u * cos + depth * sin), y + scale*v, z + scale*(-u * sin + depth * cos)];
       const [u0, v0, u1, v1] = atlas.cells[i]!;
       m.quad(
         [at(-WIDTH/2, -HEIGHT/2), at(WIDTH/2, -HEIGHT/2), at(WIDTH/2, HEIGHT/2), at(-WIDTH/2, HEIGHT/2)],

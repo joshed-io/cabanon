@@ -88,7 +88,7 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
     before.current = layout;
     if (prev && prev.hallId !== layout.hallId) {
       const entry = layout.plans.find(p => p.room.id === destination)?.entry ??
-        (destination === 'yard' ? layout.yard?.entry : undefined) ?? layout.spawn;
+        (destination === world.outside?.room.id ? layout.yard?.entry : undefined) ?? layout.spawn;
       Object.assign(player, entry, { pitch: 0 });
       game.set({ zone: zoneAt(layout, entry.x, entry.z), target: null });
       return;
@@ -141,10 +141,7 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
       if (game.get().crossing || paused() || e.defaultPrevented) return;
       if (e.code === 'Escape') {
         if (e.repeat || e.isComposing || typing(e)) return;
-        if (game.get().hand) {
-          e.preventDefault();
-          actionKey(e, source);
-        } else if (document.pointerLockElement === canvas) {
+        if (document.pointerLockElement === canvas) {
           free();
         } else if (!game.get().locked && !isFullscreen() && e.timeStamp - releasedAt > 250) {
           e.preventDefault();
@@ -269,8 +266,7 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
           if (!last || Math.hypot(player.x-last.x,player.z-last.z) >= Math.min(arrival.current.distance, 1) + .15)
             arrival.current = null;
         }
-        const {hand, saving} = game.get();
-        if (forward > 0 && !strafe && !hand && !saving) {
+        if (forward > 0 && !strafe) {
           const zone = zoneAt(layout, player.x, player.z);
           const door = doors.find(p => p.zone === zone && p.widget.id !== arrival.current?.id && enteringDoor(p, player));
           if (door?.widget.route) {
@@ -288,7 +284,7 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
     const zone = zoneAt(layout, player.x, player.z);
     let target = null;
     if (!paused() && !crossing) {
-      // What the centre square is on, if it's a widget in the room the player is in (aim.ts).
+      // What the centre square is on, if it's a widget in the room the player is in (picking.ts).
       // Picked again when the view moves, and twice a second anyway in case something in the room did.
       const view = camera.position.x + camera.position.y * 7 + camera.position.z * 13 + player.yaw * 17 + player.pitch * 19;
       const last = aimed.current;
@@ -303,8 +299,6 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
       }
       const id = aimed.current.id;
       target = id ? (byId.get(id)?.widget ?? null) : null;
-      const hand = game.get().hand;
-      if (hand && (!target?.route || target.id === hand.id)) target = null;
     } else target = game.get().target;
     game.set({ zone, target });
   });

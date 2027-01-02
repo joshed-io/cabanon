@@ -1,4 +1,3 @@
-import { cycleLibrary } from '../../reader/controls.jsx';
 import { KeyBar } from '../../reader/controls.jsx';
 import { Dialog } from '../ui/Dialog';
 import { useEffect, useMemo, useRef } from 'react';
@@ -8,7 +7,7 @@ import { attentionOf } from '../world/schema';
 import { useGameContext } from './context';
 import { poseFacing } from './Player';
 import { aimPoint } from './picking';
-import { game, interactables, player, toggleShowroom, useGame } from './store';
+import { game, interactables, player, useGame } from './store';
 import { canFullscreen, toggleFullscreen, useFullscreen } from './fullscreen';
 
 // Everything drawn over the 3D view, in ordinary HTML: the crosshair, the panel a
@@ -28,28 +27,17 @@ export function whereIs(layout: Layout, p: Placement): string {
 
 export function Hud({ onExit }: { onExit: () => void }) {
   const { world, layout, source } = useGameContext();
-  const mode = useGame(s => s.library);
-  const showroom = useGame(s => s.showroom);
   const target = useGame((s) => s.target);
   const zone = useGame((s) => s.zone);
-  const busy = useGame((s) => s.open !== null || s.mapOpen || s.catalogue || s.soundOpen);
-  const carrying = useGame((s) => !!s.hand);
+  const busy = useGame((s) => s.open !== null || s.mapOpen || s.soundOpen);
   const full = useFullscreen();
   return (
     <div className="hud">
       <div className="hud-top">
         <span className="where">
-          {source.id === 'library' ? zoneName(layout, zone) : <><b>{world.name}</b> › {zoneName(layout, zone)}</>}
+          {<><b>{world.name}</b> › {zoneName(layout, zone)}</>}
         </span>
         <span className="hud-buttons">
-          {source.id === 'library' && <button disabled={carrying} onClick={cycleLibrary}>
-            {mode[0]!.toUpperCase()+mode.slice(1)} <kbd>T</kbd>
-          </button>}
-          {source.id === 'library' && layout.plans[zone - 1]?.room.id === 'showroom' && (
-            <button onClick={toggleShowroom} aria-pressed={showroom !== 'off'}>
-              {showroom === 'loading' ? 'Loading…' : showroom === 'failed' ? 'Unavailable' : showroom === 'ready' ? 'Use painted' : 'Real materials'} <kbd>L</kbd>
-            </button>
-          )}
           <button onClick={() => window.dispatchEvent(new Event("reader-clear"))}>Clear reading data</button>
           <button onClick={() => game.set({ mapOpen: true })} title="Map (M)">
             Map <kbd>M</kbd>
@@ -161,7 +149,7 @@ export function MapOverlay({ travel }: { travel: (trip: { landing: string; room:
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = `bold ${Math.max(10, Math.min(14, S * 0.6))}px ${font}`;
-      for (const plan of layout.plans) {
+      for (const plan of [{x0:layout.hall.cx0,z0:layout.hall.cz0,w:layout.hall.len,d:layout.hall.rows,room:world.hall},...layout.plans]) {
         const x = (plan.x0 + plan.w / 2) * S;
         const y = (plan.z0 + plan.d / 2) * S;
         ctx.fillStyle = 'rgba(20,14,10,0.78)';
@@ -210,10 +198,6 @@ export function MapOverlay({ travel }: { travel: (trip: { landing: string; room:
   };
   const goTo = (p: (typeof flagged)[number]['p']) => {
     const pose = poseFacing(p, undefined, aimPoint(interactables.get(p.widget.id)));
-    if (source.id === 'library' && p.mount === 'floor') {
-      const pitch: Record<string,number> = {bench:-.55, table:-.43, rug:-.7, rock:-.6, flowers:-.58};
-      pose.pitch = pitch[p.widget.kind] ?? pose.pitch;
-    }
     Object.assign(player, pose);
     game.set({ mapOpen: false });
   };
@@ -238,16 +222,6 @@ export function MapOverlay({ travel }: { travel: (trip: { landing: string; room:
           </div>;
         })}
       </section>
-      {source.id === 'library' && layout.hallId === 'hall' && (
-        <section>
-          <h3>Go to an exhibit</h3>
-          <div className="destinations">
-            {layout.placements.filter(p => p.widget.id === p.widget.kind)
-              .sort((a,b)=>a.widget.kind.localeCompare(b.widget.kind))
-              .map(p => <button key={p.widget.id} onClick={()=>goTo(p)}>{p.widget.kind}</button>)}
-          </div>
-        </section>
-      )}
       <canvas
         ref={canvas}
         width={layout.cols * S * dpr}

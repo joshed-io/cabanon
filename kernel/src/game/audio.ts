@@ -1,6 +1,6 @@
 import { resolveSound, soundFile, sounds } from '../../shared/sounds.mjs';
 import { useEffect, useRef, useState } from 'react';
-import { CELL, type Layout } from '../world/layout';
+import { type Layout } from '../world/layout';
 import type { Room, World } from '../world/schema';
 import { game, paused, player } from './store';
 
@@ -121,7 +121,6 @@ class Mixer {
   }
   update(world: World, layout: Layout, prefs: Preferences) {
     const zone = game.get().zone;
-    const yard = world.outside?.room;
     const room = roomAt(world, layout, zone);
     const id = room ? roomSound(room) : 'none';
     this.effectGain.gain.value = prefs.muted ? 0 : prefs.volume;
@@ -130,16 +129,17 @@ class Mixer {
       this.masterLevel = master;
       this.master.gain.setTargetAtTime(master, this.context.currentTime, 0.04);
     }
-    // From the hall choose the two closest
-    // doors so even a fifty-room world never downloads all its tracks.
-    const near = [id];
-    if (zone === 0) {
-      const doors = layout.plans.map(p => ({ room: p.room, door: p.door }));
-      if (yard && layout.yard) doors.push({ room: yard, door: layout.yard.door });
-      const distance = ({ door }: typeof doors[number]) =>
-        Math.hypot((door.cx + 0.5) * CELL - player.x, (door.cz + 0.5) * CELL - player.z);
-      near.push(...doors.sort((a,b) => distance(a) - distance(b)).slice(0, 2).map(p => roomSound(p.room)));
-    } else near.push(roomSound(world.hall));
+    // Warm up at most two neighbouring tracks, through cuts or shared edges.
+    const near=[id];
+    const distance=(p:Layout['portals'][number])=>Math.hypot(p.x-player.x,p.z-player.z);
+    const doors=layout.portals.filter(p=>p.from===zone).sort((a,b)=>distance(a)-distance(b));
+    for(const door of doors){
+      const other=roomAt(world,layout,door.to);
+      if(!other)continue;
+      const sound=roomSound(other);
+      if(!near.includes(sound))near.push(sound);
+      if(near.length===3)break;
+    }
     for (const [key, load] of this.loads) if (!near.includes(key)) {
       load.abort.abort();
       this.loads.delete(key);

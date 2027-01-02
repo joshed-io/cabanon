@@ -60,9 +60,6 @@ export type RoomPlan = {
   z0: number;
   w: number;
   d: number;
-  door: { cx: number; cz: number };
-  /** Where the room's name hangs: above its door, on the hall side. */
-  sign: { x: number; y: number; z: number; rotY: number };
   /** A spot just inside the door, looking in. */
   entry: { x: number; z: number; yaw: number };
 };
@@ -331,10 +328,7 @@ function buildHouse(world: World): Layout {
     const zone=i+1, {x,z,w,d}=rects[zone]!, x0=x+ox,z0=z+oz;
     const p=portals.find(p=>p.from===zone);
     const entry=p?approach(p):{x:(x0+w/2)*CELL,z:(z0+d/2)*CELL,yaw:0};
-    const near=p?reverse(p):{x:entry.x,z:entry.z,nx:0,nz:1};
-    const sign={x:near.x-near.nx*.03,z:near.z-near.nz*.03,y:Math.min(3.2,ceilings[p?.to??0]!)/2+1.15,rotY:Math.atan2(-near.nx,-near.nz)};
-    return {room,zone,x0,z0,w,d,entry,sign,side:room.turn===2?'south':'north',
-      door:{cx:Math.floor((near.x+near.nx)/CELL),cz:Math.floor((near.z+near.nz)/CELL)}};
+    return {room,zone,x0,z0,w,d,entry,side:room.turn===2?'south':'north'};
   });
   return {frames:[],ceilings,cols,rows,floor,zone,door,plans,portals,placements:[],props:[],tables:[],obstacles:[],
     styles:rooms.map(r=>r.style),spawn:world.hall.floor===1?{x:cellCentre(hall.cx0),z:cellCentre(hall.cz0),yaw:-Math.PI/2}
@@ -364,8 +358,6 @@ function shifted(l: Layout, dx: number, dz: number): Layout {
       ...p,
       x0: p.x0 + dx,
       z0: p.z0 + dz,
-      door: { cx: p.door.cx + dx, cz: p.door.cz + dz },
-      sign: at(p.sign),
       entry: at(p.entry),
     })),
     placements: l.placements.map(at),
@@ -429,21 +421,17 @@ function yardGrid(house: Layout, outside: Outside, m: Margins): Layout {
     ...lamps.filter((p) => p.kind === 'post').map((p) => ({ x: p.x, z: p.z, r: 0.14 })),
   ];
 
-  // A window on the house for each room, on its side of the house, in line with its door.
-  const hz1 = hz0 + house.rows;
-  const windows = l.plans.map((p) => {
-    const north = p.side === 'north';
-    return {
-      zone: p.zone,
-      cx: p.door.cx,
-      cz: north ? hz0 - 1 : hz1,
-      x: cellCentre(p.door.cx),
-      z: (north ? hz0 : hz1) * CELL,
-      rotY: north ? Math.PI : 0,
-      lit: false,
-    };
-  });
-
+  // The outside remains one box. Only rooms against its skin get a pane.
+  const hz1 = hz0 + house.rows, hx1 = hx0 + house.cols;
+  const windows:Yard['windows']=[];
+  for(const {zone,x0,z0,w,d} of l.plans){
+    const x=(x0+w/2)*CELL,z=(z0+d/2)*CELL;
+    const pane={zone,x,z,cx:Math.floor(x/CELL),cz:Math.floor(z/CELL),lit:false};
+    if(z0===hz0+1)windows.push({...pane,z:hz0*CELL,cz:hz0-1,rotY:Math.PI});
+    else if(z0+d===hz1-1)windows.push({...pane,z:hz1*CELL,cz:hz1,rotY:0});
+    else if(x0===hx0+1)windows.push({...pane,x:hx0*CELL,cx:hx0-1,rotY:-Math.PI/2});
+    else if(x0+w===hx1-1)windows.push({...pane,x:hx1*CELL,cx:hx1,rotY:Math.PI/2});
+  }
   const yardStyle: Style = { ...l.styles[0]!, accent: outside.style.groundColour };
   const yard: Yard = {
     zone: yardZone,

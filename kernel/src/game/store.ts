@@ -1,4 +1,3 @@
-type LibraryState = "typical";
 import { useSyncExternalStore } from 'react';
 import type * as THREE from 'three';
 import type { Widget } from '../world/schema';
@@ -7,19 +6,10 @@ import type { Widget } from '../world/schema';
 // every frame, so it's a plain object nobody subscribes to; the rest changes
 // rarely and re-renders whoever reads it.
 
-type Showroom = 'off' | 'loading' | 'ready' | 'failed';
-const idle = { library: 'typical' as LibraryState, crossing: null,  showroom: 'off' as Showroom, soundOpen: false, catalogue: false, hand: null, saving: false, issue: '', dimensions: '', reason: '' };
+const idle = {crossing:null,soundOpen:false};
 export type GameState = {
-  library: LibraryState;
   crossing: { route: NonNullable<Widget['route']>; phase: 'out' | 'move' | 'in' } | null;
-  showroom: Showroom;
   soundOpen: boolean;
-  catalogue: boolean;
-  hand: null;
-  saving: boolean;
-  issue: string;
-  dimensions: string;
-  reason: string;
   /** The widget the player is looking at, close enough to use. */
   target: Widget | null;
   /** The widget whose panel is open. */
@@ -59,14 +49,10 @@ export function useGame<T>(select: (s: GameState) => T): T {
 }
 
 /** True when the game shouldn't take keys or move: a panel or the map has the floor. */
-export const paused = (): boolean => state.open !== null || state.mapOpen || state.catalogue || state.soundOpen;
+export const paused = (): boolean => state.open !== null || state.mapOpen || state.soundOpen;
 
 export const player = { x: 0, z: 0, yaw: 0, pitch: 0 };
 
 /** Every object in the scene that can be looked at and used, by widget id. */
 export const interactables = new Map<string, THREE.Object3D>();
 
-
-export function toggleShowroom() {
-  game.set({ showroom: game.get().showroom === 'off' ? 'loading' : 'off' });
-}
