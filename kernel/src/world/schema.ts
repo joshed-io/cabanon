@@ -1,3 +1,4 @@
+import {geometry} from '../../plan.mjs';
 import { clipTier, sheet } from '../../shared/space.mjs';
 import { framed, kinds, type Shape } from '../../shared/kinds.mjs';
 import { resolveStyle, type Finishes, type Style } from './style';
@@ -32,7 +33,7 @@ export type Content = {
 };
 export type Place = { room: string; surface: string; x: number; y: number; size: number; turn: number };
 export type Thing = { doorColour?: string; colour?: string; textSize?: (typeof import('../../shared/kinds.mjs').textSizes)[number]; photoOrder?: number; look?: string; id: string; kind: string; place: Place; title: string; flag: boolean; content: Content | null };
-export type RoomRow = { minLength?: number; finishes?: Finishes; height?: number; floor?: number; sound?: string; volume?: number; id: string; name: string; kind: string; style: string; width: number; depth: number; order: number; note: string };
+export type RoomRow = { x:number; z:number; turn:number; finishes?: Finishes; height?: number; floor?: number; sound?: string; volume?: number; id: string; name: string; kind: string; style: string; width: number; depth: number; order: number; note: string };
 export type Snapshot = {
   name: string;
   id: string;
@@ -45,7 +46,7 @@ export type DecorType = 'window' | 'bookshelf' | 'bench' | 'tree' | 'rock' | 'fl
 export type Decor = { type: DecorType; colour?: string };
 export type Widget<B extends object = object> = Thing & { route?: { id: string; landing: string; room: string; label: string; direction: number }; label: string; type: string; shape: Shape | null; decor?: DecorType } & B;
 export type Room = Omit<RoomRow, 'style'> & { style: Style; widgets: Widget[] };
-export type World = { destinations: RoomRow[][]; things: Thing[]; name: string; hall: Room; rooms: Room[]; outside?: Outside; structure: string; architecture: string };
+export type World = { links:ReturnType<typeof geometry>["floors"][number]["links"]; destinations: RoomRow[][]; things: Thing[]; name: string; hall: Room; rooms: Room[]; outside?: Outside; structure: string; architecture: string };
 export const attentionOf = (w: Widget) => (w.flag ? true : null);
 export function imageUrl(id: string, p: { picture?: string; url?: string }) {
   return p.url;
@@ -84,7 +85,7 @@ export function project(s: Snapshot, cache: WeakMap<Thing, Widget> = new WeakMap
   const destinations = s.rooms.filter(r => r.kind === 'hall')
     .sort((a,b) => (a.floor ?? 1) - (b.floor ?? 1))
     .map(h => [h, ...s.rooms.filter(r => r.kind !== 'hall' && r.kind !== 'yard' && (r.floor ?? 1) === (h.floor ?? 1))]);
-  const rows = s.rooms.filter(r => (r.floor ?? 1) === floor);
+  const {rooms:rows,links}=geometry(s.rooms.filter(r=>r.floor===floor)).floors[0];
   const things = s.things.filter(t => rows.some(r => r.id === t.place.room));
   const rooms = rows.map((row) => ({
     ...row,
@@ -119,7 +120,7 @@ export function project(s: Snapshot, cache: WeakMap<Thing, Widget> = new WeakMap
     if (garden) destinations[0]!.push(garden);
   }
   return {
-    name: s.name,
+    name: s.name, links,
     destinations,
     things: s.things,
     hall,

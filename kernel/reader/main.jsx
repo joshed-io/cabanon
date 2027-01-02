@@ -155,8 +155,6 @@ async function refresh() {
     if (source === previous) return;
     const next = parse(source);
     if (Array.isArray(next)) throw Error(next[0]+(next.length>1?' (+'+(next.length-1)+' more)':''));
-    if (next.rooms.some((r) => r.at))
-      console.info('Room positions, turns and openings are checked only. Walking uses the corridor layout.');
     state = prune(next, state);
     save({});
     previous = source;
