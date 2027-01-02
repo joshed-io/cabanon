@@ -1,0 +1,287 @@
+import { cycleLibrary } from '../../reader/controls.jsx';
+import { KeyBar } from '../../reader/controls.jsx';
+import { Dialog } from '../ui/Dialog';
+import { useEffect, useMemo, useRef } from 'react';
+import { CELL, GROUND, isYard, type Layout, type Placement } from '../world/layout';
+import { PieceDialog } from '../../reader/controls.jsx';
+import { attentionOf } from '../world/schema';
+import { useGameContext } from './context';
+import { poseFacing } from './Player';
+import { aimPoint } from './picking';
+import { game, interactables, player, toggleShowroom, useGame } from './store';
+import { canFullscreen, toggleFullscreen, useFullscreen } from './fullscreen';
+
+// Everything drawn over the 3D view, in ordinary HTML: the crosshair, the panel a
+// widget opens, and the map.
+
+export function zoneName(layout: Layout, zone: number): string {
+  if (zone === 0) return layout.hallName;
+  if (isYard(layout, zone)) return layout.yardName;
+  return layout.plans[zone - 1]?.room.name ?? '';
+}
+
+/** Where a widget is, for the map's list: its room, or outside and where in the yard. */
+export function whereIs(layout: Layout, p: Placement): string {
+  const place = isYard(layout, p.zone) ? layout.yard!.placed[p.widget.id] : undefined;
+  return place ? `${zoneName(layout, p.zone)} · ${place}` : zoneName(layout, p.zone);
+}
+
+export function Hud({ onExit }: { onExit: () => void }) {
+  const { world, layout, source } = useGameContext();
+  const mode = useGame(s => s.library);
+  const showroom = useGame(s => s.showroom);
+  const target = useGame((s) => s.target);
+  const zone = useGame((s) => s.zone);
+  const busy = useGame((s) => s.open !== null || s.mapOpen || s.catalogue || s.soundOpen);
+  const carrying = useGame((s) => !!s.hand);
+  const full = useFullscreen();
+  return (
+    <div className="hud">
+      <div className="hud-top">
+        <span className="where">
+          {source.id === 'library' ? zoneName(layout, zone) : <><b>{world.name}</b> › {zoneName(layout, zone)}</>}
+        </span>
+        <span className="hud-buttons">
+          {source.id === 'library' && <button disabled={carrying} onClick={cycleLibrary}>
+            {mode[0]!.toUpperCase()+mode.slice(1)} <kbd>T</kbd>
+          </button>}
+          {source.id === 'library' && layout.plans[zone - 1]?.room.id === 'showroom' && (
+            <button onClick={toggleShowroom} aria-pressed={showroom !== 'off'}>
+              {showroom === 'loading' ? 'Loading…' : showroom === 'failed' ? 'Unavailable' : showroom === 'ready' ? 'Use painted' : 'Real materials'} <kbd>L</kbd>
+            </button>
+          )}
+          <button onClick={() => window.dispatchEvent(new Event("reader-clear"))}>Clear reading data</button>
+          <button onClick={() => game.set({ mapOpen: true })} title="Map (M)">
+            Map <kbd>M</kbd>
+          </button>
+          <button onClick={() => game.set({ soundOpen: true })}>
+            Sound <kbd>V</kbd>
+          </button>
+          {canFullscreen() && (
+            <button
+              onClick={(e) => {
+                e.currentTarget.blur();
+                toggleFullscreen();
+              }}
+              title={full ? 'Leave full screen (F or Esc)' : 'Full screen (F)'}
+            >
+              {full ? 'Exit full screen' : 'Full screen'} <kbd>F</kbd>
+            </button>
+          )}
+          
+        </span>
+      </div>
+      {!busy && <div className="crosshair" data-on={target ? 'true' : 'false'} />}
+      {!busy && <KeyBar full={full} />}
+    </div>
+  );
+}
+
+export function Modal() {
+  const { layout } = useGameContext();
+  const widget = useGame((s) => s.open);
+  if (!widget) return null;
+  const placement = layout.placements.find((p) => p.widget.id === widget.id);
+  return placement ? <PieceDialog key={widget.id} widget={widget} zone={placement.zone} room={zoneName(layout, placement.zone)} /> : null;
+}
+
+/** The floor plan from above, and what needs attention. Click a room to go to its door, or a flagged widget to stand in front of it. */
+export function MapOverlay({ travel }: { travel: (trip: { landing: string; room: string }) => void }) {
+  const { layout, world, source } = useGameContext();
+  const open = useGame((s) => s.mapOpen);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const S = Math.max(8, Math.min(44, Math.floor(Math.min(1000 / layout.cols, 560 / layout.rows))));
+  // Drawn at the screen's own resolution, so the names on it are as sharp as the page's text.
+  const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+  const flagged = useMemo(
+    () =>
+      layout.placements.flatMap((p) => {
+        const why = attentionOf(p.widget);
+        return why === null ? [] : [{ p, why: why === true ? null : why }];
+      }),
+    [layout],
+  );
+
+  useEffect(() => {
+    const c = canvas.current;
+    if (!open || !c) return;
+    const ctx = c.getContext('2d')!;
+    const font = getComputedStyle(c).fontFamily;
+    let frame = 0;
+    const draw = () => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#15100c';
+      ctx.fillRect(0, 0, c.width, c.height);
+      const yard = layout.yard;
+      for (let cz = 0; cz < layout.rows; cz++) {
+        for (let cx = 0; cx < layout.cols; cx++) {
+          const i = cz * layout.cols + cx;
+          if (!layout.floor[i]) continue;
+          const g = yard?.ground[i] ?? 0;
+          if (g) {
+            // The yard in its ground's colour; the path and the porch in theirs.
+            ctx.fillStyle = g === GROUND.path ? yard!.style.pathColour : g === GROUND.porch ? '#8a6a48' : yard!.style.groundColour;
+            ctx.globalAlpha = g === GROUND.grass ? 0.4 : 0.75;
+            ctx.fillRect(cx * S, cz * S, S, S);
+            continue;
+          }
+          const z = layout.zone[i]!;
+          ctx.fillStyle = layout.styles[z]!.accent;
+          ctx.globalAlpha = layout.door[i] ? 0.55 : z === 0 ? 0.45 : 0.9;
+          ctx.fillRect(cx * S, cz * S, S, S);
+        }
+      }
+      ctx.globalAlpha = 1;
+      if (yard) {
+        // The house's outline, and the fence round the edge with a gap at the gate.
+        const h = yard.house;
+        ctx.strokeStyle = 'rgba(255,246,223,0.55)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(h.x0 * S + 1, h.z0 * S + 1, (h.x1 - h.x0) * S - 2, (h.z1 - h.z0) * S - 2);
+        ctx.strokeStyle = yard.style.fence === 'none' ? 'rgba(255,246,223,0.2)' : '#d9cfb6';
+        ctx.beginPath();
+        ctx.moveTo(1, yard.gate.cz * S);
+        ctx.lineTo(1, 1);
+        ctx.lineTo(layout.cols * S - 1, 1);
+        ctx.lineTo(layout.cols * S - 1, layout.rows * S - 1);
+        ctx.lineTo(1, layout.rows * S - 1);
+        ctx.lineTo(1, (yard.gate.cz + 1) * S);
+        ctx.stroke();
+      }
+      // Widgets: a light dot each, and a ring around each that needs attention.
+      ctx.fillStyle = '#fff6df';
+      for (const p of layout.placements) ctx.fillRect((p.x / CELL) * S - 1.5, (p.z / CELL) * S - 1.5, 3, 3);
+      ctx.strokeStyle = '#ff8a5c';
+      ctx.lineWidth = 2;
+      for (const { p } of flagged) {
+        ctx.beginPath();
+        ctx.arc((p.x / CELL) * S, (p.z / CELL) * S, 6, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `bold ${Math.max(10, Math.min(14, S * 0.6))}px ${font}`;
+      for (const plan of layout.plans) {
+        const x = (plan.x0 + plan.w / 2) * S;
+        const y = (plan.z0 + plan.d / 2) * S;
+        ctx.fillStyle = 'rgba(20,14,10,0.78)';
+        const w = ctx.measureText(plan.room.name).width + 10;
+        ctx.fillRect(x - w / 2, y - 9, w, 18);
+        ctx.fillStyle = '#fff6df';
+        ctx.fillText(plan.room.name, x, y + 1);
+      }
+      // The player: an arrow pointing the way they face.
+      const px = (player.x / CELL) * S;
+      const pz = (player.z / CELL) * S;
+      ctx.save();
+      ctx.translate(px, pz);
+      ctx.rotate(-player.yaw);
+      ctx.fillStyle = '#ffd24a';
+      ctx.strokeStyle = '#15100c';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -9);
+      ctx.lineTo(6, 7);
+      ctx.lineTo(0, 3);
+      ctx.lineTo(-6, 7);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fill();
+      ctx.restore();
+      frame = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(frame);
+  }, [open, layout, S, dpr, flagged]);
+
+  if (!open) return null;
+  const go = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const cx = Math.floor(((e.clientX - rect.left) / rect.width) * layout.cols);
+    const cz = Math.floor(((e.clientY - rect.top) / rect.height) * layout.rows);
+    const z = cx >= 0 && cz >= 0 && cx < layout.cols && cz < layout.rows ? layout.zone[cz * layout.cols + cx]! : -1;
+    if (z >= 0) visit(z);
+  };
+  const visit = (z: number) => {
+    const to = z === 0 ? layout.spawn : isYard(layout, z) ? layout.yard!.entry : layout.plans[z - 1]?.entry;
+    if (!to) return;
+    Object.assign(player, { x: to.x, z: to.z, yaw: to.yaw, pitch: 0 });
+    game.set({ mapOpen: false });
+  };
+  const goTo = (p: (typeof flagged)[number]['p']) => {
+    const pose = poseFacing(p, undefined, aimPoint(interactables.get(p.widget.id)));
+    if (source.id === 'library' && p.mount === 'floor') {
+      const pitch: Record<string,number> = {bench:-.55, table:-.43, rug:-.7, rock:-.6, flowers:-.58};
+      pose.pitch = pitch[p.widget.kind] ?? pose.pitch;
+    }
+    Object.assign(player, pose);
+    game.set({ mapOpen: false });
+  };
+  return (
+    <Dialog className="map" label="Map" context="Map" title={world.name} shortcut="M" onClose={() => game.set({ mapOpen: false })}>
+      <section>
+        <h3>Go to a room</h3>
+        {world.destinations.map(rooms => {
+          const hall = rooms[0]!;
+          const here = hall.id === world.hall.id;
+          return <div key={hall.id}>
+            {world.destinations.length > 1 && <h4>Floor {hall.floor ?? 1}{here && ' · You are here'}</h4>}
+            <div className="destinations">
+              {rooms.map((room, zone) => (
+                <button key={room.id} title={room.kind === 'yard' ? undefined : 'Wall height ' + (room.height ?? 3) + ' m'} onClick={() => {
+                  if (here) return visit(zone);
+                  travel({ landing: hall.id, room: room.id });
+                  game.set({ mapOpen: false, target: null });
+                }}>{room.name}</button>
+              ))}
+            </div>
+          </div>;
+        })}
+      </section>
+      {source.id === 'library' && layout.hallId === 'hall' && (
+        <section>
+          <h3>Go to an exhibit</h3>
+          <div className="destinations">
+            {layout.placements.filter(p => p.widget.id === p.widget.kind)
+              .sort((a,b)=>a.widget.kind.localeCompare(b.widget.kind))
+              .map(p => <button key={p.widget.id} onClick={()=>goTo(p)}>{p.widget.kind}</button>)}
+          </div>
+        </section>
+      )}
+      <canvas
+        ref={canvas}
+        width={layout.cols * S * dpr}
+        height={layout.rows * S * dpr}
+        style={{ width: layout.cols * S }}
+        onClick={go}
+      />
+      {flagged.length > 0 && (
+        <section className="attention">
+          <h3>Needs attention</h3>
+          {[false, true].map((out) => {
+            const rows = flagged.filter(({ p }) => isYard(layout, p.zone) === out);
+            if (!rows.length) return null;
+            return (
+              <div key={String(out)}>
+                {out && <h3>Outside</h3>}
+                <ul className="rows">
+                  {rows.map(({ p, why }) => (
+                    <li key={p.widget.id}>
+                      <button onClick={() => goTo(p)}>
+                        <span className="row-title">{p.widget.label}</span>
+                        <span className="row-meta">
+                          {whereIs(layout, p)}
+                          {why ? ` · ${why}` : ''}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </section>
+      )}
+    </Dialog>
+  );
+}

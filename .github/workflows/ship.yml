@@ -5,10 +5,8 @@
 # when a frame anywhere asks for more than its budget (scripts/draw-calls.mjs).
 # It never holds a deploy back: a red budget is a cost to fix in the next push.
 #
-# `kernel` checks the read-only document reader in kernel/. It borrows the
-# app's scene through build-time seams that fail when the app's source moves,
-# so a red kernel job after an app change means kernel/bundle.mjs needs the
-# same change. It never holds a deploy back either.
+# `kernel` checks the independent reader, its format and browser walk.
+# It never holds a deploy back.
 name: ship
 
 on:

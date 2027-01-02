@@ -1,10 +1,10 @@
 import { createRoot } from 'react-dom/client';
 import { useEffect, useMemo, useState } from 'react';
-import '../../src/styles.css';
-import { Game, isPixelMode } from '../../src/game/Game';
-import { game, player } from '../../src/game/store';
-import { blocked, zoneAt } from '../../src/world/layout';
-import { project } from '../../src/world/schema';
+import '../src/styles.css';
+import { Game, isPixelMode } from '../src/game/Game';
+import { game, player } from '../src/game/store';
+import { blocked, zoneAt } from '../src/world/layout';
+import { project } from '../src/world/schema';
 import { parse } from '../parse.mjs';
 import { prune, snapshot } from './state.mjs';
 

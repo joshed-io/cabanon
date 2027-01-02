@@ -29,7 +29,7 @@ test('invalid plans and unsafe markup', () => {
     assert.match(parse(tour.replace(a, b))[0], re);
 });
 import { write } from './write.mjs';
-import { kinds } from '../shared/kinds.mjs';
+import { kinds } from './shared/kinds.mjs';
 for (const name of ['tour', 'museum', 'library'])
   test(name + ' round trip', () => {
     const m = parse(readFileSync(new URL('worlds/' + name + '.html', import.meta.url), 'utf8'));

@@ -1,7 +1,7 @@
 import { museum } from '../src/world/museum.ts';
 import { libraryWorld } from '../src/world/samples.ts';
-import { convert } from './write.mjs';
-import { parse } from './parse.mjs';
+import { convert } from '../kernel/write.mjs';
+import { parse } from '../kernel/parse.mjs';
 import { writeFileSync } from 'node:fs';
 const library = libraryWorld();
 library.things = library.things.filter((t) => t.id === t.kind);
@@ -14,5 +14,5 @@ for (const [name, m] of Object.entries({ museum: museum(), library })) {
     process.exitCode = 1;
     continue;
   }
-  writeFileSync(new URL('worlds/' + name + '.html', import.meta.url), doc);
+  writeFileSync(new URL('../kernel/worlds/' + name + '.html', import.meta.url), doc);
 }

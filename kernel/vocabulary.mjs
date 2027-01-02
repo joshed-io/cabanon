@@ -1,5 +1,5 @@
-import { kinds, styles, finishes, frameLooks, signLooks, doorLooks, textSizes } from '../shared/kinds.mjs';
-import { sounds } from '../shared/sounds.mjs';
+import { kinds, styles, finishes, frameLooks, signLooks, doorLooks, textSizes } from './shared/kinds.mjs';
+import { sounds } from './shared/sounds.mjs';
 export function vocabulary() {
   const groups = {};
   for (const [name, { shape, surfaces }] of Object.entries(kinds)) {

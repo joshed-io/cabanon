@@ -1,4 +1,4 @@
-import { spaces } from '../shared/space.mjs';
+import { spaces } from './shared/space.mjs';
 
 // A boundary cell knows its outward normal and its local wall coordinate.
 // Indexing the reverse face also handles rotated neighbours.

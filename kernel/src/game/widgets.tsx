@@ -1,0 +1,141 @@
+import { memo, useEffect, useMemo, type ComponentType } from 'react';
+import * as THREE from 'three';
+const folderOf = (key: string) => key.split('/').at(-2)!;
+import { attentionOf } from '../world/schema';
+import type { RoomPlan } from '../world/layout';
+import { Mesher, type V3 } from './mesher';
+import { Bake, Box, Moulding, Marker, type LookProps } from './parts';
+import { paintPlate, plateBody, plateFront, rim } from './plates';
+import { textAtlas } from './textures';
+
+// What each widget looks like is in its own folder, src/widgets/<type>/look.tsx,
+// found here by itself. This file draws whichever one a placement names, and
+// over it what every widget can have: the marker for something that needs attention.
+
+const looks = import.meta.glob<{ default: ComponentType<LookProps<any>> }>('../widgets/*/look.tsx', { eager: true });
+const LOOK = new Map(Object.entries(looks).map(([key, mod]) => [folderOf(key), mod.default]));
+
+/** The colour of the marker over anything that needs attention, and of a lit lantern's glow. */
+export const ATTENTION = '#ff8a5c';
+
+function ViewOf(props: LookProps) {
+  const { p } = props;
+  const View = LOOK.get(p.widget.type);
+  const flagged = attentionOf(p.widget) !== null;
+  return (
+    <>
+      {View && <View {...props} />}
+      {flagged && (
+        <group position={[p.x, p.y, p.z]} rotation={[0, p.rotY, 0]}>
+          <Marker y={(p.mount === 'wall' ? Math.max(0.8, (p.footprint?.[1] ?? 1) / 2 + 0.2) : 0.65) * p.widget.place.size} color={ATTENTION} />
+        </group>
+      )}
+    </>
+  );
+}
+
+/** How many door signs share one lettered texture: 8 rows of 4, which stays within 4096 pixels in Smooth. */
+const SIGNS_PER_ATLAS = 32;
+const WIDTH = 1.2, HEIGHT = .24;
+
+function DoorPlate({plan}: {plan: RoomPlan}) {
+  const {style} = plan.room;
+  const body = useMemo(() => plateBody(style, WIDTH, HEIGHT), [style]);
+  return <group position={[0,plan.sign.y,-.03]}><Moulding geometry={body} /></group>;
+}
+
+/**
+ * Each room's name above its door, and a lantern beside it that's lit when
+ * something in the room needs attention. However many rooms there are, the
+ * boards, brackets and lanterns are one bake and the names one lettered texture
+ * for every 32 rooms: a long hall is a handful of draws.
+ */
+export function DoorSigns({ plans, lit, glow = false }: { plans: RoomPlan[]; lit: (plan: RoomPlan) => boolean; glow?: boolean }) {
+  return (
+    <>
+      <Bake>
+        {plans.map((plan) => {
+          const pose = plan.sign;
+          const on = lit(plan);
+          return (
+            <group key={plan.room.id} position={[pose.x, 0, pose.z]} rotation={[0, pose.rotY, 0]}>
+              <DoorPlate plan={plan} />
+              <Box size={[.105,.31,.045]} at={[1.22,1.9,0]} color={plan.room.style.trim} />
+              <Box size={[.055,.045,.15]} at={[1.22,1.78,.075]} color={rim(plan.room.style)} />
+              <Box size={[.14,.026,.14]} at={[1.22,1.79,.15]} color={rim(plan.room.style)} />
+              <Box size={[.11,.22,.11]} at={[1.22,1.91,.15]} unlit={on}
+                color={on && glow ? [2,1.35,.3] : on ? '#ffd24a' : '#998d73'} />
+              <Box size={[.14,.022,.14]} at={[1.22,2.03,.15]} color={rim(plan.room.style)} />
+              <Box size={[.07,.024,.07]} at={[1.22,2.052,.15]} color={plan.room.style.trim} />
+            </group>
+          );
+        })}
+      </Bake>
+      {Array.from({ length: Math.ceil(plans.length / SIGNS_PER_ATLAS) }, (_, k) => (
+        <SignNames key={k} plans={plans.slice(k * SIGNS_PER_ATLAS, (k + 1) * SIGNS_PER_ATLAS)} />
+      ))}
+    </>
+  );
+}
+
+/** Up to 32 rooms' names: one texture, one mesh of quads. */
+function SignNames({ plans }: { plans: RoomPlan[] }) {
+  const key = JSON.stringify(plans.map(({room:{name,style}}) => [name,style.plate,style.trim,style.accent]));
+  const atlas = useMemo(
+    () =>
+      textAtlas(
+        plans.map(({room}) => ({ text: room.name, style: room.style })),
+        paintPlate, 240, 48,
+      ),
+    [key],
+  );
+  useEffect(() => () => atlas.tex.dispose(), [atlas]);
+  const geometry = useMemo(() => {
+    const m = new Mesher();
+    plans.forEach((plan, i) => {
+      const { x, y, z, rotY } = plan.sign;
+      const cos = Math.cos(rotY);
+      const sin = Math.sin(rotY);
+      const depth = plateFront(plan.room.style) - .03;
+      const at = (u: number, v: number): V3 => [x + u * cos + depth * sin, y + v, z - u * sin + depth * cos];
+      const [u0, v0, u1, v1] = atlas.cells[i]!;
+      m.quad(
+        [at(-WIDTH/2, -HEIGHT/2), at(WIDTH/2, -HEIGHT/2), at(WIDTH/2, HEIGHT/2), at(-WIDTH/2, HEIGHT/2)],
+        [sin, 0, cos],
+        [
+          [u0, v0],
+          [u1, v0],
+          [u1, v1],
+          [u0, v1],
+        ],
+      );
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(m.positions, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(m.normals, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(m.uvs, 2));
+    g.setIndex(m.indices);
+    return g;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plans, atlas]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return (
+    <mesh geometry={geometry} receiveShadow>
+      {/* The names sit a millimetre proud of their plates: the offset keeps them steady far down a hall. */}
+      <meshLambertMaterial map={atlas.tex} emissive="#ffffff" emissiveMap={atlas.tex} emissiveIntensity={0.3} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-4} />
+    </mesh>
+  );
+}
+export const WidgetView = memo(
+  ViewOf,
+  (a, b) =>
+    a.p.widget === b.p.widget &&
+    a.p.footprint === b.p.footprint &&
+    a.p.x === b.p.x &&
+    a.p.z === b.p.z &&
+    a.p.rotY === b.p.rotY &&
+    a.p.zone === b.p.zone &&
+    a.style.plate === b.style.plate && a.style.accent === b.style.accent &&
+    a.style.key === b.style.key &&
+    a.glow === b.glow,
+);

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { game, useGame, paused } from '../../src/game/store';
-import { useGameContext } from '../../src/game/context';
-import { toggleFilm } from '../../src/game/videos';
-import { Dialog, PhotoButton } from '../../src/ui/Dialog';
-import { Markdown } from '../../src/ui/Markdown';
-import { timer, left, useSession } from '../../src/widgets/timer/session';
-import { clock } from '../../src/widgets/timer/fields';
+import { game, useGame, paused } from '../src/game/store';
+import { useGameContext } from '../src/game/context';
+import { toggleFilm } from '../src/game/videos';
+import { Dialog, PhotoButton } from '../src/ui/Dialog';
+import { Markdown } from '../src/ui/Markdown';
+import { timer, left, useSession } from '../src/widgets/timer/session';
+import { clock } from '../src/widgets/timer/fields';
 
 // Empty slots in the hosted Game shell.
 export const Carry = () => null,

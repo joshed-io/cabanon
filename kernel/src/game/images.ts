@@ -1,0 +1,111 @@
+import * as THREE from 'three';
+import type { Source } from '../source/types';
+
+// Images from the world, fetched once each and at most a few at a time, so
+// walking into a gallery of thirty paintings doesn't fire thirty requests at once.
+
+const MAX_PARALLEL = 4;
+/** The longest side of a painting's texture: plenty at the game's resolution. */
+const MAX_SIDE = 512;
+
+let running = 0;
+const waiting: Array<() => void> = [];
+
+async function limited<T>(job: () => Promise<T>): Promise<T> {
+  if (running >= MAX_PARALLEL) await new Promise<void>((go) => waiting.push(go));
+  running++;
+  try {
+    return await job();
+  } finally {
+    running--;
+    waiting.shift()?.();
+  }
+}
+
+const blobs = new WeakMap<Source, Map<string, Promise<Blob>>>();
+
+/** An image's bytes. An `https://` path is fetched directly; anything else is a world path. */
+export function imageBlob(source: Source, path: string): Promise<Blob> {
+  let bySource = blobs.get(source);
+  if (!bySource) blobs.set(source, (bySource = new Map()));
+  let p = bySource.get(path);
+  if (!p) {
+    p = limited(async () => {
+      if (/^https?:\/\//.test(path)) {
+        const res = await fetch(path, { referrerPolicy: 'no-referrer', credentials: 'omit' });
+        if (!res.ok) throw new Error(`Couldn't load ${path}.`);
+        return res.blob();
+      }
+      return source.imageBlob(path);
+    });
+    // Let the browser's HTTP cache handle large originals. Keeping sixty
+    // scans here could pin 1.5 GB even after their textures are released.
+    const forget = () => bySource!.delete(path);
+    p.then(blob => { if (blob.size > 1_000_000) forget(); }, forget);
+    bySource.set(path, p);
+  }
+  return p;
+}
+
+function decode(blob: Blob): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(img);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('The image could not be decoded.'));
+    };
+    img.src = url;
+  });
+}
+
+export type Picture = { texture: THREE.Texture; aspect: number };
+
+type Shared = { ready: Promise<Picture>; users: number };
+const pictures = new WeakMap<Source, Map<string, Shared>>();
+
+/** An image as a texture, scaled down to what a painting needs. */
+export function picture(source: Source, path: string, side = MAX_SIDE) {
+  let bySource = pictures.get(source);
+  if (!bySource) pictures.set(source, (bySource = new Map()));
+  // Bucket by wall size so nearby sizes can share one texture.
+  const limit = Math.min(1536, Math.max(64, Math.ceil(side / 64) * 64));
+  const key = limit + ':' + path;
+  let p = bySource.get(key);
+  if (!p) {
+    const ready = imageBlob(source, path)
+      .then(decode)
+      .then((img) => {
+        const w = img.naturalWidth || 400;
+        const h = img.naturalHeight || 300;
+        const k = Math.min(1, limit / Math.max(w, h), Math.sqrt(2_000_000 / (w*h)));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(w * k));
+        canvas.height = Math.max(1, Math.round(h * k));
+        canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return { texture, aspect: w / h };
+      });
+    p = { ready, users: 0 };
+    bySource.set(key, p);
+    ready.catch(() => {
+      if (bySource.get(key) === p) bySource.delete(key);
+    });
+  }
+  // Release obsolete sizes on resize or replacement. Small originals stay cached.
+  const entry = p;
+  entry.users++;
+  return {
+    ready: entry.ready,
+    release() {
+      if (--entry.users) return;
+      if (bySource.get(key) === entry) bySource.delete(key);
+      entry.ready.then(pic => pic.texture.dispose(), () => {});
+    },
+  };
+}

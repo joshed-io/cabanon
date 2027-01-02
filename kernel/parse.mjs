@@ -9,9 +9,9 @@ import {
   signLooks,
   doorLooks,
   textSizes,
-} from '../shared/kinds.mjs';
-import { sounds } from '../shared/sounds.mjs';
-import { nearest, photoBox, epsilon } from '../shared/space.mjs';
+} from './shared/kinds.mjs';
+import { sounds } from './shared/sounds.mjs';
+import { nearest, photoBox, epsilon } from './shared/space.mjs';
 import { geometry } from './plan.mjs';
 
 const children = (n, tag) => n.childNodes.filter((c) => c.tagName && (!tag || c.tagName === tag));
