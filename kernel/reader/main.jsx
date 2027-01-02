@@ -8,7 +8,7 @@ import { project } from '../src/world/schema';
 import { parse } from '../parse.mjs';
 import { prune, snapshot } from './state.mjs';
 
-const address = new URL('./document/world.txt', location.href);
+const address = new URL(__PUBLISHED__ ? './world.html' : './document/world.txt', location.href);
 const key = 'cabanon:' + address.href;
 const query = new URLSearchParams(location.search);
 let state = {};
@@ -150,12 +150,17 @@ function Reader({ model }) {
   );
 }
 const root = createRoot(document.getElementById('root'));
-let previous, model;
+let previous, model, etag;
 async function refresh() {
   try {
-    const response = await fetch(address, { cache: 'no-store' });
+    if (__PUBLISHED__ && model && document.hidden) return;
+    const headers = etag ? { 'If-None-Match': etag } : {};
+    const response = await fetch(address, { cache: 'no-store', headers });
+    if (response.status === 304) return;
+    if (__PUBLISHED__ && !response.ok) throw Error('World unavailable (' + response.status + ')');
     const source = await response.text();
     if (!response.ok) throw Error(source);
+    if (__PUBLISHED__) etag = response.headers.get('etag');
     if (source === previous) return;
     const next = parse(source);
     if (Array.isArray(next))
@@ -168,7 +173,7 @@ async function refresh() {
     root.render(<Reader model={model} />);
   } catch (e) {
     console.warn(e.message);
-    previous = null;
+    etag = previous = null;
     root.render(
       <>
         {model && <Reader model={model} />}
@@ -178,7 +183,7 @@ async function refresh() {
       </>,
     );
   } finally {
-    if (__LIVE__) setTimeout(refresh, 800);
+    if (__LIVE__) setTimeout(refresh, __PUBLISHED__ ? 5000 : 800);
   }
 }
 refresh();

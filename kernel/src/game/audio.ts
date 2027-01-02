@@ -63,7 +63,7 @@ class Mixer {
     this.effectGain.gain.value = 0;
     this.effectGain.connect(this.context.destination);
     for (const name of ['lift', 'set-down', 'step'] as const) {
-      void fetch('./sounds/' + name + '.mp3')
+      void fetch(import.meta.env.BASE_URL + 'sounds/' + name + '.mp3')
         .then((r) => r.arrayBuffer())
         .then((bytes) => this.context.decodeAudioData(bytes))
         .then((buffer) => this.effects.set(name, buffer))
@@ -83,7 +83,7 @@ class Mixer {
   load(id: string) {
     if (this.loads.has(id) || this.voices.has(id)) return;
     if (!Object.hasOwn(sounds, id)) return;
-    const url = './sounds/' + soundFile(id) + '.mp3';
+    const url = import.meta.env.BASE_URL + 'sounds/' + soundFile(id) + '.mp3';
     const abort = new AbortController();
     const data = fetch(url, { signal: abort.signal })
       .then((r) => (r.ok ? r.arrayBuffer() : null))

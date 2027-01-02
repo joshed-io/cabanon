@@ -23,15 +23,15 @@ function boundary() {
     },
   };
 }
-export async function bundle(live = false) {
+export async function bundle(live = false, published = false) {
   const result = await build({
     root,
     configFile: false,
     publicDir: false,
-    base: './',
+    base: published ? '/_reader/' : './',
     logLevel: 'error',
     plugins: [boundary()],
-    define: { __LIVE__: JSON.stringify(live) },
+    define: { __LIVE__: JSON.stringify(live), __PUBLISHED__: JSON.stringify(published) },
     oxc: { jsx: { runtime: 'automatic' } },
     build: { write: false },
   });

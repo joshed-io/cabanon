@@ -21,25 +21,32 @@ const types = {
   '.gif': 'image/gif',
   '.avif': 'image/avif',
 };
-function media(file, model) {
+export function media(file, model) {
   const map = new Map();
   const dir = realpathSync(dirname(file));
+  const errors = [];
   const roots = [dir + '/'];
-  if (dir === fileURLToPath(new URL('worlds', import.meta.url)))
+  const examples = fileURLToPath(new URL('worlds', import.meta.url));
+  if ([dir, dirname(realpathSync(file))].includes(examples))
     roots.push(publicDir + 'museum/', publicDir + 'demo/');
   for (const { content: c } of model.things) {
     for (const p of [c, ...(c?.pictures ?? [])]) {
       if (!p?.url || p.url.startsWith('https:')) continue;
       const key = p.url.replace(/^\.\//, '');
-      const path = realpathSync(join(dir, key));
-      if (
-        !roots.some((r) => path.startsWith(r)) ||
-        !/^(image|video)\//.test(types[extname(key).toLowerCase()])
-      )
-        throw Error('Use a local picture or video: ' + key);
-      map.set('document/' + key, path);
+      try {
+        const path = realpathSync(join(dir, key));
+        if (
+          !roots.some((r) => path.startsWith(r)) ||
+          !/^(image|video)\//.test(types[extname(key).toLowerCase()])
+        )
+          throw Error('Use a local picture or video: ' + key);
+        map.set('document/' + key, path);
+      } catch (e) {
+        errors.push(e.message);
+      }
     }
   }
+  if (errors.length) throw Error([...new Set(errors)].join('\n'));
   return map;
 }
 export async function run(file, out, live, port = Number(process.env.PORT ?? 4173)) {
