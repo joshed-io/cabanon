@@ -17,7 +17,7 @@ try {
   const plain = await b.newPage({ viewport: { width: 820, height: 900 } });
   await plain.goto('file://' + process.cwd() + '/kernel/worlds/tour.html');
   await plain.waitForFunction(() => document.querySelector('video').readyState >= 2);
-  assert.equal(await plain.locator('#welcome em, #welcome strong, #welcome a, #welcome ol').count(),4);
+  assert.equal(await plain.locator('#welcome em, #welcome strong, #welcome a, #welcome ol').count(), 4);
   await plain.screenshot({ path: 'shots/plain.png', fullPage: true });
   await plain.close();
   const p = await b.newPage({
@@ -66,8 +66,8 @@ try {
   await p.goto(origins[0] + '/?pixels=retro&steady');
   await ready();
   await open('welcome');
-  assert.equal(await p.locator('dialog em, dialog strong, dialog a, dialog ol').count(),4);
-  await p.screenshot({path:'shots/prose.png'});
+  assert.equal(await p.locator('dialog em, dialog strong, dialog a, dialog ol').count(), 4);
+  await p.screenshot({ path: 'shots/prose.png' });
   await close();
   await face('lake');
   await press('i');
@@ -79,7 +79,8 @@ try {
   );
   const before = await pose();
   await p.evaluate(() => (window.marker = 123));
-  const edit = orig.replace('width="6"','width="8"')
+  const edit = orig
+    .replace('width="6"', 'width="8"')
     .replace('Start at dawn', 'Leave early')
     .replace(
       '</w-room>',
@@ -91,13 +92,13 @@ try {
   );
   assert.deepEqual(before, await pose());
   assert.equal(await p.evaluate(() => window.marker), 123);
-  assert(await p.evaluate(()=>__wc.portals().some(p=>p.gap&&p.width===8)));
-  writeFileSync(file,edit.replace('12,-12','8,-12').replace('kind="timer"','kind="bogus"'));
-  await p.locator('[role=alert]').filter({hasText:/more/}).waitFor();
-  assert.deepEqual(await pose(),before);
-  assert(await p.evaluate(()=>__wc.widgets().includes('extra')));
-  writeFileSync(file,edit);
-  await p.locator('[role=alert]').waitFor({state:'hidden'});
+  assert(await p.evaluate(() => __wc.portals().some((p) => p.gap && p.width === 8)));
+  writeFileSync(file, edit.replace('12,-12', '8,-12').replace('kind="timer"', 'kind="bogus"'));
+  await p.locator('[role=alert]').filter({ hasText: /more/ }).waitFor();
+  assert.deepEqual(await pose(), before);
+  assert(await p.evaluate(() => __wc.widgets().includes('extra')));
+  writeFileSync(file, edit);
+  await p.locator('[role=alert]').waitFor({ state: 'hidden' });
   console.log('hot', before);
   assert.equal(fix(edit), edit.replace('wall="right">', 'wall="right" at="17,1.5">'));
   await face('extra');

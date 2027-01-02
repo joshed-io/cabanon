@@ -7,7 +7,13 @@ import { game, paused, player } from './store';
 type Preferences = { volume: number; muted: boolean };
 const defaults = { volume: 0.6, muted: false };
 const fade = 1.5;
-type Voice = { source: AudioBufferSourceNode; gain: GainNode; started: number; target: number; retired?: number };
+type Voice = {
+  source: AudioBufferSourceNode;
+  gain: GainNode;
+  started: number;
+  target: number;
+  retired?: number;
+};
 
 // Mix the head into the tail once. At the wrap the next sample is the
 // continuation of the head, with neither a timer nor a second decoder.
@@ -16,7 +22,7 @@ export function overlap(buffer: AudioBuffer) {
   for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
     const data = buffer.getChannelData(channel);
     for (let i = 0; i < count; i++) {
-      const t = (1 - Math.cos(Math.PI * i / count)) / 2;
+      const t = (1 - Math.cos((Math.PI * i) / count)) / 2;
       const end = buffer.length - count + i;
       data[end] = data[end]! * (1 - t) + data[i]! * t;
     }
@@ -25,7 +31,11 @@ export function overlap(buffer: AudioBuffer) {
 }
 
 export function roomAt(world: World, layout: Layout, zone: number) {
-  return zone === 0 ? world.hall : zone === layout.yard?.zone ? world.outside?.room : layout.plans[zone - 1]?.room;
+  return zone === 0
+    ? world.hall
+    : zone === layout.yard?.zone
+      ? world.outside?.room
+      : layout.plans[zone - 1]?.room;
 }
 
 export function roomSound(room: Room) {
@@ -47,16 +57,16 @@ class Mixer {
   current = '';
   level = 1;
   masterLevel = -1;
-  constructor(readonly worldId: string) {
+  constructor() {
     this.master.gain.value = 0;
     this.master.connect(this.context.destination);
     this.effectGain.gain.value = 0;
     this.effectGain.connect(this.context.destination);
     for (const name of ['lift', 'set-down', 'step'] as const) {
       void fetch('./sounds/' + name + '.mp3')
-        .then(r => r.arrayBuffer())
-        .then(bytes => this.context.decodeAudioData(bytes))
-        .then(buffer => this.effects.set(name, buffer))
+        .then((r) => r.arrayBuffer())
+        .then((bytes) => this.context.decodeAudioData(bytes))
+        .then((buffer) => this.effects.set(name, buffer))
         .catch(() => console.warn('Handling sound unavailable', name));
     }
   }
@@ -72,13 +82,17 @@ class Mixer {
   }
   load(id: string) {
     if (this.loads.has(id) || this.voices.has(id)) return;
-    if (!Object.hasOwn(sounds,id)) return; const url = './sounds/' + soundFile(id) + '.mp3';
+    if (!Object.hasOwn(sounds, id)) return;
+    const url = './sounds/' + soundFile(id) + '.mp3';
     const abort = new AbortController();
-    const data = fetch(url, { signal: abort.signal }).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+    const data = fetch(url, { signal: abort.signal })
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .catch(() => null);
     let decoded: Promise<AudioBuffer | null> | undefined;
-    const prepare = () => decoded ??= data.then(bytes =>
-      bytes && !abort.signal.aborted ? this.context.decodeAudioData(bytes) : null,
-    ).catch(() => null);
+    const prepare = () =>
+      (decoded ??= data
+        .then((bytes) => (bytes && !abort.signal.aborted ? this.context.decodeAudioData(bytes) : null))
+        .catch(() => null));
     this.loads.set(id, { abort, prepare });
   }
   async start(id: string) {
@@ -130,20 +144,21 @@ class Mixer {
       this.master.gain.setTargetAtTime(master, this.context.currentTime, 0.04);
     }
     // Warm up at most two neighbouring tracks, through cuts or shared edges.
-    const near=[id];
-    const distance=(p:Layout['portals'][number])=>Math.hypot(p.x-player.x,p.z-player.z);
-    const doors=layout.portals.filter(p=>p.from===zone).sort((a,b)=>distance(a)-distance(b));
-    for(const door of doors){
-      const other=roomAt(world,layout,door.to);
-      if(!other)continue;
-      const sound=roomSound(other);
-      if(!near.includes(sound))near.push(sound);
-      if(near.length===3)break;
+    const near = [id];
+    const distance = (p: Layout['portals'][number]) => Math.hypot(p.x - player.x, p.z - player.z);
+    const doors = layout.portals.filter((p) => p.from === zone).sort((a, b) => distance(a) - distance(b));
+    for (const door of doors) {
+      const other = roomAt(world, layout, door.to);
+      if (!other) continue;
+      const sound = roomSound(other);
+      if (!near.includes(sound)) near.push(sound);
+      if (near.length === 3) break;
     }
-    for (const [key, load] of this.loads) if (!near.includes(key)) {
-      load.abort.abort();
-      this.loads.delete(key);
-    }
+    for (const [key, load] of this.loads)
+      if (!near.includes(key)) {
+        load.abort.abort();
+        this.loads.delete(key);
+      }
     for (const key of near) if (key !== 'none') this.load(key);
     if (this.current !== id || this.level !== (room?.volume ?? 1)) {
       this.current = id;
@@ -157,15 +172,16 @@ class Mixer {
     if (this.voices.has(id) || id === 'none') {
       for (const key of near) if (Object.hasOwn(sounds, key)) void this.loads.get(key)?.prepare();
     }
-    for (const [key, v] of this.voices) if (v.retired !== undefined && this.context.currentTime - v.retired > 12) {
-      v.source.stop();
-      v.gain.disconnect();
-      this.voices.delete(key);
-    }
+    for (const [key, v] of this.voices)
+      if (v.retired !== undefined && this.context.currentTime - v.retired > 12) {
+        v.source.stop();
+        v.gain.disconnect();
+        this.voices.delete(key);
+      }
   }
   close() {
     this.current = '';
-    this.loads.forEach(l => l.abort.abort());
+    this.loads.forEach((l) => l.abort.abort());
     void this.context.close();
   }
 }
@@ -180,7 +196,10 @@ const routed = new WeakMap<HTMLVideoElement, MediaElementAudioSourceNode>();
 export function startFilm(video: HTMLVideoElement) {
   if (film && film !== video) film.pause();
   film = video;
-  if (!mixer) { video.muted = true; return; }
+  if (!mixer) {
+    video.muted = true;
+    return;
+  }
   if (!routed.has(video)) {
     const node = mixer.context.createMediaElementSource(video);
     node.connect(mixer.effectGain);
@@ -189,31 +208,41 @@ export function startFilm(video: HTMLVideoElement) {
   refreshSound?.();
 }
 export function stopFilm(video: HTMLVideoElement, dispose = false) {
-  if (film === video) { film = undefined; refreshSound?.(); }
+  if (film === video) {
+    film = undefined;
+    refreshSound?.();
+  }
   if (dispose) routed.get(video)?.disconnect();
 }
 let refreshSound: (() => void) | undefined;
 
 export function soundState() {
   const m = mixer;
-  return m && {
-    film: film?.dataset.id ?? null,
-    effects: { ready: m.effects.size, gain: m.effectGain.gain.value, last: m.last, ...m.played },
-    state: m.context.state, master: m.master.gain.value, current: m.current,
-    tracks: [...m.voices].map(([id,v]) => ({ id, gain: v.gain.gain.value, started: v.started,
-      elapsed: m.context.currentTime - v.started, level: v.gain.gain.value * m.master.gain.value })),
-  };
+  return (
+    m && {
+      film: film?.dataset.id ?? null,
+      effects: { ready: m.effects.size, gain: m.effectGain.gain.value, last: m.last, ...m.played },
+      state: m.context.state,
+      master: m.master.gain.value,
+      current: m.current,
+      tracks: [...m.voices].map(([id, v]) => ({
+        id,
+        gain: v.gain.gain.value,
+        started: v.started,
+        elapsed: m.context.currentTime - v.started,
+        level: v.gain.gain.value * m.master.gain.value,
+      })),
+    }
+  );
 }
 
-export function useSound(id: string | undefined, world: World, layout: Layout) {
-  const [prefs, set] = useState<Preferences | null>(id ? null : defaults);
-  const [error, fail] = useState(false);
+export function useSound(world: World, layout: Layout) {
+  const [prefs, set] = useState<Preferences | null>(defaults);
   const latest = useRef({ world, layout, prefs });
   latest.current = { world, layout, prefs };
   useEffect(() => {
-    let alive = true;
     // Decode the short effects on entry. Start ambience on the first gesture.
-    if (window.AudioContext) mixer = new Mixer(id ?? '');
+    if (window.AudioContext) mixer = new Mixer();
     function update() {
       const { world, layout, prefs } = latest.current;
       if (mixer?.activated && prefs && !document.hidden) mixer.update(world, layout, prefs);
@@ -235,7 +264,6 @@ export function useSound(id: string | undefined, world: World, layout: Layout) {
     const timer = setInterval(update, 500);
     const unsubscribe = game.subscribe(update);
     return () => {
-      alive = false;
       clearInterval(timer);
       unsubscribe();
       window.removeEventListener('keydown', unlock, true);
@@ -246,9 +274,9 @@ export function useSound(id: string | undefined, world: World, layout: Layout) {
       mixer?.close();
       mixer = undefined;
     };
-  }, [id]);
+  }, []);
   useEffect(() => {
     if (prefs && mixer?.activated) mixer.update(world, layout, prefs);
   }, [prefs, world, layout]);
-  return {prefs,error,change:set};
+  return { prefs, change: set };
 }

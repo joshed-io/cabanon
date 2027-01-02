@@ -1,4 +1,4 @@
-import {lines} from '../../prose.mjs';
+import { lines } from '../../prose.mjs';
 // Keep authored lines separate. Measure styled words at the actual canvas
 // font, never using platform font metrics to decide a physical footprint.
 export function letter(
@@ -67,7 +67,11 @@ export function letter(
   let used = layout.used;
   if (used > height || text.length > 2048) {
     while (rows.length && used + px * 1.2 > height) used -= rows.pop()!.height;
-    rows.push({ words: [{ font: 'bold ' + px + 'px ' + family, x: 0, text: '…' }], width: px, height: px * 1.2 });
+    rows.push({
+      words: [{ font: 'bold ' + px + 'px ' + family, x: 0, text: '…' }],
+      width: px,
+      height: px * 1.2,
+    });
     used += px * 1.2;
   }
   ctx.textAlign = 'left';
@@ -83,9 +87,19 @@ export function letter(
   }
 }
 
-// Titles are literal, even when the writing underneath is Markdown.
+// Titles are literal, even when the prose below uses emphasis.
 // Measure in face units so the same words fit in Retro and Smooth.
-export function title(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, width: number, height: number, max = 14, min = 6, wrapAll = false) {
+export function title(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  max = 14,
+  min = 6,
+  wrapAll = false,
+) {
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -132,7 +146,9 @@ export function title(ctx: CanvasRenderingContext2D, text: string, x: number, y:
         lines.push(chars.join('') + '…');
       } else lines.push(last.length ? last.join(' ') + ' …' : '…');
     }
-    lines.forEach((s, i) => ctx.fillText(s, x + width / 2, y + height / 2 + (i - (lines.length - 1) / 2) * lh));
+    lines.forEach((s, i) =>
+      ctx.fillText(s, x + width / 2, y + height / 2 + (i - (lines.length - 1) / 2) * lh),
+    );
     break;
   }
   ctx.restore();

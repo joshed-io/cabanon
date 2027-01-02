@@ -125,4 +125,3 @@ function fill(root: THREE.Object3D, out: THREE.Mesh, boxes: THREE.Mesh[]): void 
   out.visible = boxes.length > 0;
   PIECES.set(out, pieces);
 }
-

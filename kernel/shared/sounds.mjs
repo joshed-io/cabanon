@@ -9,11 +9,13 @@ export const sounds = {
   strings: 'Low strings swelling in overlapping chords',
   flute: 'A single high melody in short phrases',
 };
-export const soundChoices = Object.entries(sounds).map(([id, description]) => id + ' — ' + description).join('; ')
-  + '; none — silence, or an uploaded sound id from this world';
+export const soundChoices =
+  Object.entries(sounds)
+    .map(([id, description]) => id + ' — ' + description)
+    .join('; ') + '; none — silence, or an uploaded sound id from this world';
 
 // Keep old snapshots, clients and public MP3 URLs working. Resolve before
 // looking up a voice so the same sound never competes with its alias.
 const aliases = { room: 'keys', hall: 'piano', yard: 'birds' };
-export const resolveSound = id => Object.hasOwn(aliases, id) ? aliases[id] : id;
-export const soundFile = name => Object.keys(aliases).find(id => aliases[id] === name) ?? name;
+export const resolveSound = (id) => (Object.hasOwn(aliases, id) ? aliases[id] : id);
+export const soundFile = (name) => Object.keys(aliases).find((id) => aliases[id] === name) ?? name;

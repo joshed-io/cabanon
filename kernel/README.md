@@ -19,3 +19,18 @@ See [FORMAT.md](FORMAT.md) to write a document. Only `pnpm kernel check --fix pa
 To replay the museum, run walk on museum.html and use the repository README’s museum commands with `node kernel/play.mjs` in place of `pnpm play` for the three read-only routes. Set PLAYWRIGHT_MODULE to the path to Playwright as in the repository README. Use `GAME_URL=http://127.0.0.1:4173 node scripts/draw-calls.mjs --demo --budget` for the same cost check. The boundary check in bundle.mjs checks the emitted module list and service URLs on every build.
 
 Run `node kernel/walk-check.mjs` from the root with PLAYWRIGHT_MODULE set for a browser regression check. It edits a disposable copy of the tour, opens Library and writes local evidence under shots/. The test uses two temporary loopback ports and closes them on completion.
+
+## Walking the free plan
+
+From the repository root, with PLAYWRIGHT_MODULE set, these walks start and stop their own loopback server.
+
+```sh
+node kernel/play.mjs tour
+node kernel/stress.mjs > /tmp/arcade.html
+node kernel/play.mjs stress-plan /tmp/arcade.html
+pnpm exec tsc -p kernel
+```
+
+The tour starts at the river path via M. Walk east into the winter garden, back to the wide opening, north through it, east through both galleries and south to the bridge. The replay compares four views with culling on and off, checks map and fragment arrivals, and walks upstairs and back. The stress walk samples twelve directions from twelve spots among 39 bays opening directly onto one long hall. Both count WebGL calls in Retro and check the peak against 100. In the console, use `__wc.plan()`, `__wc.portals()`, `__wc.cull(false)` and `__wc.cullStats()`. Depth counts zones on a traversal path including the current room and any visible yard. Intervals narrow horizontally through both ends of a cut. The frustum tests its height. An active path cannot revisit a room.
+
+The checker and scene both use plan.mjs. Its automatic layout is confined to shared/plan.mjs. Document metres become two-metre cells at the parser boundary for rectangles and cut spans. Piece centres and the scene's directed portals stay in metres. Only the snapshot conversion understands the museum’s former hall coordinates. The reader and its checks own the scene under src/ and shared/ here. Public media, the snapshot conversion script, the parent play harness and toolchain still live in the parent checkout.

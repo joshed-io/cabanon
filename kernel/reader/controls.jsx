@@ -1,4 +1,4 @@
-import {baseWidth} from "../parse.mjs";
+import { baseWidth } from '../parse.mjs';
 import { useEffect, useState } from 'react';
 import { game, useGame, paused } from '../src/game/store';
 import { useGameContext } from '../src/game/context';
@@ -22,10 +22,10 @@ function inspect(t) {
     url.href,
     p.room,
     p.surface === 'floor' ? 'floor' : p.surface + ' wall',
-    p.x.toFixed(1) + (p.surface==="floor"?" m right":" m from the left"),
-    p.y.toFixed(1) + " m" + (p.surface === 'floor' ? ' in' : ' up'),
-    (baseWidth(t.kind,t.content,t.look)*p.size).toFixed(1)+" m wide",
-    ...(p.surface==="floor"?["turn "+p.turn]:[]),
+    p.x.toFixed(1) + (p.surface === 'floor' ? ' m right' : ' m from the left'),
+    p.y.toFixed(1) + ' m' + (p.surface === 'floor' ? ' in' : ' up'),
+    (baseWidth(t.kind, t.content, t.look) * p.size).toFixed(1) + ' m wide',
+    ...(p.surface === 'floor' ? ['turn ' + p.turn] : []),
   ].join(', ');
   const show = (message) => window.dispatchEvent(new CustomEvent('inspected', { detail: message + value }));
   show('');
@@ -39,7 +39,10 @@ export function actionKey(e) {
   if (e.code === 'KeyM') game.set({ mapOpen: true });
   else if (e.code === 'KeyV') game.set({ soundOpen: true });
   else if (e.code === 'KeyI' && game.get().target) inspect(game.get().target);
-  else if (e.code === 'KeyE' || (['Enter', 'Space'].includes(e.code) && !(e.target instanceof HTMLButtonElement)))
+  else if (
+    e.code === 'KeyE' ||
+    (['Enter', 'Space'].includes(e.code) && !(e.target instanceof HTMLButtonElement))
+  )
     interact();
   else return false;
   return true;
@@ -213,7 +216,7 @@ export function PieceDialog({ widget: w, room }) {
       {w.kind === 'video' && (
         <>
           <video controls style={{ maxWidth: '100%' }} src={c.url} />
-          <Prose text={c.caption}/>
+          <Prose text={c.caption} />
         </>
       )}
       {c.items?.map((i) => (

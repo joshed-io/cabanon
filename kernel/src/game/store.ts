@@ -6,7 +6,7 @@ import type { Widget } from '../world/schema';
 // every frame, so it's a plain object nobody subscribes to; the rest changes
 // rarely and re-renders whoever reads it.
 
-const idle = {crossing:null,soundOpen:false};
+const idle = { crossing: null, soundOpen: false };
 export type GameState = {
   crossing: { route: NonNullable<Widget['route']>; phase: 'out' | 'move' | 'in' } | null;
   soundOpen: boolean;
@@ -55,4 +55,3 @@ export const player = { x: 0, z: 0, yaw: 0, pitch: 0 };
 
 /** Every object in the scene that can be looked at and used, by widget id. */
 export const interactables = new Map<string, THREE.Object3D>();
-

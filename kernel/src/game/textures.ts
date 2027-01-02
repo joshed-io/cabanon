@@ -728,19 +728,6 @@ export function fitText(ctx: Ctx, text: string, maxW: number, maxH: number, size
   return { px, lh, lines: wrapText(ctx, text, maxW, Math.max(1, Math.floor(maxH / lh))) };
 }
 
-/** Markdown as plain words, for text painted on something in a room. */
-export function plainText(markdown: string): string {
-  return markdown
-    .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
-    .replace(/^\s*[-*+]\s+/gm, '• ')
-    .replace(/^\s*>\s?/gm, '')
-    .replace(/(\*\*|__|\*|_|`|~~)/g, '')
-    .replace(/[ \t]+/g, ' ')
-    .trim();
-}
-
 /** Dark ink on a light ground, light ink on a dark one. */
 export function inkOn(hex: string, dark = '#2b2118', light = '#f6ecd4'): string {
   const n = parseInt(hex.slice(1), 16);

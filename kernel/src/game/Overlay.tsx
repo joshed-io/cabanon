@@ -25,8 +25,8 @@ export function whereIs(layout: Layout, p: Placement): string {
   return place ? `${zoneName(layout, p.zone)} · ${place}` : zoneName(layout, p.zone);
 }
 
-export function Hud({ onExit }: { onExit: () => void }) {
-  const { world, layout, source } = useGameContext();
+export function Hud() {
+  const { world, layout } = useGameContext();
   const target = useGame((s) => s.target);
   const zone = useGame((s) => s.zone);
   const busy = useGame((s) => s.open !== null || s.mapOpen || s.soundOpen);
@@ -35,10 +35,14 @@ export function Hud({ onExit }: { onExit: () => void }) {
     <div className="hud">
       <div className="hud-top">
         <span className="where">
-          {<><b>{world.name}</b> › {zoneName(layout, zone)}</>}
+          {
+            <>
+              <b>{world.name}</b> › {zoneName(layout, zone)}
+            </>
+          }
         </span>
         <span className="hud-buttons">
-          <button onClick={() => window.dispatchEvent(new Event("reader-clear"))}>Clear reading data</button>
+          <button onClick={() => window.dispatchEvent(new Event('reader-clear'))}>Clear reading data</button>
           <button onClick={() => game.set({ mapOpen: true })} title="Map (M)">
             Map <kbd>M</kbd>
           </button>
@@ -56,11 +60,10 @@ export function Hud({ onExit }: { onExit: () => void }) {
               {full ? 'Exit full screen' : 'Full screen'} <kbd>F</kbd>
             </button>
           )}
-          
         </span>
       </div>
       {!busy && <div className="crosshair" data-on={target ? 'true' : 'false'} />}
-      {!busy && <KeyBar full={full} />}
+      {!busy && <KeyBar />}
     </div>
   );
 }
@@ -70,15 +73,17 @@ export function Modal() {
   const widget = useGame((s) => s.open);
   if (!widget) return null;
   const placement = layout.placements.find((p) => p.widget.id === widget.id);
-  return placement ? <PieceDialog key={widget.id} widget={widget} zone={placement.zone} room={zoneName(layout, placement.zone)} /> : null;
+  return placement ? (
+    <PieceDialog key={widget.id} widget={widget} room={zoneName(layout, placement.zone)} />
+  ) : null;
 }
 
 /** The floor plan from above, and what needs attention. Click a room to go to its door, or a flagged widget to stand in front of it. */
 export function MapOverlay({ travel }: { travel: (trip: { landing: string; room: string }) => void }) {
-  const { layout, world, source } = useGameContext();
+  const { layout, world } = useGameContext();
   const open = useGame((s) => s.mapOpen);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const S = Math.max(8, Math.min(44, Math.floor(Math.min(1000 / layout.cols, 560 / layout.rows))));
+  const S = Math.max(2, Math.min(44, Math.floor(Math.min(1000 / layout.cols, 560 / layout.rows))));
   // Drawn at the screen's own resolution, so the names on it are as sharp as the page's text.
   const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
   const flagged = useMemo(
@@ -108,7 +113,12 @@ export function MapOverlay({ travel }: { travel: (trip: { landing: string; room:
           const g = yard?.ground[i] ?? 0;
           if (g) {
             // The yard in its ground's colour; the path and the porch in theirs.
-            ctx.fillStyle = g === GROUND.path ? yard!.style.pathColour : g === GROUND.porch ? '#8a6a48' : yard!.style.groundColour;
+            ctx.fillStyle =
+              g === GROUND.path
+                ? yard!.style.pathColour
+                : g === GROUND.porch
+                  ? '#8a6a48'
+                  : yard!.style.groundColour;
             ctx.globalAlpha = g === GROUND.grass ? 0.4 : 0.75;
             ctx.fillRect(cx * S, cz * S, S, S);
             continue;
@@ -149,7 +159,16 @@ export function MapOverlay({ travel }: { travel: (trip: { landing: string; room:
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = `bold ${Math.max(10, Math.min(14, S * 0.6))}px ${font}`;
-      for (const plan of [{x0:layout.hall.cx0,z0:layout.hall.cz0,w:layout.hall.len,d:layout.hall.rows,room:world.hall},...layout.plans]) {
+      for (const plan of [
+        {
+          x0: layout.hall.cx0,
+          z0: layout.hall.cz0,
+          w: layout.hall.len,
+          d: layout.hall.rows,
+          room: world.hall,
+        },
+        ...layout.plans,
+      ]) {
         const x = (plan.x0 + plan.w / 2) * S;
         const y = (plan.z0 + plan.d / 2) * S;
         ctx.fillStyle = 'rgba(20,14,10,0.78)';
@@ -187,7 +206,8 @@ export function MapOverlay({ travel }: { travel: (trip: { landing: string; room:
     const rect = e.currentTarget.getBoundingClientRect();
     const cx = Math.floor(((e.clientX - rect.left) / rect.width) * layout.cols);
     const cz = Math.floor(((e.clientY - rect.top) / rect.height) * layout.rows);
-    const z = cx >= 0 && cz >= 0 && cx < layout.cols && cz < layout.rows ? layout.zone[cz * layout.cols + cx]! : -1;
+    const z =
+      cx >= 0 && cz >= 0 && cx < layout.cols && cz < layout.rows ? layout.zone[cz * layout.cols + cx]! : -1;
     if (z >= 0) visit(z);
   };
   const visit = (z: number) => {
@@ -202,24 +222,44 @@ export function MapOverlay({ travel }: { travel: (trip: { landing: string; room:
     game.set({ mapOpen: false });
   };
   return (
-    <Dialog className="map" label="Map" context="Map" title={world.name} shortcut="M" onClose={() => game.set({ mapOpen: false })}>
+    <Dialog
+      className="map"
+      label="Map"
+      context="Map"
+      title={world.name}
+      shortcut="M"
+      onClose={() => game.set({ mapOpen: false })}
+    >
       <section>
         <h3>Go to a room</h3>
-        {world.destinations.map(rooms => {
+        {world.destinations.map((rooms) => {
           const hall = rooms[0]!;
           const here = hall.id === world.hall.id;
-          return <div key={hall.id}>
-            {world.destinations.length > 1 && <h4>Floor {hall.floor ?? 1}{here && ' · You are here'}</h4>}
-            <div className="destinations">
-              {rooms.map((room, zone) => (
-                <button key={room.id} title={room.kind === 'yard' ? undefined : 'Wall height ' + (room.height ?? 3) + ' m'} onClick={() => {
-                  if (here) return visit(zone);
-                  travel({ landing: hall.id, room: room.id });
-                  game.set({ mapOpen: false, target: null });
-                }}>{room.name}</button>
-              ))}
+          return (
+            <div key={hall.id}>
+              {world.destinations.length > 1 && (
+                <h4>
+                  Floor {hall.floor ?? 1}
+                  {here && ' · You are here'}
+                </h4>
+              )}
+              <div className="destinations">
+                {rooms.map((room, zone) => (
+                  <button
+                    key={room.id}
+                    title={room.kind === 'yard' ? undefined : 'Wall height ' + (room.height ?? 3) + ' m'}
+                    onClick={() => {
+                      if (here) return visit(zone);
+                      travel({ landing: hall.id, room: room.id });
+                      game.set({ mapOpen: false, target: null });
+                    }}
+                  >
+                    {room.name}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>;
+          );
         })}
       </section>
       <canvas

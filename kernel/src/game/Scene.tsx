@@ -21,7 +21,13 @@ const Effects = lazy(() => import('./Effects'));
 
 export { FOG };
 
-export type SurfaceMesh = { glass: boolean; kind: import('./geometry').SurfaceKind; key: string; geometry: THREE.BufferGeometry; map: THREE.Texture };
+export type SurfaceMesh = {
+  glass: boolean;
+  kind: import('./geometry').SurfaceKind;
+  key: string;
+  geometry: THREE.BufferGeometry;
+  map: THREE.Texture;
+};
 
 /** Walls, floors and ceilings, one mesh per zone, style and kind, by zone. Built once for the layout; `Surfaces` draws one zone's. */
 function useSurfaces(layout: Layout): Map<number, SurfaceMesh[]> {
@@ -34,7 +40,13 @@ function useSurfaces(layout: Layout): Map<number, SurfaceMesh[]> {
       geometry.setAttribute('uv', new THREE.Float32BufferAttribute(s.uvs, 2));
       geometry.setIndex(s.indices);
       const list = byZone.get(s.zone) ?? [];
-      list.push({ glass: s.kind === 'ceiling' && s.style.ceiling === 'laylight', kind: s.kind, key: `${s.style.key}/${s.kind}`, geometry, map: styleTextures(s.style)[s.kind] });
+      list.push({
+        glass: s.kind === 'ceiling' && s.style.ceiling === 'laylight',
+        kind: s.kind,
+        key: `${s.style.key}/${s.kind}`,
+        geometry,
+        map: styleTextures(s.style)[s.kind],
+      });
       byZone.set(s.zone, list);
     }
     return byZone;
@@ -100,21 +112,25 @@ function Lamps({ layout, depth, phase }: { layout: Layout; depth: boolean; phase
     const ceilingLamp = (zone: number) => {
       const top = layout.ceilings[zone]!;
       const glass = layout.styles[zone]!.ceiling === 'laylight';
-      return { top, glass, y: glass ? top - .3 : LAMP_Y + (top - WALL_H) * 0.6 };
+      return { top, glass, y: glass ? top - 0.3 : LAMP_Y + (top - WALL_H) * 0.6 };
     };
     for (const p of layout.plans) {
       const light = LIGHT[p.room.style.light];
-      const cols=Math.ceil(p.w/5),rows=Math.ceil(p.d/5);
-      const w=p.w/cols,d=p.d/rows;
-      for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)out.push({
-        ...ceilingLamp(p.zone),
-        key: `room-${p.zone}-${i}-${j}`,
-        x: (p.x0 + (i+.5)*w) * CELL,
-        z: (p.z0 + (j+.5)*d) * CELL,
-        reach: Math.hypot(w,d) * CELL * 0.8 + 4,
-        power: (2.1 + Math.sqrt(w*d) * 0.22) * light.k,
-        color: light.color,
-      });
+      const cols = Math.ceil(p.w / 5),
+        rows = Math.ceil(p.d / 5);
+      const w = p.w / cols,
+        d = p.d / rows;
+      for (let i = 0; i < cols; i++)
+        for (let j = 0; j < rows; j++)
+          out.push({
+            ...ceilingLamp(p.zone),
+            key: `room-${p.zone}-${i}-${j}`,
+            x: (p.x0 + (i + 0.5) * w) * CELL,
+            z: (p.z0 + (j + 0.5) * d) * CELL,
+            reach: Math.hypot(w, d) * CELL * 0.8 + 4,
+            power: (2.1 + Math.sqrt(w * d) * 0.22) * light.k,
+            color: light.color,
+          });
     }
     // Along the hall, one lamp every three cells.
     const { hall } = layout;
@@ -126,7 +142,7 @@ function Lamps({ layout, depth, phase }: { layout: Layout; depth: boolean; phase
           ...ceilingLamp(0),
           key: `hall-${band}-${cx}`,
           x: cellCentre(cx),
-          z: (hall.cz0 + hall.rows * (band + .5) / bands) * CELL,
+          z: (hall.cz0 + (hall.rows * (band + 0.5)) / bands) * CELL,
           reach: 12,
           power: 2.3 * LIGHT[layout.styles[0]!.light].k,
           color: LIGHT[layout.styles[0]!.light].color,
@@ -266,10 +282,25 @@ function Things({
 }) {
   const style = layout.styles[zone]!;
   // Doors and frame mouldings share the room bake. Faces keep their own images.
-  const sharedBake = layout.placements.filter(p => p.zone === zone && (p.widget.kind === 'door' || p.widget.kind === 'painting' || p.widget.kind === 'gallery' || p.widget.kind === 'video'));
-  return (<> <Surfaces meshes={surfaces.get(zone)} />
+  const sharedBake = layout.placements.filter(
+    (p) =>
+      p.zone === zone &&
+      (p.widget.kind === 'door' ||
+        p.widget.kind === 'painting' ||
+        p.widget.kind === 'gallery' ||
+        p.widget.kind === 'video'),
+  );
+  return (
+    <>
+      {' '}
+      <Surfaces meshes={surfaces.get(zone)} />
       {layout.placements
-        .filter((p) => p.zone === zone && !sharedBake.includes(p) && (p.widget.flag || (!p.widget.decor && p.widget.type !== 'table')))
+        .filter(
+          (p) =>
+            p.zone === zone &&
+            !sharedBake.includes(p) &&
+            (p.widget.flag || (!p.widget.decor && p.widget.type !== 'table')),
+        )
         .map((p) => (
           <Item key={p.widget.id} x={p.x} z={p.z} r={1.4 * p.widget.place.size}>
             <WidgetView p={p} source={source} style={layout.styles[p.zone]!} glow={depth} />
@@ -277,7 +308,7 @@ function Things({
         ))}
       <Inside>
         <Bake>
-          {sharedBake.map(p => (
+          {sharedBake.map((p) => (
             <Item key={p.widget.id} x={p.x} z={p.z} r={1.4 * p.widget.place.size}>
               <WidgetView p={p} source={source} style={style} glow={depth} />
             </Item>
@@ -302,7 +333,15 @@ function Things({
  * `depth` adds what makes a room read as a space: shadows from the nearest
  * lamps, shading where surfaces meet, and a glow around each lamp.
  */
-export function Scene({ layout, source, depth = false }: { layout: Layout; source: Source; depth?: boolean }) {
+export function Scene({
+  layout,
+  source,
+  depth = false,
+}: {
+  layout: Layout;
+  source: Source;
+  depth?: boolean;
+}) {
   const { phase, now } = usePhase(layout.yard?.sky);
 
   const surfaces = useSurfaces(layout);
@@ -327,14 +366,34 @@ export function Scene({ layout, source, depth = false }: { layout: Layout; sourc
       )}
       <Lamps layout={layout} depth={depth} phase={phase} />
       <Markers />
-      <DoorSigns layout={layout} lit={(plan) => plan.room.widgets.some((w) => attentionOf(w) !== null)} glow={depth} />
+      <DoorSigns
+        layout={layout}
+        lit={(plan) => plan.room.widgets.some((w) => attentionOf(w) !== null)}
+        glow={depth}
+      />
       {layout.yard && (
         <Outdoors layout={layout}>
-          <Things layout={layout} zone={layout.yard.zone} source={source} depth={depth} phase={phase} surfaces={surfaces} />
+          <Things
+            layout={layout}
+            zone={layout.yard.zone}
+            source={source}
+            depth={depth}
+            phase={phase}
+            surfaces={surfaces}
+          />
         </Outdoors>
       )}
       <Rooms layout={layout}>
-        {(zone) => <Things layout={layout} zone={zone} source={source} depth={depth} phase={phase} surfaces={surfaces} />}
+        {(zone) => (
+          <Things
+            layout={layout}
+            zone={zone}
+            source={source}
+            depth={depth}
+            phase={phase}
+            surfaces={surfaces}
+          />
+        )}
       </Rooms>
       {depth && (
         <Suspense fallback={null}>

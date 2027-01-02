@@ -11,7 +11,11 @@ function boundary() {
       for (const f of Object.values(bundle))
         if (f.type === 'chunk') {
           for (const path of Object.keys(f.modules))
-            if (path.startsWith('/') && !path.startsWith(resolve(root,'..')+'/') && !path.includes('node_modules'))
+            if (
+              path.startsWith('/') &&
+              !path.startsWith(resolve(root, '..') + '/') &&
+              !path.includes('node_modules')
+            )
               throw Error('Distribution dependency ' + path);
           if (f.code.replaceAll('https://docs.pmnd.rs/react-three-fiber/api/', '').includes('/api/'))
             throw Error('Distribution URL in ' + f.fileName);

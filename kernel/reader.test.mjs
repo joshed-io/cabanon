@@ -30,12 +30,20 @@ test('reader choices follow stable ids and disappear with them', () => {
     'minutes:pause': 9,
   });
 });
-import {readdirSync} from 'node:fs';
-import {resolve,dirname} from 'node:path';
-test('reader source imports stay inside kernel',()=>{
- for(const file of readdirSync('.',{recursive:true}).filter(p=>!p.includes('node_modules') && /\.(mjs|jsx|tsx?)$/.test(p))){
- for(const [,path] of readFileSync(file,'utf8').matchAll(/(?:from\s*|import\s*\(?\s*)['"](\.[^'"]+)/g)){
- assert.doesNotMatch(resolve(dirname(file),path),new RegExp('^'+resolve('..')+'/(src|server|worker|shared)/'),file)
- }
- }
-})
+import { readdirSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+test('reader source imports stay inside kernel', () => {
+  for (const file of readdirSync('.', { recursive: true }).filter(
+    (p) => !p.includes('node_modules') && /\.(mjs|jsx|tsx?)$/.test(p),
+  )) {
+    for (const [, path] of readFileSync(file, 'utf8').matchAll(
+      /(?:from\s*|import\s*\(?\s*)['"](\.[^'"]+)/g,
+    )) {
+      assert.doesNotMatch(
+        resolve(dirname(file), path),
+        new RegExp('^' + resolve('..') + '/(src|server|worker|shared)/'),
+        file,
+      );
+    }
+  }
+});

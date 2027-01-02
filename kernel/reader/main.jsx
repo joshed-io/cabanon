@@ -106,7 +106,11 @@ function Reader({ model }) {
     };
   }, [world, model]);
   useEffect(() => {
-    if (!trip.landing || (!trip.custom && game.get().crossing) || (!location.hash && !trip.custom && !trip.id))
+    if (
+      !trip.landing ||
+      (!trip.custom && game.get().crossing) ||
+      (!location.hash && !trip.custom && !trip.id)
+    )
       return;
     let attempts = 0;
     const timer = setInterval(() => {
@@ -154,7 +158,8 @@ async function refresh() {
     if (!response.ok) throw Error(source);
     if (source === previous) return;
     const next = parse(source);
-    if (Array.isArray(next)) throw Error(next[0]+(next.length>1?' (+'+(next.length-1)+' more)':''));
+    if (Array.isArray(next))
+      throw Error(next[0] + (next.length > 1 ? ' (+' + (next.length - 1) + ' more)' : ''));
     state = prune(next, state);
     save({});
     previous = source;

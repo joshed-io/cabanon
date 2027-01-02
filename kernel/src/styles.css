@@ -333,3 +333,10 @@ button.danger { border-color: var(--bad); color: var(--bad); }
 [data-paper=banner] { background:#efe6cf; border-block:3px solid #906640 }
 [data-paper=chalk] { background:#27302c; color:#eef2e6 }
 [data-paper=neon] { background:#17141c; color:#ff6fae; text-shadow:0 0 4px }
+
+/* Keep the plan beside the destinations on short desktop screens. */
+@media (min-width: 760px) {
+  .panel.map .panel-body { grid-template-columns: minmax(230px, 32%) minmax(0, 1fr); align-items: start; }
+  .panel.map canvas { position: sticky; top: 0; max-height: 65dvh; width: auto !important; }
+  .panel.map .attention { grid-column: 1; }
+}

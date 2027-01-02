@@ -3,7 +3,16 @@ import { useGameContext } from './context';
 import { useLayoutEffect, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { EYE_H, enteringDoor, doorArrival, carryOver, slide, zoneAt, type Layout, type Placement } from '../world/layout';
+import {
+  EYE_H,
+  enteringDoor,
+  doorArrival,
+  carryOver,
+  slide,
+  zoneAt,
+  type Layout,
+  type Placement,
+} from '../world/layout';
 import { REACH, pick } from './picking';
 import { game, interactables, paused, player } from './store';
 import { isFullscreen, toggleFullscreen } from './fullscreen';
@@ -39,13 +48,18 @@ export function poseFacing(
   const x = p.x + Math.sin(p.rotY) * distance;
   const z = p.z + Math.cos(p.rotY) * distance;
   // The room bake leaves only the plate in a door's local bounds. Aim at the leaf.
-  if (p.widget.kind === 'door') aim = {x:p.x, y:p.y, z:p.z};
+  if (p.widget.kind === 'door') aim = { x: p.x, y: p.y, z: p.z };
   if (aim) {
     const dx = aim.x - x;
     const dz = aim.z - z;
     return { x, z, yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(aim.y - EYE_H, Math.hypot(dx, dz)) };
   }
-  return { x, z, yaw: Math.atan2(-(p.x - x), -(p.z - z)), pitch: p.mount === 'table' ? -0.4 : p.mount === 'floor' ? -0.25 : 0 };
+  return {
+    x,
+    z,
+    yaw: Math.atan2(-(p.x - x), -(p.z - z)),
+    pitch: p.mount === 'table' ? -0.4 : p.mount === 'floor' ? -0.25 : 0,
+  };
 }
 
 /** True while the person is typing in a field, where E is a letter and not a command. */
@@ -57,12 +71,22 @@ const typing = (e: KeyboardEvent): boolean => {
 /** Where a game opens, given its layout: a saved spot, or null for the hall's start. */
 export type StartAt = (layout: Layout) => { x: number; z: number; yaw: number; pitch: number } | null;
 
-export function Player({ layout, start, destination, onExit }: { layout: Layout; destination?: string; start?: StartAt; onExit: () => void }) {
+export function Player({
+  layout,
+  start,
+  destination,
+  onExit,
+}: {
+  layout: Layout;
+  destination?: string;
+  start?: StartAt;
+  onExit: () => void;
+}) {
   const exit = useRef(onExit);
   exit.current = onExit;
-  const { source, world } = useGameContext();
+  const { world } = useGameContext();
   const { camera, gl, scene } = useThree();
-  const freePointer = useRef<{x: number; y: number} | null>(null);
+  const freePointer = useRef<{ x: number; y: number } | null>(null);
   const keys = useRef(new Set<string>());
   const raycaster = useMemo(() => {
     const r = new THREE.Raycaster();
@@ -70,8 +94,8 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
     return r;
   }, []);
   const byId = useMemo(() => new Map(layout.placements.map((p) => [p.widget.id, p])), [layout]);
-  const doors = useMemo(() => layout.placements.filter(p => p.widget.route), [layout]);
-  const arrival = useRef<{ id:string; distance:number } | null>(null);
+  const doors = useMemo(() => layout.placements.filter((p) => p.widget.route), [layout]);
+  const arrival = useRef<{ id: string; distance: number } | null>(null);
   const step = useRef(0);
   const aimed = useRef<{ view: number; layout: Layout | null; frames: number; id: string | null }>({
     view: NaN,
@@ -87,8 +111,10 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
     const prev = before.current;
     before.current = layout;
     if (prev && prev.hallId !== layout.hallId) {
-      const entry = layout.plans.find(p => p.room.id === destination)?.entry ??
-        (destination === world.outside?.room.id ? layout.yard?.entry : undefined) ?? layout.spawn;
+      const entry =
+        layout.plans.find((p) => p.room.id === destination)?.entry ??
+        (destination === world.outside?.room.id ? layout.yard?.entry : undefined) ??
+        layout.spawn;
       Object.assign(player, entry, { pitch: 0 });
       game.set({ zone: zoneAt(layout, entry.x, entry.z), target: null });
       return;
@@ -149,7 +175,7 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
         }
         return;
       }
-      if (actionKey(e, source)) {
+      if (actionKey(e)) {
         e.preventDefault();
         return;
       }
@@ -225,7 +251,7 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
       document.removeEventListener('webkitfullscreenchange', fullscreen);
       canvas.removeEventListener('click', click);
     };
-  }, [gl, source]);
+  }, [gl]);
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.1);
@@ -234,19 +260,26 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
     const crossing = game.get().crossing;
     if (crossing) {
       k.clear();
-      if (crossing.phase === 'move' && (crossing.route.landing === layout.hallId ||
-          !world.destinations.some(group => group[0]?.id === crossing.route.landing))) {
+      if (
+        crossing.phase === 'move' &&
+        (crossing.route.landing === layout.hallId ||
+          !world.destinations.some((group) => group[0]?.id === crossing.route.landing))
+      ) {
         const door = byId.get(crossing.route.id);
         if (door) {
           Object.assign(player, doorArrival(layout, door));
-          arrival.current = { id: door.widget.id, distance: Math.hypot(player.x-door.x, player.z-door.z) };
+          arrival.current = {
+            id: door.widget.id,
+            distance: Math.hypot(player.x - door.x, player.z - door.z),
+          };
         }
         game.set({ crossing: { ...crossing, phase: 'in' } });
       }
     } else if (!paused()) {
       if (k.has('ArrowLeft')) player.yaw += TURN * dt;
       if (k.has('ArrowRight')) player.yaw -= TURN * dt;
-      const forward = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
+      const forward =
+        (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
       const strafe = (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0);
       if (forward || strafe) {
         const speed = (k.has('ShiftLeft') || k.has('ShiftRight') ? RUN : WALK) * dt;
@@ -263,14 +296,19 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
         if (arrival.current) {
           const last = byId.get(arrival.current.id);
           // An arrival pushed aside by furniture is already clear of the door.
-          if (!last || Math.hypot(player.x-last.x,player.z-last.z) >= Math.min(arrival.current.distance, 1) + .15)
+          if (
+            !last ||
+            Math.hypot(player.x - last.x, player.z - last.z) >= Math.min(arrival.current.distance, 1) + 0.15
+          )
             arrival.current = null;
         }
         if (forward > 0 && !strafe) {
           const zone = zoneAt(layout, player.x, player.z);
-          const door = doors.find(p => p.zone === zone && p.widget.id !== arrival.current?.id && enteringDoor(p, player));
+          const door = doors.find(
+            (p) => p.zone === zone && p.widget.id !== arrival.current?.id && enteringDoor(p, player),
+          );
           if (door?.widget.route) {
-            game.set({ crossing: {route:door.widget.route, phase:'out'}, target:null });
+            game.set({ crossing: { route: door.widget.route, phase: 'out' }, target: null });
             return;
           }
         }
@@ -286,15 +324,25 @@ export function Player({ layout, start, destination, onExit }: { layout: Layout;
     if (!paused() && !crossing) {
       // What the centre square is on, if it's a widget in the room the player is in (picking.ts).
       // Picked again when the view moves, and twice a second anyway in case something in the room did.
-      const view = camera.position.x + camera.position.y * 7 + camera.position.z * 13 + player.yaw * 17 + player.pitch * 19;
+      const view =
+        camera.position.x +
+        camera.position.y * 7 +
+        camera.position.z * 13 +
+        player.yaw * 17 +
+        player.pitch * 19;
       const last = aimed.current;
       if (last.view !== view || last.layout !== layout || ++last.frames > 30) {
         // A moved piece can be picked before the renderer updates its transform.
         if (last.layout !== layout) scene.updateMatrixWorld();
         camera.updateMatrixWorld();
         raycaster.setFromCamera(centre, camera);
-        const id = pick(raycaster, scene, interactables, (wid) => byId.get(wid)?.zone === zone,
-          (wid) => byId.get(wid)?.mount === 'wall');
+        const id = pick(
+          raycaster,
+          scene,
+          interactables,
+          (wid) => byId.get(wid)?.zone === zone,
+          (wid) => byId.get(wid)?.mount === 'wall',
+        );
         aimed.current = { view, layout, frames: 0, id };
       }
       const id = aimed.current.id;

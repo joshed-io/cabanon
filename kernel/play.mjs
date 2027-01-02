@@ -17,4 +17,5 @@ registerHooks({
     };
   },
 });
-await import('../scripts/play.mjs');
+if (['tour', 'stress-plan'].includes(process.argv[2])) await import('./plan-walk.mjs');
+else await import('../scripts/play.mjs');

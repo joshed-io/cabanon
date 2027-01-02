@@ -34,9 +34,9 @@ Run `pnpm kernel check file.html`. Explicit centres reserve space first. In docu
 
 ## Plan
 
-Use `pnpm kernel plan file.html` for the checked plan. On a planned floor give every indoor room at="x,z" in metres at the top left of its bounding box. Local back faces north before turn="0" (default, 0–3 clockwise). Depth here means the whole rectangle. Use multiples of 2 m for room sizes, positions, opening offsets and widths. The first hall must face west (turn="1") at the westernmost edge. Leave a 2 m cell for a partition. Touching edges are open. Different floors are independent. Omit all room positions, turns and cuts together for a corridor. Its depth expands to fit both rows of rooms, starting 8 m in.
+Use `pnpm kernel plan file.html` for the checked plan. On a planned floor give every indoor room at="x,z" in metres at the top left of its bounding box. Local back faces north before turn="0" (default, 0–3 clockwise). Depth here means the whole rectangle. Use multiples of 2 m for room sizes, positions, opening offsets and widths. The first hall must face west (turn="1") at the westernmost edge. Leave a 2 m cell for a partition. Touching edges are open. Both faces reserve the whole wall bay, even above a low cut. Leave the first metre of floor inside each cut clear on both sides. A shared edge needs no floor clearance. Different floors are independent. Omit all room positions, turns and cuts together for a corridor. Its depth expands to fit both rows of rooms, starting 8 m in.
 
-Write a cut once inside its owning room, e.g. `<w-opening id="west" wall="left" at="4" width="2" height="2.3"></w-opening>`. Required at is the start in metres from the left facing that wall, on a cell boundary. Width is metres (default 2). Height runs from 2.3 m (default) to the lower ceiling. One room must face the whole cut across one solid cell. Both sides stay clear, as do touching edges. A door piece is a link independent of this geometry.
+Write a cut once inside its owning room, e.g. `<w-opening id="west" wall="left" at="4" width="2" height="2.3"></w-opening>`. Required at is the start in metres from the left facing that wall, on a cell boundary. Width is metres (default 2). Height runs from 2.3 m (default) to the lower ceiling. One room must face the whole cut across one solid cell. A door piece is a link independent of this geometry.
 
 ## Reading
 

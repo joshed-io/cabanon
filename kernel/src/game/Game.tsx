@@ -90,7 +90,8 @@ function Pace() {
     rankLoops();
     const l = last.current;
     const now = performance.now();
-    if (l.x !== player.x || l.z !== player.z || l.yaw !== player.yaw || l.pitch !== player.pitch) Object.assign(l, player, { at: now });
+    if (l.x !== player.x || l.z !== player.z || l.yaw !== player.yaw || l.pitch !== player.pitch)
+      Object.assign(l, player, { at: now });
     pace.idle = now - l.at > LINGER_MS;
     if (!pace.idle) invalidate();
   });
@@ -180,8 +181,13 @@ function installDebug(layout: Layout, world: World): () => void {
     stats: sceneStats,
     /** Turns the culling of rooms off and on again (rooms.tsx): the picture should be the same either way. */
     plan: () => ascii(layout),
-    portals: () => layout.portals.map(p=>({...p,from:layout.frames[p.from]?.room.id,to:layout.frames[p.to]?.room.id})),
-    cullStats: () => ({...culling}),
+    portals: () =>
+      layout.portals.map((p) => ({
+        ...p,
+        from: layout.frames[p.from]?.room.id,
+        to: layout.frames[p.to]?.room.id,
+      })),
+    cullStats: () => ({ ...culling }),
     cull: (on: boolean) => {
       culling.on = on;
     },
@@ -212,18 +218,41 @@ function installDebug(layout: Layout, world: World): () => void {
     },
     audio: soundState,
     videos: videoState,
-    roomBounds: () => layout.plans.map(({room,x0,z0,w,d,side})=>({
-      id:room.id, x:x0*CELL, z:z0*CELL, width:w*CELL, depth:d*CELL, side,
-      photos:room.widgets.filter(w=>w.kind==='painting'||w.kind==='gallery').map(w=>w.id),
-    })),
+    roomBounds: () =>
+      layout.plans.map(({ room, x0, z0, w, d, side }) => ({
+        id: room.id,
+        x: x0 * CELL,
+        z: z0 * CELL,
+        width: w * CELL,
+        depth: d * CELL,
+        side,
+        photos: room.widgets.filter((w) => w.kind === 'painting' || w.kind === 'gallery').map((w) => w.id),
+      })),
     rooms: () => layout.plans.map((p) => p.room.id),
     writing: (id: string) => {
-      const p = layout.placements.find(p => p.widget.id === id);
-      return p ? { kind:p.widget.kind, title:p.widget.label, text: p.widget.content?.text, textSize: p.widget.textSize, place: p.widget.place, footprint: p.footprint } : null;
+      const p = layout.placements.find((p) => p.widget.id === id);
+      return p
+        ? {
+            kind: p.widget.kind,
+            title: p.widget.label,
+            text: p.widget.content?.text,
+            textSize: p.widget.textSize,
+            place: p.widget.place,
+            footprint: p.footprint,
+          }
+        : null;
     },
     widgets: () => layout.placements.map((p) => p.widget.id),
     props: () => layout.props.map((p) => p.key),
-    state: () => ({ height: layout.frames[game.get().zone]?.room.height, floor: world.hall.floor ?? 1, floors: world.destinations.length, ...game.get(), target: game.get().target?.id ?? null, open: game.get().open?.id ?? null, player: { ...player } }),
+    state: () => ({
+      height: layout.frames[game.get().zone]?.room.height,
+      floor: world.hall.floor ?? 1,
+      floors: world.destinations.length,
+      ...game.get(),
+      target: game.get().target?.id ?? null,
+      open: game.get().open?.id ?? null,
+      player: { ...player },
+    }),
     goto(roomId: string): boolean {
       const to =
         roomId === 'hall' || roomId === layout.hallId
@@ -258,7 +287,13 @@ function installDebug(layout: Layout, world: World): () => void {
     /** Where the yard's front door, gate and entry are, when there is a yard. */
     yard: () =>
       layout.yard
-        ? { door: layout.yard.door, gate: layout.yard.gate, entry: layout.yard.entry, cols: layout.cols, rows: layout.rows }
+        ? {
+            door: layout.yard.door,
+            gate: layout.yard.gate,
+            entry: layout.yard.entry,
+            cols: layout.cols,
+            rows: layout.rows,
+          }
         : null,
     close: () => game.set({ open: null, mapOpen: false }),
     map: () => game.set({ mapOpen: true }),
@@ -277,7 +312,6 @@ export function Game({
   start,
   destination,
   travel,
-  savedWorldId,
   onExit,
 }: {
   source: Source;
@@ -287,7 +321,6 @@ export function Game({
   start?: StartAt;
   destination?: string;
   travel: (trip: { landing: string; room: string }) => void;
-  savedWorldId?: string;
   onExit: () => void;
 }) {
   const plan = useMemo(() => planHouse(world), [world.architecture]);
@@ -308,7 +341,7 @@ export function Game({
     const { open } = game.get();
     if (open) game.set({ open: layout.placements.find((p) => p.widget.id === open.id)?.widget ?? null });
   }, [layout, world.things]);
-  const crossing = useGame(s => s.crossing);
+  const crossing = useGame((s) => s.crossing);
   useEffect(() => {
     if (!crossing || crossing.phase === 'move') return;
     const timeout = setTimeout(() => {
@@ -321,8 +354,8 @@ export function Game({
     }, 250);
     return () => clearTimeout(timeout);
   }, [crossing, travel]);
-  const soundOpen = useGame(s => s.soundOpen);
-  const { prefs, change, error } = useSound(savedWorldId, world, layout);
+  const soundOpen = useGame((s) => s.soundOpen);
+  const { prefs, change } = useSound(world, layout);
   const [ease, setEase] = useState(0);
   const dpr = useDpr(pixels, ease);
   useEffect(() => {
@@ -362,28 +395,52 @@ export function Game({
           <Player destination={destination} onExit={onExit} layout={layout} start={start} />
           <Pace />
           <Probe />
-          {!PIXELS[pixels] && !steady && <FrameGuard onSlow={() => setEase((e) => Math.min(e + 1, EASE.length - 1))} />}
+          {!PIXELS[pixels] && !steady && (
+            <FrameGuard onSlow={() => setEase((e) => Math.min(e + 1, EASE.length - 1))} />
+          )}
         </Canvas>
-        <Hud onExit={onExit} />
-        <div aria-hidden style={{position:'absolute', inset:0, background:'black', zIndex:50,
-          opacity: crossing && crossing.phase !== 'in' ? 1 : 0, transition:'opacity 250ms',
-          pointerEvents: crossing ? 'auto' : 'none'}} />
+        <Hud />
+        <div
+          aria-hidden
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'black',
+            zIndex: 50,
+            opacity: crossing && crossing.phase !== 'in' ? 1 : 0,
+            transition: 'opacity 250ms',
+            pointerEvents: crossing ? 'auto' : 'none',
+          }}
+        />
         <MapOverlay travel={travel} />
         <Modal />
         {soundOpen && (
-          <Dialog label="Sound" title="Sound" context={world.name} shortcut="V" onClose={() => game.set({ soundOpen: false })}>
+          <Dialog
+            label="Sound"
+            title="Sound"
+            context={world.name}
+            shortcut="V"
+            onClose={() => game.set({ soundOpen: false })}
+          >
             {prefs ? (
               <div className="sound-controls">
                 <label htmlFor="volume">Volume · {Math.round(prefs.volume * 100)}%</label>
-                <input id="volume" type="range" min="0" max="100" value={Math.round(prefs.volume * 100)}
-                  onChange={e => change({ ...prefs, volume: e.currentTarget.valueAsNumber / 100 })} />
+                <input
+                  id="volume"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={Math.round(prefs.volume * 100)}
+                  onChange={(e) => change({ ...prefs, volume: e.currentTarget.valueAsNumber / 100 })}
+                />
                 <button type="button" onClick={() => change({ ...prefs, muted: !prefs.muted })}>
                   {prefs.muted ? 'Unmute' : 'Mute'}
                 </button>
                 <small className="muted">Ambience is softer while a panel is open.</small>
-                {error && <span role="alert">Couldn’t sync sound settings. Change them to retry.</span>}
               </div>
-            ) : 'Loading…'}
+            ) : (
+              'Loading…'
+            )}
           </Dialog>
         )}
       </div>

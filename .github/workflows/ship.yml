@@ -85,7 +85,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Format, checker, conversions and the bundle boundary
-        run: pnpm --dir kernel test
+        run: pnpm exec tsc -p kernel && pnpm --dir kernel test
       - name: Playwright, outside the project
         run: npm install --prefix /tmp/pw playwright@1 && /tmp/pw/node_modules/.bin/playwright install --with-deps chromium
       - name: Walk the tour and the Library as documents

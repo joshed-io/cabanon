@@ -36,11 +36,11 @@
   </w-room>
   <w-room id="bank" at="24,-12" width="10" depth="10">
     <h2>Along the bank</h2>
-    <w-piece id="journal" kind="book" at="3,5"><h3>Field notes</h3>
+    <w-piece id="journal" kind="book" at="3,7"><h3>Field notes</h3>
       <article id="j1"><h4>June</h4><p>The reeds are taller than me.</p></article>
       <article id="j2"><h4>July</h4><p>A kingfisher darts past.</p></article>
     </w-piece>
-    <w-piece id="names" kind="flashcards" at="7,5"><h3>In French</h3>
+    <w-piece id="names" kind="flashcards" at="7,7"><h3>In French</h3>
       <details id="c1"><summary>Water</summary><p>L’eau</p></details>
       <details id="c2"><summary>The bank</summary><p>La rive</p></details>
       <details id="c3"><summary>The bridge</summary><p>Le pont</p></details>
@@ -48,7 +48,11 @@
   </w-room>
   <w-room id="glass" at="34,0" width="8" depth="8" height="7" look="modern" ceiling="laylight" light="bright">
     <h2>Winter garden</h2>
-    <w-piece id="leaves" kind="plant" at="6,6"></w-piece>
+    <w-piece id="leaves" kind="tree" width="1.6" at="6,6"></w-piece>
+    <w-piece id="sapling" kind="tree" at="6,1.5"></w-piece>
+    <w-piece id="orchard" kind="painting" wall="right" at="4,2.7" width="3.4" look="oak">
+      <h3>Beyond the river</h3><figure><img src="demo/images/orchard.svg" width="300" height="380" alt="Trees in an orchard"></figure>
+    </w-piece>
   </w-room>
   <w-room id="garden" kind="yard"><h2>River path</h2></w-room>
 </w-floor>

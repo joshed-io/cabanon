@@ -32,7 +32,10 @@ function media(file, model) {
       if (!p?.url || p.url.startsWith('https:')) continue;
       const key = p.url.replace(/^\.\//, '');
       const path = realpathSync(join(dir, key));
-      if (!roots.some((r) => path.startsWith(r)) || !/^(image|video)\//.test(types[extname(key).toLowerCase()]))
+      if (
+        !roots.some((r) => path.startsWith(r)) ||
+        !/^(image|video)\//.test(types[extname(key).toLowerCase()])
+      )
         throw Error('Use a local picture or video: ' + key);
       map.set('document/' + key, path);
     }
@@ -50,7 +53,7 @@ export async function run(file, out, live, port = Number(process.env.PORT ?? 417
     const html = readFileSync(file, 'utf8');
     if (html === source) return;
     const m = parse(html);
-    if (Array.isArray(m)) throw Error(m[0]+(m.length>1?' (+'+(m.length-1)+' more)':''));
+    if (Array.isArray(m)) throw Error(m[0] + (m.length > 1 ? ' (+' + (m.length - 1) + ' more)' : ''));
     files = media(file, m);
     source = html;
     built.set('document/world.txt', source);

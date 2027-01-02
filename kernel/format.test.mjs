@@ -38,25 +38,52 @@ for (const name of ['tour', 'museum', 'library'])
     if (name === 'museum') assert.equal(m.things.filter((t) => t.kind === 'painting').length, 90);
     if (name === 'library') assert.deepEqual(m.things.map((t) => t.kind).sort(), Object.keys(kinds).sort());
   });
-test('metres, wall gaps and all diagnostics in source order',()=>{
- const bad=tour.replace('width="6"','width="5"').replace('kind="timer"','kind="unknown"').replace('width="8" depth="8"','width="9" depth="8"');
- const errors=parse(bad);
- assert.equal(errors.length,3);
- assert.match(errors[0],/#wide width 5 must be a multiple of 2 m/);
- assert.match(errors[1],/#pause unknown kind/);
- assert.match(errors[2],/#glass width 9 must be a multiple of 2 m/);
- for(const [a,b,re] of [['2.274','-1',/width/],['at="2" width','at="3" width',/multiple/],['34,0','35,0',/multiple/],['at="34,0"','',/needs at/],['at="34,0"','at="-10,0"',/east/],['wall="right" at="30,1.15"','wall="back" at="3,1.15"',/no space/],['width="2.274"','scale="2"',/remove scale/],['wall="left" at="11','wall="end" at="11',/use wall/]])
- assert.match(parse(tour.replace(a,b))[0],re);
+test('metres, wall gaps and all diagnostics in source order', () => {
+  const bad = tour
+    .replace('width="6"', 'width="5"')
+    .replace('kind="timer"', 'kind="unknown"')
+    .replace('width="8" depth="8"', 'width="9" depth="8"');
+  const errors = parse(bad);
+  assert.equal(errors.length, 3);
+  assert.match(errors[0], /#wide width 5 must be a multiple of 2 m/);
+  assert.match(errors[1], /#pause unknown kind/);
+  assert.match(errors[2], /#glass width 9 must be a multiple of 2 m/);
+  for (const [a, b, re] of [
+    ['2.274', '-1', /width/],
+    ['at="2" width', 'at="3" width', /multiple/],
+    ['34,0', '35,0', /multiple/],
+    ['at="34,0"', '', /needs at/],
+    ['at="34,0"', 'at="-10,0"', /east/],
+    ['wall="right" at="30,1.15"', 'wall="back" at="3,1.15"', /no space/],
+    ['width="2.274"', 'scale="2"', /remove scale/],
+    ['wall="left" at="11', 'wall="end" at="11', /use wall/],
+  ])
+    assert.match(parse(tour.replace(a, b))[0], re);
 });
-import {lines} from './prose.mjs';
-test('inline formatting, literal stars, prose and tick lists',()=>{
- const m=parse(tour.replace('Start at dawn','*Stars*'));
- const c=m.things[0].content;
- const runs=lines(c.text).flatMap(r=>r.runs);
- assert.ok(runs.some(r=>r.bold&&r.text==='glass roof'));
- assert.ok(runs.some(r=>r.italic&&r.text==='north bank'));
- assert.ok(runs[0].text.includes('*Stars*'));
- assert.deepEqual(parse(write(m)),m);
- for(const [a,b] of [['<em>','<em style="x">'],['<li>','<li data-done>'],['https://','javascript:'],['<strong>glass roof</strong>','<code>glass roof</code>']])
- assert.match(parse(tour.replace(a,b))[0],/#welcome/);
+import { lines } from './prose.mjs';
+test('inline formatting, literal stars, prose and tick lists', () => {
+  const m = parse(tour.replace('Start at dawn', '*Stars*'));
+  const c = m.things[0].content;
+  const runs = lines(c.text).flatMap((r) => r.runs);
+  assert.ok(runs.some((r) => r.bold && r.text === 'glass roof'));
+  assert.ok(runs.some((r) => r.italic && r.text === 'north bank'));
+  assert.ok(runs[0].text.includes('*Stars*'));
+  assert.deepEqual(parse(write(m)), m);
+  for (const [a, b] of [
+    ['<em>', '<em style="x">'],
+    ['<li>', '<li data-done>'],
+    ['https://', 'javascript:'],
+    ['<strong>glass roof</strong>', '<code>glass roof</code>'],
+  ])
+    assert.match(parse(tour.replace(a, b))[0], /#welcome/);
+});
+test('placement and opening failures remain independent across floors', () => {
+  const bad = tour
+    .replace('at="11,1.5"', 'at="4,1.5"')
+    .replace('id="second" wall="right"', 'id="second" wall="back"')
+    .replace('id="sun"', 'id="sun" at="80,1"');
+  assert.deepEqual(
+    parse(bad).map((s) => s.split(' ')[0]),
+    ['#welcome', '#second', '#sun'],
+  );
 });
